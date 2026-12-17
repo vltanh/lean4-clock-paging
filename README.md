@@ -21,13 +21,16 @@ The exact ratio includes cold start. A repeated block may approach the supremum 
 | What does trace replay say about admission and prefetch? | Measured miss and inspection counts on public workloads, plus a separate metadata simulation | [Study](practice/clock_practice.pdf) and [literature](practice/literature.md) |
 | How does FIFO compare? | Per-page upper bound and matching fixed-capacity construction | [FIFO companion](fifo/fifo_bound.pdf) |
 
+For $M\ge 4m-4$, the [large-gap hand proof](separation/README.md) now gives the exact formula $A(m,M)=M/(M-m+1)$. Outside that range it is enough to consider $M<4m$. Together with the finite formula this yields an exact algorithm fixed-parameter tractable in $m$. The worst-case bit complexity is $2^{O(m\log(m+1))}+\mathrm{poly}(\log M)$.
+
 The exact table covers 18 pairs. In particular, $A(5,6)=9/2$ and $A(6,7)=31/6$. Both use computer-assisted upper bounds. The evidence includes lower witnesses, the programs to regenerate the inequalities and logs of the results. The full graph arrays are regenerated on demand. A general polynomial-time exact algorithm remains open here.
 
 ## Running the code
 
-Use Python 3.10 or later with assertions enabled. The calculator uses exact rational arithmetic. Its first example gives a guaranteed interval and the second uses a precomputed recurrence.
+Use Python 3.10 or later with assertions enabled. The calculator uses exact rational arithmetic. The exact driver uses the one- and two-slot formulas, the large-gap formula, and precomputed values before invoking the graph solver. **The fallback enumerates states and is suitable only for small pairs.** For large close capacities, use the estimate command for a guaranteed interval.
 
 ```sh
+python3 exact.py 128 512
 python3 estimate/clock_estimate.py 1024 1025
 python3 finite/evaluate.py 6 7 1000000
 python3 finite/formula.py 2 3 --trace --budget 20
@@ -40,4 +43,4 @@ The [trace workflow](practice/README.md) keeps external datasets and Linux sourc
 
 ## Status
 
-These are research drafts. The proofs are written in mathematics and the executable checks use Python, C and C++. There is no Lean formalization in this snapshot. Publication priority is unverified. Earlier notes record the state of the investigation at their writing. Use the finite and fast-bound notes for subsequent progress.
+These are research drafts. The proofs are written in mathematics and the executable checks use Python, C and C++. There is no Lean formalization in this snapshot. Publication priority is unverified. Earlier notes record the state of the investigation at their writing. The large-gap proof is the latest result. It sharpens the earlier fast bounds and supplies a shortcut for the exact driver.

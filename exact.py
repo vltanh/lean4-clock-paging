@@ -1,0 +1,39 @@
+"""Exact amplification of clear-insertion CLOCK. The graph fallback can be very large."""
+import argparse
+from fractions import Fraction
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / 'finite'))
+from evaluate import read, ratio
+from formula import matrix, reset, karp
+
+
+def exact(m: int, M: int, *, lookup=True) -> tuple[Fraction, str]:
+    """Return (supremum, proof method). Only the final branch builds a graph."""
+    if not 1 <= m < M:
+        raise ValueError('require 1 <= m < M')
+    if m <= 2:
+        return Fraction(M, M-m+1), 'one- or two-slot theorem'
+    if M >= 4*m-4:
+        return Fraction(M, M-m+1), 'large-gap theorem'
+    if lookup:
+        rows = dict(read(ROOT / 'finite' / 'evidence' / 'periods.txt'))
+        if (m, M) in rows:
+            return ratio(m, rows[m, M]), 'precomputed vector recurrence'
+    T, f = matrix(m, M)
+    return karp(reset(T, f, m)), 'exact cycle mean on the reset graph'
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('m', type=int)
+    parser.add_argument('M', type=int)
+    parser.add_argument('--no-table', action='store_true',
+                        help='bypass the precomputed table, retaining theorem shortcuts')
+    opts = parser.parse_args()
+    if not 1 <= opts.m < opts.M:
+        parser.error('require 1 <= m < M')
+    result, method = exact(opts.m, opts.M, lookup=not opts.no_table)
+    print(f'A({opts.m},{opts.M}) = {result} ({method})')

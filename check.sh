@@ -20,4 +20,6 @@ trap 'rm -rf "$tmp"' EXIT
  "$tmp/envelope" 5 6 > "$tmp/v56"
  grep -Fx 'rec 5 6 threshold 10 period 2 increment 9' "$tmp/v56")
 (cd estimate && python3 check.py > "$tmp/estimate" && diff checks.txt "$tmp/estimate")
+python3 separation/check.py > "$tmp/separation"
+diff separation/checks.txt "$tmp/separation"
 echo "Offline checks passed"

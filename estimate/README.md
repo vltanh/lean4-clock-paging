@@ -13,7 +13,7 @@ Use Python 3.10 or later. The calculator and checks use only the standard librar
 
 With --no-table the file clock_estimate.py can also run alone. This mode uses a bounded number of arithmetic operations in the capacities and returns exact rational endpoints. The unrounded arithmetic midpoint guarantees absolute error at most 1.75. The harmonic midpoint guarantees relative error at most one third, often much smaller. These guarantees concern two different point estimates.
 
-The default mode also consults the 18 pairs already computed by the exact algorithm. It uses the hand result for one or two small slots even without the table. A pair with identical lower and upper endpoints is reported as exact.
+The calculator now incorporates the [large-gap formula](../separation/README.md) for M >= 4m - 4, including in --no-table mode. The earlier PDF records the bounds before this extension. The default mode also consults the 18 pairs already computed by the exact algorithm. It uses the hand result for one or two small slots even without the table. A pair with identical lower and upper endpoints is reported as exact.
 
 ## Exact answers after preprocessing
 

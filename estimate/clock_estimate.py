@@ -19,7 +19,7 @@ def estimate(m,M,*,lookup=True):
     if not (1<=m<M):
         raise ValueError("require 1 <= m < M")
     d=M-m+1
-    if m<=2:
+    if m<=2 or M>=4*m-4:
         return (Q(M,d),)*2
     if lookup:
         from evaluate import read,ratio
