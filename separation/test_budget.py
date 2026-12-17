@@ -27,7 +27,7 @@ def check(m, M):
             j = m + q*d + e
             lo,hi = budget(m,M,j)
             assert A.misses+e==j and B.misses+e==lo<=hi
-            if e < d-(a-1)-max(0,a-1-(d-3*a)):
+            if e==0 or (d>=3*a and e < d-(a-1)-max(0,a-1-(d-3*a))):
                 assert lo==hi
         for i in range(d):
             if i<=d-m:
@@ -48,6 +48,10 @@ if __name__=='__main__':
     if not __debug__:raise SystemExit('Use Python without -O')
     checks=sum(check(m,M) for m in range(2,21) for M in range(4*m-4,4*m+12))
     print('Large-gap budget checks', checks)
+    from math import isqrt
+    extra=sum(check(m,M) for m in range(5,26)
+              for M in range(2*(m-1)+isqrt(3*(m-1)**2)+1,4*(m-1)))
+    print('Extended range budget checks',extra)
     data=Path(__file__).resolve().parents[1]/'finite'/'evidence'/'periods.txt'
     for (m,M),row in read(data):
         for j in range(200):

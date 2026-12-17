@@ -19,15 +19,21 @@ def estimate(m,M,*,lookup=True):
     if not (1<=m<M):
         raise ValueError("require 1 <= m < M")
     d=M-m+1
-    if m<=2 or M>=4*m-4:
+    a=m-1
+    if m<=2 or (M>=2*a and (M-2*a)**2>=3*a*a):
         return (Q(M,d),)*2
+    if (m,M)==(5,6):
+        return (Q(9,2),)*2
     if lookup:
         from evaluate import read,ratio
         from pathlib import Path
         data=dict(read(Path(__file__).parent/'evidence'/'periods.txt'))
         if (m,M) in data:
             return (ratio(m,data[m,M]),)*2
-    return lower(m,d),1+Q(2*(m-1),d)
+    lo=lower(m,d)
+    if d==2 and m>=6:
+        lo=max(lo,Q(m-m%2-1))
+    return lo,1+Q(2*a-int(m>=5),d)
 
 def main():
     parser=ArgumentParser(description=__doc__)
@@ -40,7 +46,7 @@ def main():
     if l==u:
         print('Exact ratio',l)
         return
-    print('Guaranteed interval',l,'to',u)
+    print('Guaranteed interval',l,'to',u,'(strict upper bound)' if a.M==a.m+1 and a.m>=6 else '')
     print('Arithmetic midpoint',(l+u)/2,'maximum absolute error',(u-l)/2)
     print('Harmonic midpoint',2*l*u/(l+u),'maximum relative error',(u-l)/(u+l))
 

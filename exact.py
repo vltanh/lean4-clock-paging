@@ -16,8 +16,11 @@ def exact(m: int, M: int, *, lookup=True) -> tuple[Fraction, str]:
         raise ValueError('require 1 <= m < M')
     if m <= 2:
         return Fraction(M, M-m+1), 'one- or two-slot theorem'
-    if M >= 4*m-4:
+    a = m-1
+    if M >= 2*a and (M-2*a)**2 >= 3*a*a:
         return Fraction(M, M-m+1), 'large-gap theorem'
+    if (m, M) == (5, 6):
+        return Fraction(9, 2), 'adjacent hand theorem'
     if lookup:
         rows = dict(read(ROOT / 'finite' / 'evidence' / 'periods.txt'))
         if (m, M) in rows:

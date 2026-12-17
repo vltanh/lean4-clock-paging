@@ -14,6 +14,7 @@ The exact ratio includes cold start. A repeated block may approach the supremum 
 
 | Question | Result | Proof and evidence |
 |---|---|---|
+| What if we add one slot? | For even $m\ge6$, $m-1\le A(m,m+1)<m-1/2$. For odd $m\ge7$ the lower bound is $m-2$. | [Hand upper bound](adjacent/README.md) and [cold construction](adjacent/construction.md) |
 | How large is the worst ratio for an extra $h=o(m)$ slots? | $A(m,m+h)\sim 2m/(h+1)$ for positive $h$ | [Amplification](amplification/clock_amplification.pdf) |
 | Can we compute the exact ratio for each pair? | A finite maximum cycle mean formula, including startup and final hits. The graph can be very large. | [Finite formulas](finite/clock_finite.pdf) |
 | What can we answer without building the graph? | An interval of width at most $3+1/(M-m+1)$ with upper endpoint at most twice the lower | [Fast bounds](estimate/clock_estimate.pdf) |
@@ -21,15 +22,17 @@ The exact ratio includes cold start. A repeated block may approach the supremum 
 | What does trace replay say about admission and prefetch? | Measured miss and inspection counts on public workloads, plus a separate metadata simulation | [Study](practice/clock_practice.pdf) and [literature](practice/literature.md) |
 | How does FIFO compare? | Per-page upper bound and matching fixed-capacity construction | [FIFO companion](fifo/fifo_bound.pdf) |
 
-For $M\ge 4m-4$, the [large-gap hand proof](separation/README.md) now gives the exact formula $A(m,M)=M/(M-m+1)$. Outside that range it is enough to consider $M<4m$. Together with the finite formula this yields an exact algorithm fixed-parameter tractable in $m$. The worst-case bit complexity is $2^{O(m\log(m+1))}+\mathrm{poly}(\log M)$.
+For $M\ge (2+\sqrt{3})(m-1)$, the [extended large-gap proof](separation/extension.md) gives the exact formula $A(m,M)=M/(M-m+1)$. Outside that range it is enough to consider $M<4m$. Together with the finite formula this yields an exact algorithm fixed-parameter tractable in $m$. The worst-case bit complexity is $2^{O(m\log(m+1))}+\mathrm{poly}(\log M)$.
 
-The exact table covers 18 pairs. In particular, $A(5,6)=9/2$ and $A(6,7)=31/6$. Both use computer-assisted upper bounds. The evidence includes lower witnesses, the programs to regenerate the inequalities and logs of the results. The full graph arrays are regenerated on demand. A general polynomial-time exact algorithm remains open here.
+The exact table covers 18 pairs. In particular, $A(5,6)=9/2$ and $A(6,7)=31/6$. The first now has an independent hand proof. The second uses a computer-assisted upper bound. The evidence includes lower witnesses, the programs to regenerate the inequalities and logs of the results. The full graph arrays are regenerated on demand. A general polynomial-time exact algorithm remains open here.
 
 ## Running the code
 
 Use Python 3.10 or later with assertions enabled. The calculator uses exact rational arithmetic. The exact driver uses the one- and two-slot formulas, the large-gap formula, and precomputed values before invoking the graph solver. **The fallback enumerates states and is suitable only for small pairs.** For large close capacities, use the estimate command for a guaranteed interval.
 
 ```sh
+python3 exact.py 101 374 --no-table
+python3 adjacent/witness.py 100 100
 python3 exact.py 128 512
 python3 separation/budget.py 128 512 1000000
 python3 estimate/clock_estimate.py 1024 1025
@@ -46,4 +49,4 @@ The [trace workflow](practice/README.md) keeps external datasets and Linux sourc
 
 ## Status
 
-These are research drafts. The proofs are written in mathematics and the executable checks use Python, C and C++. There is no Lean formalization in this snapshot. Publication priority is unverified. Earlier notes record the state of the investigation at their writing. The large-gap proof is the latest result. It sharpens the earlier fast bounds and supplies a shortcut for the exact driver.
+These are research drafts. The proofs are written in mathematics and the executable checks use Python, C and C++. There is no Lean formalization in this snapshot. Publication priority is unverified. Earlier notes record the state of the investigation at their writing. The adjacent and extended large-gap proofs sharpen the earlier estimates. The general hand bound is now $A(m,M)\le 1+(2m-3)/(M-m+1)$ for $m\ge5$.

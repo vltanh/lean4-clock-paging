@@ -12,7 +12,7 @@ def main():
     for d in range(2,251):
         for m in range(1,5*d+8):
             M=m+d-1
-            l,u=lower(m,d),1+Q(2*(m-1),d)
+            l,u=estimate(m,M,lookup=False)
             assert 1<=l<=u<=2*l and u-l<=3+Q(1,d),(m,M)
             count+=1
     print(count,'interval checks')

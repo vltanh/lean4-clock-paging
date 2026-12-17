@@ -66,6 +66,7 @@ def audit(m,M,word):
         exception+=e
         if e:
             assert t>2*M
+            assert T.S-B.S>=d-a
             assert B.L-ticks[t-2*M].L>=d-3*a
             assert d<3*a
         if i+1==len(groups):continue
@@ -98,6 +99,7 @@ def audit(m,M,word):
                 if ad<=B.req or not is_loss:unpaid.add(x)
         if not unpaid:continue
         assert len(unpaid)<=a-1+e
+        assert T.S-B.S<=2*a-len(unpaid)
         r=0
         for u in G:
             x=productive[u][0]
@@ -108,13 +110,19 @@ def audit(m,M,word):
         late+=r
         assert delta<=a-k+r+e+ell
         if r:
-            assert ticks[s].S-T.S<=m-r
+            assert ticks[s].S-T.S<=m-k
+            assert X<=ticks[s].small
+            f=int(not ticks[s].joint)
+            assert H.S-ticks[s].S<=2*a-r-1+f
+            assert 2*(a-k)+ell>=d-2*a-e-f
             assert H.S-ticks[s].S<=2*a-r
+        if M>=2*a and (M-2*a)**2>=3*a*a:
+            assert a*delta<=d*(a-k+ell)
         if d>=3*a:
             assert e==0 and r<=a-k+ell
             if r:assert H.S-ticks[s].S<=2*a-r-1
             assert delta<=2*(a-k+ell+e)
-    if d>=3*a:
+    if M>=2*a and (M-2*a)**2>=3*a*a:
         assert d*(misses-A.misses)<=a*(A.misses-m)
     return len(gains),stale,late,exception
 
@@ -170,6 +178,25 @@ def main():
             pairs+=1
     print('Cold constructions and four full rounds checked on',pairs,'pairs')
 
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'adjacent'))
+    from witness import build as separated
+    late=0
+    for m in range(6,21):
+        prefix,tail=separated(m,6)
+        late+=audit(m,m+1,prefix+tail)[2]
+    assert late>0
+    print('Late joint admissions tested on 15 adjacent constructions')
+    from math import isqrt
+    for m in range(5,500):
+        a=m-1
+        M=2*a+isqrt(3*a*a)+1
+        assert exact(m,M,lookup=False)[0]==Fraction(M,M-a)
+        if m<=32:
+            assert M<4*a
+            u,v=construction(m,M,5)
+            assert audit(m,M,u+v)[0]>=5*a
+    print('New exact boundary checked through m = 499, cold replay through m = 32')
+    assert exact(5,6,lookup=False)[0]==Fraction(9,2)
     assert exact(3,4,lookup=False)[0]==2
     assert exact(6,7)[0]==Fraction(31,6)
     assert exact(101,10**40)[0]==Fraction(10**40,10**40-100)

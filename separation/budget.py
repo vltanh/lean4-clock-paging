@@ -17,8 +17,12 @@ def budget(m: int, M: int, j: int) -> tuple[int, int]:
         return (j+a-int(M == m+1),)*2
     q, e = divmod(j-m, d)
     if d < 3*a:
-        # The general bound from amplification/clock_amplification.pdf.
-        return j, j+2*q*a
+        if M>=2*a and (M-2*a)**2>=3*a*a:
+            return j+q*a, j+a*(j-m)//d
+        upper = j+2*q*a
+        if m>=5:
+            upper = min(upper, (2*M-d-1)*j//d)
+        return j, upper
     x = d-e
     v = min(x, (x+d-3*a+1)//2)
     low = j+q*a

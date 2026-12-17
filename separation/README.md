@@ -1,5 +1,7 @@
 # Exact amplification when the capacity gap is large
 
+The [extension](extension.md) gives the same ratio and first finite inequality for $M\ge (2+\sqrt{3})(m-1)$. The residue bound in Section 6 below still assumes $M\ge4m-4$.
+
 This is a hand proof for one-bit CLOCK with **clear insertion**. Both rings start empty. A hit sets the bit. A miss fills the next vacancy or passes and clears marked slots until replacing the first clear slot. The hand then advances. All slots are eligible and requests are serial.
 
 Write $G_k$ for the miss count of the ring with $k$ slots on a shared word. For $2\le m<M$, put $a=m-1$ and $d=M-m+1=M-a$.
