@@ -1,0 +1,502 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathpazo}
+\usepackage[scaled=.90]{helvet}
+\usepackage{courier}
+\usepackage{microtype,graphicx,booktabs,xcolor,tabularx,enumitem}
+\usepackage[textwidth=452pt,textheight=673pt,top=82pt,headheight=28pt,headsep=18pt,footskip=34pt]{geometry}
+\usepackage{titlesec,fancyhdr}
+\usepackage[unicode,bookmarksnumbered=true]{hyperref}
+\definecolor{ink}{HTML}{142D42}
+\definecolor{accent}{HTML}{006E6A}
+\definecolor{muted}{HTML}{4B6373}
+\definecolor{rulegrey}{HTML}{B6C7CD}
+\hypersetup{pdftitle={What a cache hit reveals: sharp LRU bounds and anomaly-free paging},pdfauthor={},colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent}
+\newcommand{\meta}[1]{{\sffamily\small\color{muted}#1}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\meta{What a cache hit reveals}}
+\fancyhead[R]{\meta{\nouppercase{\leftmark}}}
+\fancyfoot[L]{\meta{Preprint \quad 17 December 2026}}
+\fancyfoot[R]{\sffamily\bfseries\color{ink}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegrey}\leaders\hrule height .45pt\hfill}}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\fancypagestyle{start}{\fancyhead{}\renewcommand{\headrule}{}}
+\titleformat{\section}{\sffamily\Large\bfseries\color{ink}}{\color{accent}\thesection}{.65em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{ink}}{\thesubsection}{.55em}{}
+\titlespacing*{\section}{0pt}{13pt}{8pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\setlist{leftmargin=1.55em,itemsep=3pt,topsep=4pt,parsep=0pt}
+\setlength{\parindent}{1.1em}
+\setlength{\parskip}{1.8pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\linespread{1.105}\raggedbottom
+\newtheoremstyle{paper}{7pt}{4pt}{\normalfont}{}{\bfseries\color{ink}}{.}{.45em}{}
+\theoremstyle{paper}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\B}{\mathsf{B}}
+\newcommand{\T}{\mathsf{T}}
+\newcommand{\U}{\mathcal U}
+\newcommand{\F}{\mathcal F}
+\newcommand{\C}{\mathsf{C}}
+\newcommand{\LRU}{\mathrm{LRU}}
+\newcommand{\subhead}[1]{\par\smallskip\noindent\textbf{\color{ink}#1.}\enspace}
+\newcommand{\captionline}[2]{\par\noindent{\small\color{muted}\textbf{\sffamily\color{accent}#1.} #2\par}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi: #1}}
+\newcommand{\artifact}{https://github.com/vltanh/lean4-clock-paging}
+\newcommand{\page}{\clearpage}
+\begin{document}
+\thispagestyle{start}
+\noindent{\color{accent}\sffamily\bfseries\small PAGING ALGORITHMS\hfill RESEARCH PREPRINT}\par
+\vspace{7pt}
+\noindent{\fontsize{27}{30}\selectfont\sffamily\bfseries\color{ink}What a cache hit reveals\par}
+\vspace{3pt}
+\noindent{\fontsize{17}{21}\selectfont\sffamily\color{ink}Sharp LRU bounds and anomaly-free paging\par}
+\vspace{8pt}\noindent{\color{accent}\rule{\linewidth}{1pt}}\par
+\smallskip
+\noindent\textbf{Abstract.}
+A cache can record a hit by setting one bit. What accuracy is lost when the order of those hits is forgotten? We determine the best two-sided approximation to the resident set of least recently used replacement (LRU) under two restrictions on hit information. Our motivation is a worst-case result for clear-insertion CLOCK. Adding one frame to a cache of size \(m\) can multiply its misses by a factor asymptotic to \(m\). For batches of \(E\) requests and capacity \(k\ge E\), observing only the set of touched pages costs exactly \(E-1\) positions on each side of the LRU cutoff. Observing first touches but forgetting the identities of repeats reduces the optimal offsets to \(\max(0,E-2)\) and \(\lfloor(E-1)/2\rfloor\). Both pairs are attained by policies with nested resident sets at every capacity. We also prove a scan lower bound for fixed local reference bits, give a packed implementation matching its scan term, and show how a first-touch policy supports constant-time reset. A serial replay of seven storage traces found a 37.2\% median reduction in total time against an ordered scan at period 256. The packed version still took 21.2\% longer than ordinary CLOCK.
+
+\section{Introduction}
+Increasing capacity can increase page faults, a phenomenon documented by B\'el\'ady, Nelson and Shedler~\cite{belady}. With one-bit CLOCK, the hand advances on misses. An additional frame can change the sequence of sweeps and hence the meaning of a reference bit. In Appendix~\ref{app:clock} we show that increasing a clear-insertion CLOCK cache from \(m\) to \(m+1\) frames can multiply misses by a factor asymptotic to \(m\).
+
+A natural repair is to age pages on a schedule shared by all capacities. This raises two questions. How accurately can the cache track recency using only the information accumulated between boundaries? How much work must it do to recover that information?
+
+We answer both in a serial demand model. Write \(L_j\) for the \(j\) most recently requested distinct pages and \(S_k\) for the actual residents. Our criterion is
+\begin{equation}
+                 L_{k-a}\ \subseteq\ S_k\ \subseteq\ L_{k+b}
+                 \qquad\text{after every prefix}.                  \label{eq:band}
+\end{equation}
+A small \(a\) guarantees retention of recent pages. A small \(b\) limits how stale a surviving page can be. The two errors need not be equal.
+
+The lower bounds use only one batch consisting entirely of hits. The upper bounds use two concrete implementations of the classical priority-list criterion~\cite{mattson}. A separate indistinguishability argument quantifies the cost of recovering marks. The distinction matters in practice. Recording first touches in order can require several shared writes, whereas a local mark can force work even during an arbitrarily long interval without evictions.
+
+\page
+\section{Model and main result}\label{sec:model}
+Pages have unit size. Requests arrive one at a time from an unbounded set of identifiers. A cache starts empty. A hit preserves the resident set. A miss loads the requested page into a vacancy if possible, otherwise replacing exactly one resident. All pages are eligible. There is no prefetch, bypass, background eviction or change of capacity within a run. Identity ties use the same fixed total order at every capacity.
+
+When fewer than \(j\) names have appeared, \(L_j\) contains them all. For a finite word \(u\), write \(G_k^P(u)\) for misses of policy \(P\). For \(1\le m<M\), define
+\[
+ A_P(m,M)=\sup_{u\ne\varnothing}G_M^P(u)/G_m^P(u).
+\]
+A family is \emph{inclusive} if \(S_m(u)\subseteq S_M(u)\) at every prefix. Then every large miss is also a small miss, so \(A_P=1\), with equality on a single request.
+
+Partition the word into consecutive batches of \(E\ge1\) requests, with a possibly short final batch. All sizes see the same boundaries. For lower bounds we restrict only the state left after a complete all-hit batch, beginning from the same reachable state at a boundary. State includes any information available to future requests. Policies are deterministic and online.
+\begin{description}[leftmargin=0pt,labelwidth=0pt,labelsep=0pt,style=nextline,font=\normalfont\bfseries]
+\item[Unordered touches \(\U\).] Equal sets of requested names give identical states. Setting a fixed mark on each hit has this property. The lower bound also covers policies retaining the multiset but forgetting order.
+\item[First touches \(\F\).] Record the name at its first occurrence in a batch and replace each repeat by the same blank symbol. Equal records give identical states. Thus the positions of repeats may be known. Their identities are hidden.
+\end{description}
+Both restrictions allow arbitrary memory and unrestricted processing of batches containing a miss. They apply only to the information surviving a batch, not to a particular data structure.
+
+\begin{thm}[Optimal recency offsets]\label{th:offset}
+At fixed \(k,E\), the smallest possible nonnegative integer offsets in~\eqref{eq:band} are as follows. Each row is simultaneously attainable.
+\begin{center}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Information & Retention error \(a\) & Staleness error \(b\)\\
+\midrule
+\(\U\) & \(\min(k-1,E-1)\) & \(\min(k-1,E-1)\)\\
+\(\F\) & \(\min(k-1,\max(0,E-2))\) & \(\min(k-1,\lfloor(E-1)/2\rfloor)\)\\
+\bottomrule
+\end{tabular*}
+\end{center}
+For \(E\le k\), both optima are achieved by the respective members of families inclusive at \emph{all} capacities. For \(E>k\) we prove the capped optima at an individual capacity without requiring inclusion of the attaining constructions.
+\end{thm}
+
+\noindent For example, at \(k=64,E=8\), unordered marks guarantee the latest 57 pages and exclude ranks above 71. First touches improve these cutoffs to 58 and 67. The theorem rules out improving either endpoint even by sacrificing the other.
+
+\page
+\section{What an all-hit batch can hide}\label{sec:lower}
+\noindent We prove the lower bounds in Theorem~\ref{th:offset}. A page's \emph{rank} is one plus the number of distinct other pages requested since its last request. Rank one denotes the latest page. Missing a page of rank \(r\) forces \(a\ge k-r+1\). Retaining a page of rank \(r\) forces \(b\ge r-k\).
+
+Fill the cache with \(k\) distinct names and pad with hits to a boundary. Make one test batch entirely from the residents. Then request fresh, pairwise distinct names. If two choices of test batch leave the same state, the common suffix gives identical residents. We may therefore identify a missing page or survivor after one completion and choose an indistinguishable test batch that makes its rank extreme. This constructs a fixed input for the given policy.
+
+\subsection{Unordered touches}
+Put \(r=\min(k,E)\). Use \(r\) distinct residents, padding the start of the batch with \(E-r\) copies of one of them. Permute the last \(r\) requests arbitrarily, using each name once. All these batches have the same multiset.
+
+\subhead{Retention}Append \(k-r+1\) fresh names. If one is missing, its rank is at most \(k-r+1\). Otherwise at most \(r-1\) original residents remain, so a test name is missing. Put that name last in the permutation. Its final rank is \(k-r+2\). Either case forces \(a\ge r-1\).
+
+\subhead{Staleness}Instead append \(k-1\) fresh names. At least one original resident survives. If it was tested, put it first in the permutation. If it was untested, it is even older. Its final rank is at least \(k+r-1\). Thus \(b\ge r-1\).
+
+\subsection{First touches}
+\subhead{Retention}The lower bound is zero for \(E\le2\). Otherwise put \(r=\min(k,E-1)\). Touch \(r\) distinct residents and fill the remaining positions with repeats of those names. Append \(k-r+1\) fresh requests. If one is missing, its rank already suffices. Otherwise a test name is missing. Make it the last repeat, obtaining rank \(k-r+2\) and hence \(a\ge r-1\).
+
+\subhead{Staleness}Put \(h=\min(k-1,\lfloor(E-1)/2\rfloor)\). Suppose \(h>0\). Touch \(h+1\) distinct residents and fill the rest of the batch with repeats. Append \(k-1\) fresh names. An original page survives. If outside the test set, it has rank at least \(k+h+1\). Otherwise there are at least \(h\) repeat positions. Use them to request every other test name and avoid repeating the survivor. It has rank at least \(k+h\). This proves \(b\ge h\).
+
+\medskip\noindent These arguments allow the policy to discard freshly loaded pages. Treating all fresh arrivals as compulsory survivors would give an unjustified restriction on competing algorithms. No comparison between different cache sizes has been used.
+
+\subhead{A three-request example}With \(k=4,E=3\), compare \(x,y,x\) and \(x,y,y\). Both leave the first-touch record \(x,y,\square\). After three fresh names, keeping all three leaves room for just one old page. Whichever tested page is missing can have rank four, and whichever survives can have rank five. If a different old page survives, its rank is larger still. Thus both errors must reach one. Under unordered touches the corresponding optimal errors are two.
+
+\page
+\section{Two inclusive policies}\label{sec:policies}
+We first construct policies for arbitrary common batch boundaries. They need neither a second cache nor the set of all previously requested names.
+
+\begin{lem}[Common priorities, after Mattson et al.~\cite{mattson}]\label{lem:priority}
+Suppose the history before each request induces a single strict order of previously requested names. If every full cache evicts its least resident in that order on a miss, the caches are inclusive.
+\end{lem}
+\begin{proof}
+Induct on requests. A small hit is a large hit. If only the smaller cache misses, its new page is already in the larger cache. On a joint miss the larger cache either has room or both are full, since occupancy is the lesser of capacity and distinct requests so far. If the larger victim belongs to the smaller set, it is also the smaller minimum. Otherwise all old smaller pages survive in the larger cache. Both admit the request.
+\end{proof}
+
+\subsection[Batch CLOCK]{Batch CLOCK \(\B\)}
+Order by the batch of last request, breaking ties by increasing key. Use a circular list with a hand and one bit per frame. A hit sets the bit. On a full miss advance past marks without clearing them and evict the first clear page. If all are marked, evict the smallest resident key. Insert marked at the tail. Remember saturation with an end sentinel until the next boundary.
+
+At a boundary, append the marked pages to the tail in increasing key order and clear their marks. Preserve the relative order of untouched pages. The clear subsequence remains in priority order throughout a batch. A hit removes one page from that subsequence and no insertion adds to it. With no clear resident, the minimum key is exactly the specified victim. The boundary restores the sorted order of the entire list. Thus the implementation realizes the common priorities and belongs to \(\U\).
+
+\subsection[The first-touch ring]{The first-touch ring \(\T\)}
+Keep an untouched prefix and a marked suffix. On a clear hit, move the page to the tail and mark it. Ignore marked hits. On a full miss evict the head if clear, otherwise evict the \emph{tail}. Always append arrivals marked. A boundary resets the marks without reordering.
+
+Give each name its latest batch and the position of its first request in that batch. The ring is increasing in this pair. Before saturation, touched pages cannot be evicted. After \(k\) distinct touches, the first \(k-1\) distinct names remain in place for the rest of the batch. Any reloaded tail page first appeared after them. Thus re-admission preserves the order even after the ring overflows.
+
+For eviction, order older batches first in increasing pair order, then the current batch in \emph{decreasing} order of first appearance. This common order selects exactly the clear head or the all-marked tail. The algorithm belongs to \(\F\). Lemma~\ref{lem:priority} therefore gives \(A_{\B}=A_{\T}=1\), including comparisons that straddle \(E\).
+
+\page
+\section{Attaining the two cutoffs}\label{sec:achieve}
+For \(E\le k\), each batch involves at most \(k\) distinct pages. A touched page cannot be evicted within its batch. Indeed a miss with all residents marked would require a \((k+1)\)st distinct page. We first show how to retain this property for the fixed-capacity problem.
+
+\subhead{Long batches}At a fixed \(k<E\), refine each nominal batch into its maximal runs of hits and individual misses. When a miss is detected, close the preceding run before selecting the victim. Process the miss as a singleton and immediately close it. Use the original policy on each resulting subbatch. The rule is online because membership can be tested before any eviction. It preserves the required observation restriction on every all-hit nominal batch, which is never split. Each subbatch uses at most \(k\) names and at most \(E\) requests.
+
+Call these intervals batches below, using the nominal schedule when \(E\le k\). Both policies now evict in increasing order of last batch, resolving ties by key for \(\B\) and by first appearance for \(\T\).
+
+\subsection{Retention}
+Consider an absent page \(x\) with a previous request. At eviction after its last request, the \(k-1\) other residents and the arrival give \(k\) distinct other names. Each was requested in the last batch of \(x\) or later. The arrival is strictly later in batch order.
+
+For \(\B\), at most \(\min(k-1,E-1)\) of the other residents can have last requests before the final \(x\). They must be tied in its batch. For \(\T\), such a name must first occur after the first \(x\) and before the final \(x\). There are at most \(\max(0,E-2)\) such positions and at most \(k-1\) such names. Thus at least \(k-a\) distinct names have followed \(x\) in either case. Its rank exceeds \(k-a\).
+
+\subsection{Staleness}
+Let \(x\) be resident. Among names requested since its last request, at most \(k-1\) remain resident. Every missing one must be tied in the batch of \(x\) and ordered before it, since a strictly later batch cannot lose to \(x\). There are at most \(k-1\) other names in that batch and at most \(E-1\) other requests. For \(\T\) each missing name needs two positions, one before the first \(x\) and one after the final \(x\). This bounds their count by \(b\) in each row of Theorem~\ref{th:offset}. The rank of \(x\) is at most \(k+b\), completing the proof. \hfill\(\square\)
+
+\subhead{From ranks to misses}Applying~\eqref{eq:band} just before each request gives
+\[
+ G^{\LRU}_{k+b}(u)\ \le\ G^P_k(u)\ \le\ G^{\LRU}_{k-a}(u).
+\]
+Only pre-request ranks \(k-a<r\le k+b\) can disagree with LRU. Cold requests always miss. In particular \(\T\) realizes exact LRU at period two. Keeping the same period matters. For \(\B\) on \(1,2,0,3,0\), choosing \(E=k\) separately gives four misses at size two and five at size three.
+
+\page
+\section{The cost of fixed local marks}\label{sec:exact}
+Suppose each resident has a fixed physical bit on a full-cache interval of hits. The only hit effect is to set that bit idempotently. A request counter independent of identity is allowed. There is no log of affected words. Maintenance may compute arbitrarily at a boundary, including resetting flags, with each page retaining its physical location. Reading or writing a word probes at most \(w\) flags. Both the location and the hit operation are fixed while a page is resident. There is no lookahead. The question is how much work is necessary even if no eviction is imminent.
+
+\begin{thm}[Probes for exact Batch CLOCK]\label{th:probe}
+Let \(k\ge3\), \(E\ge2\). On a full cache, every completed batch \(z^E\) requires probes covering at least the \(k-1\) flags other than \(z\) at its closing boundary. For any deterministic implementation there are arbitrarily long all-hit runs requiring at least \(\lceil k/w\rceil\) word probes at \emph{every} boundary.
+\end{thm}
+\begin{proof}
+Suppose the boundary on \(z^E\) leaves flag \(x\ne z\) unprobed. Compare A, which substitutes \(x\) for the first \(z\), with B, which leaves this batch alone. All probed words agree, even for adaptive probes. At the start of the next batch only the physical bit of \(x\) can differ. Give A the batch \(y^E\) and B the batch \(xy^{E-1}\). Both set the same bit of \(x\) across the two batches, so their states coincide. Here a flag left unprobed must still receive hits at its fixed location until probed. We exhibit incompatible required outputs.
+
+If \(z<x\), take \(y=z\). In A, \(x\) is older than \(z\). In B they tie and \(z\) is smaller. After \(k-1\) distinct fresh requests, \(x\) is absent only in A. If \(x<z\), use a third resident \(y\). In A, \(x\) precedes \(z\) by key. In B, \(z\) is older than both \(x,y\). Now \(k-2\) fresh requests suffice. In both cases a final request to \(x\) distinguishes the histories.
+
+The first flag word probed is independent of the repeated name, since only the flag contents can reveal it. Choose \(z\) from this first word. The other \(k-1\) flags must also be covered. Iterate the choice from each resulting state. Determinism produces an ordinary fixed input for any desired number of batches.
+\end{proof}
+\smallskip
+\noindent\includegraphics[width=\linewidth]{probe.pdf}
+\captionline{Figure 1}{Four frames, period two and \(z<x\). The older residents \(u,v\) leave first. Moving one hit across the boundary changes the survivor after three fresh requests.}
+
+\page
+\section{A lower bound from accuracy alone}
+A policy might choose different tie rules to avoid the distinguishing continuation in Figure~1. Under the same physical bit restriction, a narrow rank interval itself forces repeated work.
+
+\begin{thm}[Probes for a rank guarantee]\label{th:band}
+Suppose~\eqref{eq:band} holds for every prefix, \(E\ge2\) and \(r=a+b+1<k\). Set
+\[
+ q=\max\{2,\lceil(r+2)/E\rceil\}.
+\]
+There are arbitrarily long full-cache hit streams on which every aligned group of \(q\) batches requires at least \(\lceil(k-r)/w\rceil\) word probes in its \(q-1\) internal boundaries.
+\end{thm}
+\begin{proof}
+Pick \(r\) distinct residents as fillers. In each group of \(qE\) requests use every filler in the interior positions and no other name. Duplicate the second request in the first position and the penultimate request in the last position. This works since \(qE-2\ge r\). Suppose an outside resident \(x\) has its flag unprobed at all internal boundaries.
+
+Replace just the first request by \(x\) in one history and just the last in another. Neither change removes any filler mark from its batch. During the intervening boundaries the only possible difference is the unobserved flag. By the last request both histories have set it. The states before the final boundary are therefore identical.
+
+Append \(k-a-1\) fresh names. The late occurrence of \(x\) now has rank \(k-a\), forcing residence. The early occurrence has rank \(1+r+k-a-1=k+b+1\), forcing absence. This contradiction applies to each of the \(k-r\) outside flags. Repeating the filler group proves the assertion.
+\end{proof}
+
+\subhead{Consequence}For the unordered optimum with \(E\ge2\) and \(k\ge4E\), take \(a=b=E-1\). Then \(q=3\) and \(k-r>k/2\). Even on a stream without misses, any such implementation must spend \(\Omega(\lceil k/w\rceil)\) probes per batch on average. The result concerns fixed local marks. A hit that updates a list, a summary or a second word may convey extra information.
+
+\subhead{Scope of the model}The mapping from resident to bit must stay fixed on the hit stream. If a boundary could silently reassign an unexamined bit to another resident or redirect subsequent hits to a new bank, the two histories need not coalesce. Both lower bounds allow arbitrary auxiliary state derived from earlier probes. They do not require the policy to reconstruct an explicit list of marks, and they impose no cost on computation between probes. Inclusion alone does not imply either lower bound. For example, a common fixed key order suffices for inclusion but can retain old pages indefinitely.
+
+\subhead{Cost of an explicit order}A separate lower bound applies when the boundary must also materialize the canonical ring of \(\B\). Use constant batches to put all keys in decreasing order, then touch \(d\ge3\) of them in a single batch. Their relative cyclic order is reversed in the new sorted suffix. For each of its first \(d-1\) keys the new successor is the next larger marked key, which cannot have been its old successor. This forces at least \(d-1\) link changes in a direct successor representation. The claim concerns representations that maintain these links explicitly.
+
+\page
+\section{Paying for recency}\label{sec:implementation}
+Assume a directory mapping names to stable frame numbers and an existing doubly linked list of frames. Count replacement work separately from directory operations. The following bounds concern the inclusive policies of Section~\ref{sec:policies}. The refinement in Section~\ref{sec:achieve} may introduce many extra boundaries.
+
+\subsection{Packing the unordered marks}
+At a boundary let \(d\) of \(s\le k\) residents be marked. Count set bits in a packed vector of \(\lceil k/w\rceil\) words. If \(4d\ge s\), walk an ordered directory and append each marked frame to the tail in key order. Otherwise enumerate the set bits by trailing-zero counts. Sort up to 128 frame indices by their keys in a bounded buffer. For larger sparse sets, detach the marked nodes and radix sort their 32-bit keys using four stable byte passes. Reuse next links to chain buckets. Two arrays of 256 32-bit indices take 2 KiB of scratch. Append the sorted nodes and clear their marks.
+
+All branches preserve the untouched subsequence and append the same sorted suffix. They implement exactly the boundary operation of \(\B\). The thresholds are engineering choices. For fixed-width keys, constant-time population count and bit scan, the work is \(O(\lceil k/w\rceil+d)\). Variable-width keys of \(h\) bits cost \(O(\lceil h/8\rceil(d+256))\) in the radix branch. Keep minimum-key access available for saturation.
+
+Over \(N\) requests with \(F\) misses, there are at most \(F+2N\) victim and hand visits. Until the last unsuccessful circuit of a batch, each passed mark lies behind all remaining clear nodes and is skipped at most once. The last circuit can see each mark once more. A sentinel avoids further circuits. Charge each mark to its establishing request. Since \(\sum d\le N\), over \(P\) boundaries the work is
+\[
+                   O(N+P\lceil k/w\rceil).
+\]
+Theorem~\ref{th:probe} matches the scan term, even on sparse batches. A dense batch may still move \(k\) nodes. The bound needs stable indices, list links and the specified directory operations.
+
+\subsection{Moving the work to first hits}
+For \(\T\), the only bitmap operations are test, set and reset-all. A clear victim's bit starts clear. A marked victim's slot immediately receives another mark. Thus no individual deletion is needed. An ordinary packed vector gives \(O(\lceil k/w\rceil)\) reset. The barrier representation of Hagerup~\cite{hagerup} gives worst-case constant time for all three operations when an index fits a half-word. The prototype uses \(\lceil k/64\rceil\) words and a 32-bit barrier. Reset changes only the barrier.
+
+This version can change other words on a hit and relink a frame. It falls outside the local-bit lower bound. Generating the common batch signal locally also requires a counter update per request. The reported space excludes the directory and existing ring.
+
+\page
+\section{What changes to CLOCK can guarantee}\label{sec:obstruction}
+For comparison, ordinary CLOCK visits slots cyclically on a full miss, clearing and passing marked pages until it finds a clear victim. It replaces the victim and advances one slot. Hits mark the requested page. Vacancies are filled in hand order. Write CLOCK-0 for insertion with a clear bit. The convention affects individual traces.
+
+\subsection{A recurring anomaly with one extra frame}
+Start CLOCK-0 with five and six frames on the prefix
+\[
+                   \mathtt{0011223445053064112233040}.
+\]
+In hand order, name the small residents \(A,B,C,D,E'\). Direct replay gives eleven and eight misses, respectively. The small ring is fully marked. The large ring is \(P,C,D,E',A,B\) with only its last two entries marked. Let \(Z\) be the missing seventh name. Now request
+\[
+                     Z,\ P,\ C,\ D,\ E',\ Z,\ P,\ C,\ D,\ C,\ D.
+\]
+The small ring misses only on \(Z,P\). The large ring misses on the first nine requests. The resulting rings are
+\[
+                 (C,D,E',Z,P),\qquad (B,E',Z,P,C,D)
+\]
+with the original mark patterns. Renaming according to these new roles repeats the construction. After \(j\) rounds the ratio is \((8+9j)/(11+2j)\), tending to \(9/2\). Appendix~\ref{app:clock} gives a growing family.
+
+\subsection{Why a different insertion bit is insufficient}
+\begin{prop}
+If hits and hand sweeps are unchanged, no choice of insertion bit guarantees monotone miss counts, even with randomization or knowledge of earlier requests.
+\end{prop}
+\begin{proof}
+Duplicate each request of \(0,1,2,1,3,1,0,1,4,0,1\). Within each pair the second request marks the page regardless of the insertion choice. At pair boundaries the algorithm therefore simulates marked insertion on the original word. Direct replay gives six misses with three frames and seven with four, for every choice of bits.
+\end{proof}
+
+\subhead{An obstruction to inclusion}Suppose hits only set local bits, no maintenance occurs, a full-cache victim is independent of the incoming nonresident name, and a just-admitted page can never be the next victim after hits that leave all bits set. Inclusion is impossible between \(k\) and \(k+1\) for \(k\ge2\).
+
+Fill and touch \(k+1\) pages. The larger state is frozen on these names. Let \(v\) be its next victim. If \(v\) is in the smaller set, a hypothetical joint miss forces it to be the smaller victim too. Request the missing member of the larger set instead, evicting \(v\) by victim independence. Now \(v\) is absent in either case. Request \(v\), then touch every smaller resident. A fresh joint miss would have to evict the just-admitted \(v\), a contradiction. This argument concerns inclusion, a stronger requirement than monotone totals.
+
+\page
+\section{Maintenance in a serial replay}\label{sec:replay}
+We asked when sparse enumeration reduces total cost, and how much of that saving survives comparison with CLOCK-0. We used the ARC storage traces~\cite{arc} OLTP, P2, P3, P6, P7, P9 and P12. Each trace was replayed from empty at 4,096, 4,097 and 16,384 frames for periods 256 and 4,096. The 21 trace--capacity pairs contribute 36,304,911 requests per policy and period. The six workstation traces are related.
+
+\subhead{Method}The C++17 harness uses the same ordered map of permuted keys to frame indices, frame arrays and links. It times lookup, mutation, boundary checks, nested timers and replacement. Decoding and frame allocation occur before timing. No page bytes move. We used GCC 14.2.0 with \texttt{-O3 -DNDEBUG} on an AMD EPYC 9V74 host. Three runs rotate policy order. For each configuration take the median of each time measure, then the median of paired ratios. Boundary time is cumulative. The p99 column below is a median of per-configuration nearest-rank percentiles.
+
+\smallskip
+\noindent\includegraphics[width=\linewidth]{paired.pdf}
+\captionline{Figure 2}{Packed divided by full ordered scan. Each row shows seven traces, with the range and median square. Values below one favor packing. Both implementations use the same victims.}
+
+\smallskip
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\toprule
+Period & Boundary / Scan & Total / Scan & Total / CLOCK-0 & Scan p99 & Packed p99\\
+\midrule
+256 & 0.213 & 0.628 & 1.212 & 106.880 & 29.594\\
+4,096 & 0.938 & 0.975 & 0.978 & 127.642 & 121.763\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\captionline{Table 1}{Paired medians for Packed over 21 configurations. The last two columns give boundary times in microseconds. Ratios with different denominators need not multiply.}
+
+\subhead{Result}At period 256, packing reduced boundary time by 78.7\% and total time by 37.2\% relative to Scan. All 21 total-time comparisons favored packing. It still took 21.2\% longer than CLOCK-0. At period 4,096 only 13 comparisons favored packing. With 4,096 frames, median boundary time increased by 7.0\%. The shared host and limited repetitions preclude a reliable claim about differences of a few percent.
+
+\page
+\section{Which requests change outcome?}
+A small difference in miss counts can hide many changed decisions. A second, untimed pass compares each request with LRU. Maintain one unit at the latest position of each seen name in a Fenwick tree. Just before a repeat whose previous position is \(i\), the sum from \(i\) to the end is its rank. Remove that unit and insert the current one. This gives an independent LRU oracle for every capacity.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Rule & \(E\) & Misses & Extra & Saved & In band\\
+\midrule
+CLOCK-0 & --- & 24,923,357 & --- & --- & ---\\
+LRU & --- & 25,019,720 & 0 & 0 & ---\\
+\midrule
+Packed \(\B\) & 256 & 25,006,554 & 12,744 & 25,910 & 325,554\\
+First touch \(\T\) & 256 & 25,020,157 & 1,034 & 597 & 245,959\\
+Packed \(\B\) & 4,096 & 24,937,655 & 236,693 & 318,758 & 8,364,019\\
+First touch \(\T\) & 4,096 & 25,027,053 & 30,778 & 23,445 & 6,809,155\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\captionline{Table 2}{Counts pooled over the same 21 configurations per row. Extra means a miss where LRU hits. Saved means a hit where LRU misses. In band counts requests with \(k-a<r\le k+b\).}
+
+\subhead{Accuracy}At period 256 first touch differed on 1,631 requests, about 45 per million. Its net increase was 437 misses. Packed differed on 38,654 requests and saved 13,166 misses net. At both periods every disagreement was in the predicted band. The band is a worst-case screen. The requests inside it need not change outcome, and better agreement with LRU need not mean fewer misses.
+
+\subhead{Hit work}At period 256 first touch performed 7,603,826 hit relinks, compared with 10,143,391 for LRU and none for Packed. Median total times relative to CLOCK-0 were 1.045 for the plain first-touch bitmap and 1.105 for the barrier version. Their median boundary p99 values were 0.130 and 0.040 microseconds. For comparison, ordinary LRU had a median total-time ratio of 1.013 against CLOCK-0. The short reset intervals approach timer overhead. A worst-case reset guarantee can matter even when the extra work on hits raises total cost.
+
+\subhead{Checks and limitations}Across 145,219,644 policy decisions the audit also checked the implication from a large miss to a smaller miss on the three tested sizes. Both periods are at most the smallest capacity. Separate finite tests explore all reachable states of the refined constructions over five names for \(1\le k\le4\), \(1\le E\le6\), totaling 1,477,515 transitions. The tests complement the proofs. The replay omits concurrent modification, page I/O, contention, accessed-bit sampling delays and eviction vetoes. The results do not establish a throughput gain in an operating system.
+
+\page
+\section{Prior work and implications}\label{sec:prior}
+\subhead{Inclusion}The classical anomaly concerns page faults as a function of space~\cite{belady}. Mattson et al.~\cite{mattson} gave the priority-list framework behind Lemma~\ref{lem:priority}. Dijkstra~\cite{dijkstra} studied how to implement monotonic replacement through rank transformations. The common order used here follows that tradition. They leave a separate optimization question once hit information is restricted. Our lower bounds apply even to policies without a stack representation.
+
+\subhead{Sampling and promotion}Corbat\'o~\cite{multics} describes a ring and sampling of usage information. ScaleStore~\cite{scalestore} uses a global epoch, per-frame ages and a sampled threshold. The Batch-LRU baseline of Chen et al.~\cite{chen} buffers identifiers and schedules promotion by insertions with a capacity-dependent period. Two caches can diverge in insertion count on their first unequal hit. Here the shared index counts input requests. Exact tie handling and the all-marked victim are essential to the particular orders proved in Section~\ref{sec:policies}.
+
+SIEVE~\cite{sieve} illustrates the attraction of avoiding a list move on every hit. Zheng and Yang~\cite{zheng} report empirical anomaly suppression. Our criterion instead quantifies over every prefix of every common input. The bitmap operations used here come from established work on initializable arrays and choice dictionaries~\cite{katoh,hagerup}. The contribution is the characterization of what the hit observations permit and how much a fixed-bit implementation must inspect.
+
+\subsection{How to choose a policy}
+For a capacity range starting at \(K\), choose one \(E\le K\). A reuse-distance histogram then gives an upper bound on changed decisions at each size from Section~\ref{sec:achieve}. Reject periods whose worst-case uncertainty is unacceptable if a certificate is required. Among the remaining periods, measure total time and tail latency.
+
+If a local hit bit is essential, try Packed where the directory and links already exist and marks are usually sparse. If relinking is acceptable, test the ordinary first-touch bitmap first. Use the barrier version when a worst-case boundary limit justifies its extra hit work. Linux multi-generation LRU~\cite{linux} ages pages under different observation and reclaim constraints. Applying a theorem here would require a model of that feedback and of ineligible victims.
+
+\subsection{Open questions}
+Can one inclusive family attain the capped offsets simultaneously at every size when \(E>k\)? The fixed-capacity refinement uses a miss signal that can differ across sizes. How much can a bounded number of additional hit writes reduce the probe cost? Finally, Appendix~\ref{app:finite} gives a finite computation for ordinary CLOCK. Finding a polynomial-time exact algorithm for close capacities remains open in this study.
+
+\page
+\appendix
+\section{One additional CLOCK frame}\label{app:clock}
+Here we give a self-contained asymptotic comparison for CLOCK-0. Unlike the policies in Section~\ref{sec:policies}, its two rings need not remain nested.
+\begin{thm}\label{th:clock}
+For \(m\ge14\) and \(n=2\lfloor m/2\rfloor\),
+\[
+       n-1\ \le\ A_{\C}(m,m+1)\ \le\ m .
+\]
+In particular \(A_{\C}(m,m+1)/m\to1\), where \(\C\) denotes CLOCK-0.
+\end{thm}
+
+\subsection{An upper bound for arbitrary capacities}
+Put \(d=M-m+1\). Vacancies are distinct clear dummy pages never requested. Update the small cache first. A private page belongs to the large cache alone. With \(r\) its one-based position from the large hand and \(c\) its bit, use the potential
+\[
+                     \Phi=\sum_{\rm private}(r+(m-1)c).
+\]
+Each small miss can make at most one shared page private, adding at most \(M+m-1=2M-d\). The first \(m\) small misses evict only dummies and add nothing. A large hit sets a bit on a shared page, since the small cache has already been updated.
+
+During each large miss the pending page is in the smaller ring and outside the larger. Hence there are \(p\ge d\) private pages at every large inspection. Replacing a clear page decreases \(\Phi\) by \(p\). A common marked page passed by the hand also decreases it by \(p\). Passing a private mark decreases it by \(p-d\), since rotation moves that page to the end but removes its mark. Each large miss therefore spends at least \(d\).
+
+Initially \(\Phi=M(M+1)/2\). At termination at least \(d-1\) pages are private, so \(\Phi\ge d(d-1)/2\). The available difference is \(m(2M-m+1)/2\le m(2M-d)\). If the small miss count \(S\) is at least \(m\), the first \(m\) admissions absorb this difference. Otherwise both miss counts are identical. Thus for every finite trace,
+\[
+                 d G_M^{\C}\le(2M-d)G_m^{\C}.
+\]
+Setting \(M=m+1\) gives the stated upper bound.
+
+\subsection{Notation for the lower bound}
+Use \(n+2\) names at sizes \(n,n+1\). Describe the large ring in hand order by the corresponding positions in the small ring, writing 0 at the single private slot whenever the rings are nested. A \emph{chase} repeatedly requests the unique name outside the large ring. Its next request is the last large victim. Each common victim therefore gives a large miss and small hit. Stop a chase as soon as the specified private eviction occurs.
+
+\page
+\subsection{A repeating pair of small misses}
+\markboth{One additional CLOCK frame}{}
+Start with all small bits marked and all large bits clear. The private slot is 2. The large slots \(n-1,n+1\) contain small positions 1 and 2, respectively. Hit those two pages, then chase. The first miss sweeps the small ring and evicts its head. Large slot 1 loses a common page, requested next at the private slot 2. That eviction leaves the next request absent in both rings. The second small miss therefore evicts the original small position 2. Write \(V_1,V_2\) for the two small arrivals.
+
+The large hand passes only the two marks on its first turn. It then replaces positions 1 through \(n-1\) on its next turn. The last of these is the first private page reached since slot 2. All intervening victims are common, so there are exactly two small misses and
+\[
+                         (n+1)-2+(n-1)=2n-2
+\]
+large misses. Each surviving small page and both arrivals have been requested again. All large bits are clear. Tracking the displaced names, the output in terms of \emph{old large indices} and the arrivals is
+\[
+                 (n-2,\ 0,\ n,\ V_1,\ 1,\ V_2,\ 3,\ 4,\ldots,n-3).
+\]
+Indeed each clear victim moves to the next clear position, and the second pass moves each pending name one further slot. A survivor's small label decreases by two. The new small labels of \(V_1,V_2\) are \(n-1,n\).
+
+\subhead{A stationary order}Start at large slots 4 and 6. Follow the old-to-new map \(i\mapsto i+4\) with \(n-2\mapsto1\) and \(n\mapsto3\), stopping at slots \(n-1,n+1\). On the two paths write labels \(n-1,n-3,\ldots,1\) and \(n,n-2,\ldots,2\) respectively. The paths below are arithmetic progressions of step four joined at the indicated break.
+\begin{center}\small
+\begin{tabular*}{.95\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Even size & Path starting at 4 & Path starting at 6\\
+\midrule
+\(n=4q\) & \(4,\ldots,n\) then \(3,\ldots,n-1\) & \(6,\ldots,n-2\) then \(1,\ldots,n+1\)\\
+\(n=4q+2\) & \(4,\ldots,n-2\) then \(1,\ldots,n-1\) & \(6,\ldots,n\) then \(3,\ldots,n+1\)\\
+\bottomrule
+\end{tabular*}
+\end{center}
+Each contains \(n/2\) positions. Together they cover all slots except 2. This defines an order \(F\) reproduced by the round. For example, at \(n=14\) it is
+\[
+                   (7,0,8,13,5,14,6,11,3,12,4,9,1,10,2).
+\]
+The order alone does not establish a cold-start bound. We next construct a finite prefix reaching it from empty rings.
+
+\page
+\subsection{Reaching the stationary order}
+\markboth{One additional CLOCK frame}{}
+\subhead{Two preparatory transitions}Invert a desired output \(D\) with private slot \(s\in\{1,2\}\). Put \(v=n+1-s\). The input has its private slot at 1 and labels 1 and 2 at \(v,n+1\). Mark those two and a subset \(H\) of \(2,\ldots,v-1\) by hits. Require all small bits set after those hits. Chase through the private eviction at \(v\) on the second turn. The first two requests miss in both caches since the first removes the large private page. All subsequent requests hit in the small cache.
+
+Let \(y_1<\cdots<y_\ell\) be the nonempty complement of \(H\) in \(2,\ldots,v-1\). Following the clear positions on the first turn and the consecutive replacements on the second gives
+\[
+\begin{array}{c|ccccc}
+\text{source}& V_1&V_2&i\in H&y_j,\ j<\ell&y_\ell\\ \hline
+\text{destination}&s+2&s+1+y_1&s+1+i&s+1+y_{j+1}&3-s .
+\end{array}
+\]
+To check this map, the first turn writes \(V_1\) at 1, \(V_2\) at \(y_1\), and each old \(y_j\) at the following clear slot if one remains. The only extra clear slot after \(v\) is \(n\) when \(s=2\). The second turn writes the pending page at 1 and shifts the contents of \(1,\ldots,v-1\) forward one slot. Reading from \(v+1\) now adds an offset of \(s\) to indices \(1,\ldots,v\). For \(s=2\) old slot \(n\) therefore moves to 3. The other private page finishes at \(s\). All surviving small pages, including those first passed in \(H\), have been hit, and the large bits are clear. To invert, check that the two arrival destinations carry \(n-1,n\). Give each surviving source its destination label plus two.
+
+For \(D=F\) use \(H=\{2,4,6,7,8,9,10\}\). Indeed \(F_4,F_6,F_8,F_{10},F_{14}\) are \(n-1,n,n-3,n-2,n-4\). Thus the predecessor has labels \(n-1,n-2,n\) at \(3,5,7\). Invert again with \(H=\{2,3,4,6\}\). Now the arrival destinations are 3 and 7. The earliest input \(K\) has \(K_3=n\). Play these transitions in reverse order of inversion.
+
+\subhead{Reaching \(K\)}Start with the private slot 1 clear, every common page marked in both rings, and small labels \(1,t\) at large slots \(n-1,n\), where \(t=n+1-K_4\). Here \(2\le t\le n\). Make one joint miss, hit old small positions \(2,\ldots,t-1\), then make a second joint miss. The small hand skips the intervening marks. The large hand passes every old common page and evicts \(V_1\). Chase through old slot \(n-1\).
+
+Output slot 1 is private, old slot \(n+1\) goes to 2, \(V_2,V_1\) go to 3,4 and old slots \(2\le i<n-1\) go to \(3+i\). Assign each surviving input its target label plus \(t\) reduced to \(1,\ldots,n\). This inverts the small rotation, since the arrivals occupy new labels \(n,n+1-t\). Only slots 2 and 3 can lack small marks. Both are marked in the next transition.
+
+For \(n=14\), these inversions give \(K=(0,10,14,7,13,8,5,6,11,3,12,4,9,1,2)\) and \(t=8\).
+
+\page
+\subsection{Starting empty and handling odd sizes}
+\markboth{One additional CLOCK frame}{}
+\subhead{Preparing arbitrary orders}We justify the initial configuration used in A.4. The desired large order begins with its private page \(z\) and ends with a shared page \(y\). All common pages must be marked in both rings and \(z\) clear. We can prescribe the small order independently.
+
+First fix the larger membership. By requests entirely inside it we can arrange the smaller ring in any clear order on any subset of the required size. To clear it, mark all small residents and request the spare, the unique page in the larger ring outside the smaller. The full sweep clears every bit. Consider the circle consisting of the spare followed by the clear small queue. Requesting the spare rotates this circle by one. Marking the small head first and then requesting the spare exchanges the two neighboring names up to rotation. All small bits again end clear. Rotations and adjacent exchanges generate every permutation.
+
+Let the desired small order be \(U,y,Q\). From empty, fill the large ring with an outside name \(a\) followed by its desired order except \(y\). Touch all its pages. Using the preceding operations, arrange the small order as \(a,U\) if \(Q\) is empty. If \(Q=(q_1,\ldots,q_h)\) is nonempty, use
+\[
+                         a,\ q_2,\ldots,q_h,\ z,\ U.
+\]
+Mark every small page, then request \(y\). Both caches sweep and evict \(a\). The large order is now correct and clear. Request \(Q\) in sequence. Each is a large hit and displaces the next needed small page, ending with \(z\) if \(Q\) is nonempty. The small order is correct. Touch every common page, completing the preparation.
+
+\subhead{Odd sizes}For \(m=n+1\) insert a single shared filler into both prescribed orders before the preceding preparation. Put it just after the large private slot. Hit it before every subsequent active request. The large hand always finds a clear active slot within a turn, so the filler survives.
+
+In the smaller ring the active hand advances modulo \(n\) by \(t,2,2\) in the three preparatory pairs and by two thereafter. Insert the filler after an active index \(i\) of opposite parity to \(t+4\), excluding \(0,t,t+2,t+4\) modulo \(n\). Such an index exists since \(n/2\ge7\). Thus the filler is never at the hand when a pair starts with a full sweep. If encountered later it is marked and skipped. Erasing the filler recovers exactly the active trajectory.
+
+\subhead{Limit}For either parity the prefix is finite. Each further round adds two small misses and \(2n-2\) large misses. Taking arbitrarily many rounds proves the lower bound in Theorem~\ref{th:clock}. The construction uses \(m+2\) names and does not postulate any initially warm state. \hfill\(\square\)
+
+\page
+\section{Exact finite computation}\label{app:finite}
+The ordinary CLOCK comparison is a ratio over all finite words. Maximizing only the ratio on recurrent states could lose a better transient path. The following formulation accounts for both.
+
+\subsection{The graph}
+Store the two hand-relative queues including the bits, occupancy and equality of names. Identify states up to simultaneous renaming. Enumerate from the empty state \(o\). There is one request choice for each distinct resident in the union and one for a name absent in both rings. Any absent name gives the same successor up to renaming. Conversely every such graph walk can be realized by requests, choosing a new name when needed.
+
+Give a request edge weight \((s,b)\in\{0,1\}^2\), the small and large miss indicators. Add an artificial return edge of weight \((0,0)\) from every state to \(o\). For a walk \(W\) let \(s(W),b(W)\) be the respective sums. Then
+\[
+             A_{\C}(m,M)=
+             \max_{\substack{C\ \mathrm{simple\ cycle}\\ s(C)>0}}
+                  \frac{b(C)}{s(C)} .
+\]
+Indeed a reachable zero-small-cost cycle with positive large reward could be repeated indefinitely after a finite prefix, contradicting A.1. Close any word by its return edge and decompose into simple cycles. Its ratio is a weighted average of positive-cost cycle ratios. Conversely a simple cycle containing a return is a finite cold trace once the return is removed. A cycle without one can be approached by repetitions after reaching it. Renaming does not affect the available choices.
+
+\subsection{Finite budgets and scale}
+Delete the artificial returns. Let \(D_i(v)\) be the largest reward for a path from \(o\) to \(v\) costing exactly \(i\). Initialize \(D_0(o)=0\) and inaccessible entries to \(-\infty\). Close each layer under zero-cost edges by maximum-reward relaxation. There are no positive-reward cycles in a layer, so simple paths suffice. Advance one layer along all cost-one edges and close again. The answer for budget \(j\) with exactly \(j\) small misses is \(\max_v D_j(v)\). Closing the last layer includes final small hits.
+
+The \href{\artifact/tree/research/clock-paging/finite}{companion computation} folds initial states and uses a compressed representation. Its \(5,6\) graph has 1,253,517 states and gives \(9/2\). Its \(6,7\) graph has 37,090,034 states and gives \(31/6\). Upper certificates are regenerated by checking edge inequalities. The \href{\artifact/blob/research/clock-paging/separation/extension.md}{separate large-gap proof} gives \(M/(M-m+1)\) for \(M\ge(2+\sqrt3)(m-1)\). Outside that range the two queues have \(O(m)\) entries and at most \(2^{O(m\log(m+1))}\) labeled patterns. A cycle-ratio test by positive-cycle detection is polynomial in graph size. For example, if the graph has \(V\) states, a reduced cycle ratio has denominator at most \(V\). Two distinct ratios differ by at least \(1/V^2\). At trial value \(p/q\) a positive cycle with edge weights \(qb-ps\) is equivalent to a strictly larger ratio. Bisection from \([0,V]\) to width below \(1/V^2\) and rational reconstruction therefore suffice. The limitation is the number of states.
+
+\page
+\pdfbookmark[1]{References and reproducibility}{bibliography}
+\markboth{References and reproducibility}{}
+\begingroup
+\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3.2pt}
+\setlength{\parskip}{0pt}
+\bibitem{belady}
+L. A. B\'el\'ady, R. A. Nelson and G. S. Shedler. An anomaly in space-time characteristics of certain programs running in a paging machine. \emph{Communications of the ACM} 12(6), 349--353, 1969. \doi{10.1145/363011.363155}.
+\bibitem{mattson}
+R. L. Mattson, J. Gecsei, D. R. Slutz and I. L. Traiger. Evaluation techniques for storage hierarchies. \emph{IBM Systems Journal} 9(2), 78--117, 1970. \doi{10.1147/sj.92.0078}.
+\bibitem{hagerup}
+T. Hagerup. An optimal choice dictionary. 2017.
+\href{https://arxiv.org/abs/1711.00808}{arXiv:1711.00808}, Sections 3.1--3.3.
+\bibitem{arc}
+N. Megiddo and D. S. Modha. \href{https://www.usenix.org/legacy/events/fast03/tech/full_papers/megiddo/megiddo.pdf}{ARC: A self-tuning, low overhead replacement cache}. \emph{FAST}, 115--130, 2003.
+\bibitem{dijkstra}
+E. W. Dijkstra. \href{https://www.cs.utexas.edu/~EWD/transcriptions/EWD04xx/EWD465.html}{Monotonic replacement algorithms and their implementation}. EWD465, 1974.
+\bibitem{multics}
+F. J. Corbat\'o. \href{https://www.multicians.org/paging-experiment.pdf}{A paging experiment with the Multics system}. In \emph{In Honor of Philip M. Morse}, chapter 19, MIT Press, 217--228, 1969.
+\bibitem{scalestore}
+T. Ziegler, C. Binnig and V. Leis. ScaleStore: A fast and cost-efficient storage engine using DRAM, NVMe, and RDMA. \emph{SIGMOD}, 2022. \doi{10.1145/3514221.3526187}.
+\bibitem{chen}
+Q. Chen, M. H. M. Al-Araby, Z. Qiu, Z. Chen, R. Vinayak and J. Yang. Demystifying and improving lazy promotion in cache eviction. \emph{PVLDB} 19(4), 549--562, 2025. \doi{10.14778/3785297.3785299}.
+\bibitem{sieve}
+Y. Zhang, J. Yang, Y. Yue, Y. Vigfusson and K. V. Rashmi. \href{https://www.usenix.org/conference/nsdi24/presentation/zhang-yazhuo}{SIEVE is simpler than LRU: An efficient turn-key eviction algorithm for web caches}. \emph{NSDI}, 1229--1246, 2024.
+\bibitem{zheng}
+Y. Zheng and J. Yang. SR-Gadgets: Make scan-resistant caching practical. 2026. \href{https://arxiv.org/abs/2609.30468}{arXiv:2609.30468}, Section 7.5.
+\bibitem{katoh}
+T. Katoh and K. Goto. In-place initializable arrays. 2017. \href{https://arxiv.org/abs/1709.08900}{arXiv:1709.08900}.
+\bibitem{linux}
+Linux kernel documentation. \href{https://docs.kernel.org/6.6/mm/multigen_lru.html}{Multi-Gen LRU}, version 6.6, section on aging.
+\end{thebibliography}
+\endgroup
+\markboth{References and reproducibility}{}
+\subsection*{Reproducibility}
+The \href{\artifact/tree/research/clock-paging/paper}{research artifact} contains the manuscript source, vector figures, original timing runs, decision counts and verification programs. Run \texttt{bash check.sh} from the repository root for offline checks. The \href{\artifact/tree/research/clock-paging/practice}{trace instructions} describe the external ARC inputs, checksums and decoding. The paper directory documents how to rerun the rank audit. The more expensive six-to-seven graph regeneration is separate. The mathematical arguments are hand proofs. The code checks finite instances and has no proof-assistant dependency.
+\end{document}

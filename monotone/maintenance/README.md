@@ -2,6 +2,8 @@
 
 [Original model and proofs](../README.md) · [C++ implementation](cache.h) · [Tests](verify.cpp) · [Replay](replay.md) · [Prior work](novelty.md)
 
+The [consolidated preprint](../../paper/clock-paging.pdf) strengthens this note. Sections 2–5 give the optimal offsets for arbitrary batch length at fixed capacity. Sections 6–7 strengthen the probe bounds, with tests in [verify.py](../../paper/verify.py).
+
 The [optimal-offset theorem](#4-optimal-lru-offsets-for-two-models-of-hit-information) shows exactly which worst-case LRU guarantees are possible under two restrictions on hit information. The [probe lower bound](#2-why-an-exact-bit-only-implementation-still-has-to-look) explains the cost of fixed local flags.
 
 | Requirement | Implementation | Worst boundary work | Work on a resident hit |
@@ -38,19 +40,13 @@ With spacing $E$ this gives amortized $O(1+k/(wE))$. The factor $w$ applies to t
 
 **Local-hit model.** Between full-cache boundaries a resident hit only sets the same bit assigned to that page, idempotently. A global request count may advance independently of the key. No key-dependent log, dirty-word summary, hit-driven relink or additional observations are available. Between requests the only maintenance on a hit-only run is at the designated boundaries. A mark keeps its physical location while resident. Count both reads and writes of the mark storage, including a reset. One probe can cover at most $w$ flags. The controller may keep arbitrary other state and choose probes adaptively.
 
-**Probe lower bound.** For $k\ge3$ and fixed $E\ge2$, a single arbitrarily long hit-only continuation forces every internal boundary of an exact Batch CLOCK implementation to probe at least
+**Probe lower bound.** For $k\ge3$ and $E\ge2$, every full-cache batch repeating a single resident $z$ forces probes of all $k-1$ other flags at the closing boundary. For each deterministic implementation there are arbitrarily long all-hit continuations forcing at least $\lceil k/w\rceil$ word probes at every boundary. Only correctness of future hit or miss decisions is required.
 
-$$
-\left\lceil\frac{k-2}{w}\right\rceil
-$$
+**Proof.** Suppose the flag of $x\ne z$ goes unprobed. Compare A, which substitutes one $x$ in the current batch, with B, which makes the substitution in the following constant batch of a resident $y$. Both original names are still touched in their respective batches. All probes agree at the intervening boundary. The two states coincide after the next batch because the same bit of $x$ has been set on either side of the boundary.
 
-words. It is enough that the implementation get all future hit/miss decisions correct.
+If $z<x$, take $y=z$. In A the page $x$ is older than $z$. In B they tie and $z$ is smaller. After $k-1$ fresh names, only B retains $x$. If $x<z$, choose any third resident $y$. In A the key tie puts $x$ before $z$. In B the page $z$ is older than both $x$ and $y$. After $k-2$ fresh names only B retains $x$. In either case a final test of $x$ distinguishes the histories.
 
-**Proof.** Fill the cache and align to a batch boundary. Alternate constant batches of the two largest resident keys. At any adjacent pair call the first repeated key $z$ and the second $y$. Fix any of the $k-2$ smaller keys $x$. Suppose no probe at the intervening boundary touches its flag on this base execution.
-
-Compare two changes. In A replace one copy of $z$ by $x$ in the first batch. In B replace one copy of $y$ by $x$ in the second. Each original key is still touched in its own batch. Up to the intervening boundary the two states can differ only at the flag of $x$. Every probed word is unchanged, so the same adaptive actions occur, and that flag is neither observed nor reset. By the end of the second batch the two states are identical, since setting the flag once on either side has the same effect.
-
-The required eviction orders disagree. The $k-3$ other old residents precede the three distinguished pages. In A, $x$ precedes $z$ by the key tie. In B, $z$ precedes $x$, which precedes $y$ by the key tie. After $k-2$ fresh distinct requests, $x$ must be absent in A and present in B. A final request to $x$ distinguishes them. This contradicts the identical states. All $k-2$ choices of $x$ are tested against the same base execution. □
+The first flag word probed is independent of $z$. Choose $z$ among its flags, forcing coverage of all $k$ flags. Repeating this choice constructs a fixed word for the given deterministic implementation. □
 
 This matches the packed implementation's scan term even on batches with one distinct request. For an explicit ring required to have the canonical post-boundary order, an additional $\Omega(d)$ pointer changes can be forced. Start with the keys in reverse order using earlier constant batches and touch any $d\ge3$ of them in one batch. The old cyclic successor order among those nodes is reversed by the sorted suffix, so at least $d-1$ of their next links must change. This latter observation requires a materialized ring. It is not an information lower bound for all representations.
 
@@ -62,11 +58,11 @@ $$
 L_{k-a}\subseteq S_k\subseteq L_{k+b},
 $$
 
-where $L_j$ is the set of the $j$ most recent distinct names, $a,b\ge0$ are integers and $a+b+1<k$. In any group of $q=2+\lceil(a+b+1)/E\rceil$ full batches we can force the $q-1$ internal boundaries **together** to cover at least $k-(a+b+1)$ flags.
+where $L_j$ is the set of the $j$ most recent distinct names, $a,b\ge0$ are integers and $a+b+1<k$. In any group of $q=\max(2,\lceil(a+b+3)/E\rceil)$ full batches we can force the $q-1$ internal boundaries **together** to cover at least $k-(a+b+1)$ flags.
 
-Use a fixed set of $a+b+1$ resident fillers. The two endpoint batches repeat one filler and the intervening batches cover the set. For any other resident $x$, compare replacing the first request of the first batch by $x$ with replacing the last request of the final batch by $x$. If no internal boundary probes its flag, the two states coincide after these batches as above. Append $k-a-1$ fresh names. In the late case $x$ has LRU rank $k-a$ and must be present. In the early case it has rank at least $k+b+1$ and must be absent. Repeating disjoint groups on the base run proves an amortized lower bound. This extension does not assume inclusion.
+Use a fixed set of $a+b+1$ resident fillers. Cover these names in the interior positions of the group. Duplicate the second request at the start and the penultimate request at the end, so changing an endpoint preserves every filler mark in that batch. For any other resident $x$, compare replacing the first request of the first batch by $x$ with replacing the last request of the final batch by $x$. If no internal boundary probes its flag, the two states coincide after these batches as above. Append $k-a-1$ fresh names. In the late case $x$ has LRU rank $k-a$ and must be present. In the early case it has rank at least $k+b+1$ and must be absent. Repeating disjoint groups on the base run proves an amortized lower bound. This extension does not assume inclusion.
 
-For example, with $a=b=E-1$ and $k\ge4E$ four batches suffice. Thus the scan term remains necessary up to a constant even to approximate LRU within those offsets. These arguments do not forbid an anomaly-free policy without recency guarantees or a representation whose hits change more than a fixed local bit.
+For example, with $a=b=E-1$ and $k\ge4E$ three batches suffice. Thus the scan term remains necessary up to a constant even to approximate LRU within those offsets. These arguments do not forbid an anomaly-free policy without recency guarantees or a representation whose hits change more than a fixed local bit.
 
 ## 3. Constant-time reset by changing the tie rule
 

@@ -1,5 +1,7 @@
 # CLOCK paging
 
+**[What a cache hit reveals](paper/clock-paging.pdf)** is the consolidated preprint on sharp LRU bounds and anomaly-free paging. [Source, evidence and reproduction instructions](paper/README.md) accompany the manuscript. Appendices A and B cover the ordinary CLOCK anomaly and its exact finite computation.
+
 How much worse can a larger cache be on the same requests? This repository contains mathematical research drafts, trace generators, simulators and exact finite computations. The main question compares **two initially empty one-bit CLOCK caches with the reference bit clear on insertion**. A hit marks the page. The hand clears marked slots and replaces the first clear page. Pages have unit size, requests are serial and every slot is eligible.
 
 For capacities $1 \le m < M$, let $G_k(w)$ be the misses at capacity $k$ on a finite request word $w$. Define
