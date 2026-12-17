@@ -1,5 +1,7 @@
 # What was already known?
 
+See also the [follow-up audit](maintenance/novelty.md) for close epoch and batch precedents, compressed reset and the scope of the proposed contribution.
+
 Literature review through 17 December 2026. We looked for stack and monotone paging algorithms, CLOCK and Second Chance, periodic reference-bit sampling, NRU, compressed recency, priority and collaborative caching, admission changes, anomaly suppression, inclusion-preserving resizing and low-write eviction. We followed references from the foundational papers and recent storage papers, searched full text as well as titles and abstracts, and checked which state an implementation actually updates. This is a targeted review. It cannot establish priority.
 
 ## The proof principle

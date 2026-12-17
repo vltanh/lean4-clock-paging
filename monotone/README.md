@@ -1,5 +1,7 @@
 # A one-bit CLOCK ring with monotone misses
 
+See the [maintenance extension](maintenance/README.md) for a packed implementation of this same policy, a scan lower bound and a separate first-touch variant with constant reset time. The [expanded literature audit](maintenance/novelty.md) covers ScaleStore and Batch-LRU.
+
 **Batch CLOCK** uses one reference bit per page, an existing circular CLOCK list and a hand. A hit sets one local bit. No hit changes the list or advances the hand. We change when the bits are cleared and how equal priorities are resolved. The result is a fully associative demand policy with no Bélády anomaly under a common request schedule. We also give sharp bounds on its difference from LRU.
 
 There is a price. A periodic sweep needs a stable page order, and the scheduling of that sweep must agree across cache sizes. A cache with an ordered page directory and external batches can reuse both. A bare physical frame ring has neither facility in general. The implementation matches the conventional policy metadata and asymptotic work under the stated conditions. The memory traffic, tail latency and synchronization costs can differ.

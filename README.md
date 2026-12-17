@@ -15,6 +15,7 @@ The exact ratio includes cold start. A repeated block may approach the supremum 
 | Question | Result | Proof and evidence |
 |---|---|---|
 | Can we prevent the anomaly? | Two one-bit policies with a shared reset schedule give $A=1$ for every pair. A ring implementation has sharp LRU capacity bounds. Periodic maintenance costs remain. | [Design, proofs and replay](monotone/README.md) and [related work](monotone/literature.md) |
+| Can we avoid scanning the cache every batch? | A packed implementation matches the necessary scan term under local bit-only hits. A first-touch variant has worst-case constant reset with a different hit path. | [Maintenance results](monotone/maintenance/README.md) and [priority audit](monotone/maintenance/novelty.md) |
 | What if we add one slot? | For even $m\ge6$, $m-1\le A(m,m+1)<m-1/2$. For odd $m\ge7$ the lower bound is $m-2$. | [Hand upper bound](adjacent/README.md) and [cold construction](adjacent/construction.md) |
 | How large is the worst ratio for an extra $h=o(m)$ slots? | $A(m,m+h)\sim 2m/(h+1)$ for positive $h$ | [Amplification](amplification/clock_amplification.pdf) |
 | Can we compute the exact ratio for each pair? | A finite maximum cycle mean formula, including startup and final hits. The graph can be very large. | [Finite formulas](finite/clock_finite.pdf) |

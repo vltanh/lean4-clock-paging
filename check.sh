@@ -30,5 +30,9 @@ python3 separation/test_budget.py
    "$tmp/$src"
  done
  python3 summarize.py
- python3 summarize_directory.py)
+ python3 summarize_directory.py
+ cd maintenance
+ g++ -std=c++17 -O3 -Wall -Wextra verify.cpp -o "$tmp/maintenance"
+ "$tmp/maintenance"
+ python3 report.py)
 echo "Offline checks passed"
