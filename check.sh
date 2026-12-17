@@ -36,5 +36,6 @@ python3 separation/test_budget.py
  "$tmp/maintenance"
  python3 report.py)
 python3 -B paper/verify.py
+python3 -B paper/summary_check.py
 g++ -std=c++17 -O3 -Wall -Wextra paper/trace_audit.cpp -o "$tmp/trace_audit"
 echo "Offline checks passed"

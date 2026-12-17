@@ -2,16 +2,22 @@
 
 [Read the preprint](clock-paging.pdf) · [LaTeX](clock-paging.tex) · [Implementation](../monotone/maintenance/cache.h) · [Literature audit](../monotone/maintenance/novelty.md)
 
-The paper asks how close a cache can stay to LRU when hits reveal only a set of names or their first appearances. The model is serial unit-page demand paging from empty. In the implementation comparisons the directory and doubly linked ring are already available.
+## Sharp recency guarantees for batched paging
 
-| Part | Result | How to check |
+**Theorem 1** characterizes the information needed to guarantee $L_{k-a}\subseteq S_k\subseteq L_{k+b}$ after every prefix, where $L_j$ is the set of the latest $j$ distinct pages. For each summary, match the touched names to positions in a common order. A name with possible ranks from $\ell$ to $u$ must get a position in $[u-b,\ell+a]$. A missing matching gives a finite counterexample for every policy with the specified information restriction.
+
+**Theorem 4** gives the exact tradeoff when only the first $h$ occurrences of each name are visible. For example, with ten requests, ten frames and $h=2$, the sharp choices are $(3,4)$ and $(4,3)$. The guarantee $(3,3)$ is impossible. **Corollary 5** identifies a permutation covering number with the smallest number of distinguishable boundary states given a fixed initial state and touched set.
+
+The general construction can keep exact recency temporarily and use a summary at the boundary. This closes the previous question about simultaneous optimality for unordered and first-touch summaries, even for batches longer than the capacity. Actual one-bit rings can require a weaker guarantee when a batch overflows. The measurements concern the two rings in the regime without overflow.
+
+| Part | Scope | Reproduction |
 |---|---|---|
-| Sections 2–5 | Exact recency offsets for both observation models at every fixed capacity and batch length. The two unrefined families are inclusive across all capacities and attain the offsets for periods at most capacity. | [Finite refinement check](verify.py) and [policy oracle](../monotone/maintenance/verify.cpp) |
-| Sections 6–8 | Fixed local marks force at least one word scan in the worst case per boundary for exact Batch CLOCK. A separate bound uses only the recency guarantee. | [Distinguishing continuations](verify.py) and [implementation](../monotone/maintenance/cache.h) |
-| Sections 9–12 | Insertion counterexample, timing comparisons, disagreement with LRU and limitations. | [Run data](evidence), [audit](trace_audit.cpp) and [timing harness](../monotone/maintenance/replay.cpp) |
-| Appendices A and B | A cold-start construction giving asymptotically linear adjacent amplification for ordinary CLOCK-0, and a finite exact algorithm. | [Witnesses](../adjacent/witness.py), [stronger hand bounds](../adjacent/README.md), [compressed computation](../finite/README.md) and [large-gap proof](../separation/extension.md) |
-
-For periods longer than the capacity, the fixed-capacity proof refines the batch on misses. This may diverge across capacities. The replay uses the unrefined policies. The measurements cover serial metadata costs and exclude I/O, parallel execution and kernel reclaim.
+| Sections 1–4 | Necessary and sufficient matching test, inclusive construction and finite obstruction | [Joint cache and permutation tests](summary_check.py) |
+| Sections 5–8 | Tradeoff for arbitrary hit limits, rank computation and number of states | [Enumeration and independent subset optimization](summary_check.py) |
+| Sections 9–12 | Two one-bit rings and lower bounds on fixed local flag access | [Implementation](../monotone/maintenance/cache.h), [oracle](../monotone/maintenance/verify.cpp) and [probe tests](verify.py) |
+| Sections 13–14 | Timings and differences from LRU by request | [Run data](evidence), [rank audit](trace_audit.cpp) and [harness](../monotone/maintenance/replay.cpp) |
+| Sections 15–16 | Related work, conclusions and four open questions | [Prior work and scope](../monotone/maintenance/novelty.md) |
+| Appendices A–C | Insertion obstruction, adjacent amplification and exact finite calculation | [Witnesses](../adjacent/witness.py), [stronger bounds](../adjacent/README.md), [graph computation](../finite/README.md) and [large gaps](../separation/extension.md) |
 
 ## Build and check offline
 
@@ -21,6 +27,8 @@ From this directory run the following commands. The figure PDFs are checked in. 
 make check
 make pdf
 ```
+
+The summary checker compares 470,653 records through batch length ten and hit limit five. It checks matching against subset dynamic programming and the formula against every feasible error pair in that range. It also tests 46,233 permutations and 59,796 joint transitions over four names. The independent test in [verify.py](verify.py) retains the older fixed-capacity refinement as a regression test.
 
 To redraw the two vector figures, install Python ReportLab with its bundled Bitstream Vera fonts, run `make figures`, then `make pdf`. Run `bash check.sh` from the repository root for the broader offline suite. It also compiles the rank audit. The larger 6-to-7 upper certificate has [separate instructions](../finite/README.md).
 

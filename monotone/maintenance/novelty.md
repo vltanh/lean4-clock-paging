@@ -2,6 +2,18 @@
 
 Review date 17 December 2026. See also the [original annotated bibliography](../literature.md). The closest implementation precedents narrow the plausible research contribution considerably.
 
+## Scope of the consolidated preprint
+
+The [revised paper](../../paper/clock-paging.pdf) centers on the equivalence between an online resident-set guarantee and a distinct-representative problem for the possible ranks of names after a batch. The necessity argument obtains a common order from a single fresh suffix even for policies that have no stack representation. The sufficiency argument bounds inversions that remain after names are refreshed. The complete first-$h$ tradeoff follows by counting the obstructions to a matching. The simultaneous result allows temporary recency information during overflow.
+
+| Related result | What it contributes | What the paper needs in addition |
+|---|---|---|
+| [Hall (1935)](https://doi.org/10.1112/jlms/s1-10.37.26) and [Glover (1967)](https://doi.org/10.1002/nav.3800140304) | Distinct representatives and convex bipartite matching | A proof that a matching is both forced by and sufficient for the online paging guarantee |
+| [Reineke et al. (2007)](https://doi.org/10.1007/s11241-007-9032-3) | Eviction, filling and minimum life span as cache predictability metrics | Optimization over all policies constrained by the same hit observations at a fixed starting state |
+| [Farnoud, Schwartz and Bruck (2014)](https://doi.org/10.1109/ISIT.2014.6874784), [Wang, Mazumdar and Wornell (2015)](https://doi.org/10.1109/TIT.2015.2485270), [Karni and Schwartz (2018)](https://arxiv.org/abs/1703.00500) | Lossy permutation representation and covering under rank displacement | Identification of the conditional number of boundary states with a covering number for paging |
+
+The coding bound, interval matching method and common priority principle have independent precedents. The literature search did not establish priority for the paging reduction or the three-inequality frontier. The discussion below concerns the narrower implementation results.
+
 ## What the search covered
 
 We searched for sampled and epoch-based LRU, batch and delayed promotion, first-reference marking policies, timestamp ties in stack algorithms, ordering by access intervals, CLOCK bitmaps, page-access sampling, inclusion and Bélády anomalies, bounded reuse-distance error, lower bounds on reference-bit probes, and constant-time bitmap initialization. We compared algorithm descriptions and pseudocode with the particular guarantees here, including the time base of a batch, the all-marked case, and which state a hit may modify. Web and arXiv full-text searches were supplemented by the earlier review of classical algorithms. This is an evidence-based novelty assessment, not an exhaustive patent search or proof of priority.

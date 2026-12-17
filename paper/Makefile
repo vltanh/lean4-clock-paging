@@ -20,6 +20,7 @@ figures:
 
 check:
 	python3 -B verify.py
+	python3 -B summary_check.py
 
 audit: | $(BUILD)
 	$(CXX) -std=c++17 -O3 -Wall -Wextra trace_audit.cpp -o $(BUILD)/audit

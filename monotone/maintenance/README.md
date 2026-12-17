@@ -2,7 +2,7 @@
 
 [Original model and proofs](../README.md) · [C++ implementation](cache.h) · [Tests](verify.cpp) · [Replay](replay.md) · [Prior work](novelty.md)
 
-The [consolidated preprint](../../paper/clock-paging.pdf) strengthens this note. Sections 2–5 give the optimal offsets for arbitrary batch length at fixed capacity. Sections 6–7 strengthen the probe bounds, with tests in [verify.py](../../paper/verify.py).
+The [consolidated preprint](../../paper/clock-paging.pdf) strengthens this note. Sections 2–9 give a matching criterion for any summary, the complete tradeoff for limited hit records, and optimal inclusive families at every batch length using temporary recency information. Sections 10–11 strengthen the probe bounds, with tests in [verify.py](../../paper/verify.py).
 
 The [optimal-offset theorem](#4-optimal-lru-offsets-for-two-models-of-hit-information) shows exactly which worst-case LRU guarantees are possible under two restrictions on hit information. The [probe lower bound](#2-why-an-exact-bit-only-implementation-still-has-to-look) explains the cost of fixed local flags.
 
