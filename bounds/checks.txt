@@ -1,0 +1,12 @@
+31416 finite witnesses checked using farthest-in-future replay
+13206 first-anomaly witnesses checked through M=33 and C=6
+496 same-policy pairs checked through M=33, with 3m rounds each
+cold 2 100 requests 298 misses (101, 102)
+cold 8 9 rounds 100 prefix length 202 misses 157 10 suffix length 1700 misses 200 900 total misses 357 910
+cold 32 33 rounds 2000 prefix length 14614 misses 14053 34 suffix length 130000 misses 4000 66000 total misses 18053 66034
+cold 64 65 rounds 3000 prefix length 123430 misses 121285 66 suffix length 387000 misses 6000 195000 total misses 127285 195066
+two slots, calls 18 OPT 6 CLOCK-0 14 CLOCK-1 8
+two slots, calls 26 OPT 8 CLOCK-0 20 CLOCK-1 11
+two slots, calls 34 OPT 10 CLOCK-0 26 CLOCK-1 14
+1498 independent C circular-list replays agree
+1100 finite maxima checked by exhaustive dynamic programming, 190044 state-budget pairs

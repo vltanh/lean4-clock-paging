@@ -1,0 +1,20 @@
+CPython 3.12.16 x86_64
+Default front and back capacities 256 512
+capacities=255,256  k=128  prefix=65794 calls  period=32896 calls
+  cap=255 prefix (front misses, back misses)=(65794, 257)  period=(257, 0)
+  cap=256 prefix (front misses, back misses)=(513, 257)  period=(32896, 0)
+  median ns/call (9 rounds, 4 periods per round)  170.4, 750.5  time ratio=4.40
+  cap=255 ns/call 151.1 158.3 170.4 174.9 211.7 175.7 209.8 153.7 156.3
+  cap=256 ns/call 662.2 801.4 789.5 750.5 918.7 805.7 744.0 688.5 726.5
+capacities=250,256  k=36  prefix=65999 calls  period=9252 calls
+  cap=250 prefix (front misses, back misses)=(65999, 257)  period=(257, 0)
+  cap=256 prefix (front misses, back misses)=(513, 257)  period=(9252, 0)
+  median ns/call (9 rounds, 4 periods per round)  175.4, 771.7  time ratio=4.40
+  cap=250 ns/call 175.4 163.3 173.7 184.7 174.9 181.4 188.3 315.8 164.0
+  cap=256 ns/call 721.6 673.0 794.3 812.9 724.4 696.7 771.7 949.4 919.9
+capacities=249,255  k=36  prefix=65472 calls  period=9216 calls
+  cap=249 prefix (front misses, back misses)=(65472, 256)  period=(256, 0)
+  cap=255 prefix (front misses, back misses)=(511, 256)  period=(9216, 0)
+  median ns/call (9 rounds, 4 periods per round)  178.6, 726.5  time ratio=4.07
+  cap=249 ns/call 273.3 167.8 180.5 165.4 167.9 178.6 198.9 173.0 282.3
+  cap=255 ns/call 746.0 652.7 689.6 645.7 887.8 796.5 744.3 675.8 726.5

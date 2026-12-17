@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.lake/
+/practice/raw/
+/practice/decoded/
+/practice/metadata
+/practice/native
+/practice/replay
+/practice/linux_ring
+/finite/ratio
+/finite/envelope

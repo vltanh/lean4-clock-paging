@@ -1,3 +1,43 @@
 # CLOCK paging
 
-Research on worst-case cache misses and the effect of changing capacity.
+How much worse can a larger cache be on the same requests? This repository contains mathematical research drafts, trace generators, simulators and exact finite computations. The main question compares **two initially empty one-bit CLOCK caches with the reference bit clear on insertion**. A hit marks the page. The hand clears marked slots and replaces the first clear page. Pages have unit size, requests are serial and every slot is eligible.
+
+For capacities $1 \le m < M$, let $G_k(w)$ be the misses at capacity $k$ on a finite request word $w$. Define
+
+$$
+A(m,M)=\sup_{w\ne\emptyset}\frac{G_M(w)}{G_m(w)},\qquad F(j)=\max_{G_m(w)=j}G_M(w).
+$$
+
+The exact ratio includes cold start. A repeated block may approach the supremum without any finite word achieving it.
+
+## Results
+
+| Question | Result | Proof and evidence |
+|---|---|---|
+| How large is the worst ratio for an extra $h=o(m)$ slots? | $A(m,m+h)\sim 2m/(h+1)$ for positive $h$ | [Amplification](amplification/clock_amplification.pdf) |
+| Can we compute the exact ratio for each pair? | A finite maximum cycle mean formula, including startup and final hits. The graph can be very large. | [Finite formulas](finite/clock_finite.pdf) |
+| What can we answer without building the graph? | An interval of width at most $3+1/(M-m+1)$ with upper endpoint at most twice the lower | [Fast bounds](estimate/clock_estimate.pdf) |
+| How does bounded-counter CLOCK compare with an optimal offline cache? | Sharp finite miss maximum and classification of the first online anomalies | [Demand bounds](bounds/clock_bounds.pdf) |
+| What does trace replay say about admission and prefetch? | Measured miss and inspection counts on public workloads, plus a separate metadata simulation | [Study](practice/clock_practice.pdf) and [literature](practice/literature.md) |
+| How does FIFO compare? | Per-page upper bound and matching fixed-capacity construction | [FIFO companion](fifo/fifo_bound.pdf) |
+
+The exact table covers 18 pairs. In particular, $A(5,6)=9/2$ and $A(6,7)=31/6$. Both use computer-assisted upper bounds. The evidence includes lower witnesses, the programs to regenerate the inequalities and logs of the results. The full graph arrays are regenerated on demand. A general polynomial-time exact algorithm remains open here.
+
+## Running the code
+
+Use Python 3.10 or later with assertions enabled. The calculator uses exact rational arithmetic. Its first example gives a guaranteed interval and the second uses a precomputed recurrence.
+
+```sh
+python3 estimate/clock_estimate.py 1024 1025
+python3 finite/evaluate.py 6 7 1000000
+python3 finite/formula.py 2 3 --trace --budget 20
+bash check.sh
+```
+
+The offline smoke tests need Bash, Python, a C++17 compiler named g++ and a checkout that preserves symbolic links. They include an exact 5-to-6 graph check and replay both large lower witnesses. For the more expensive 6-to-7 upper bound and recurrence, follow [the regeneration instructions](finite/README.md). See the individual directories for PDF builds and full experiments.
+
+The [trace workflow](practice/README.md) keeps external datasets and Linux sources out of the repository. The study uses a userspace harness and does not measure kernel latency. The mathematical results concern the stated model.
+
+## Status
+
+These are research drafts. The proofs are written in mathematics and the executable checks use Python, C and C++. There is no Lean formalization in this snapshot. Publication priority is unverified. Earlier notes record the state of the investigation at their writing. Use the finite and fast-bound notes for subsequent progress.

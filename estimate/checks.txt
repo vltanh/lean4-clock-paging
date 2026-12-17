@@ -1,0 +1,10 @@
+158613 interval checks
+32935 stationary permutations verified
+414 pairs replayed from cold with at least 3m rounds each
+18 precomputed exact results enclosed
+capacities 1 2 lower count 2 actual 6
+capacities 1 4 lower count 28 actual 60
+capacities 2 3 lower count 12 actual 51
+capacities 2 4 lower count 72 actual 188
+capacities 3 4 lower count 96 actual 904
+All checks passed.

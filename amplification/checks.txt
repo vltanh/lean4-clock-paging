@@ -1,0 +1,19 @@
+M = 3 checked 487 transitions
+M = 4 checked 2084 transitions
+M = 5 checked 7823 transitions
+M = 6 checked 26508 transitions
+M = 7 checked 83183 transitions
+M = 8 checked 246248 transitions
+M = 9 checked 696679 transitions
+1253548 states, 9494770 transitions. Upper bound verified.
+Preparation in canonical request codes: 11 4 11 4 11 4 11 11 4 11 1 4 8 3 11 1 5 4 6 4 7 4 1 0 1
+10323 finite-budget two-slot witnesses verified
+208 general construction tests, with all residues in the sweep
+m M rounds prefix_requests suffix_requests small_total large_total small_suffix large_suffix
+5 6 10000 25 110000 20011 90008 20000 90000
+9 10 2000 261 40000 4160 30049 4000 30000
+12 14 2000 487 54000 6346 42068 6000 42000
+32 33 2000 10891 372000 13842 114177 4000 114000
+33 34 2000 13285 136000 16556 126193 4000 126000
+64 65 5000 108195 1280000 115425 615374 10000 615000
+99 100 5000 436191 1000000 440765 975589 10000 975000
