@@ -1,5 +1,7 @@
 # CLOCK paging
 
+**[When a larger cache misses more often](anomaly/fifo-clock.pdf)** gives the exact FIFO ratio for each page and explains why a single page can miss arbitrarily often in a larger CLOCK cache. It derives bounds on total misses, an exact comparison with offline paging and a finite algorithm for every capacity pair. Section 14 identifies four open problems. [Source and verification guide](anomaly/README.md).
+
 **[What a cache hit reveals](paper/clock-paging.pdf)** characterizes which two-sided LRU guarantees survive a batch of partially observed hits. A single matching test gives the sharp bounds and a cache family with nested resident sets. [Source, evidence and reproduction instructions](paper/README.md) accompany the manuscript. Section 16 gives the open questions. Appendices A–C cover ordinary CLOCK, the anomaly and its exact finite computation.
 
 How much worse can a larger cache be on the same requests? This repository contains mathematical research drafts, trace generators, simulators and exact finite computations. The main question compares **two initially empty one-bit CLOCK caches with the reference bit clear on insertion**. A hit marks the page. The hand clears marked slots and replaces the first clear page. Pages have unit size, requests are serial and every slot is eligible.
