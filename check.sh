@@ -24,4 +24,11 @@ python3 adjacent/check.py
 python3 separation/check.py > "$tmp/separation"
 diff separation/checks.txt "$tmp/separation"
 python3 separation/test_budget.py
+(cd monotone
+ for src in test test_ordered; do
+   g++ -std=c++17 -O3 -Wall -Wextra "$src.cpp" -o "$tmp/$src"
+   "$tmp/$src"
+ done
+ python3 summarize.py
+ python3 summarize_directory.py)
 echo "Offline checks passed"
