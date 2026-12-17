@@ -34,7 +34,7 @@ Every slot has been inspected at least twice during ticks $i$ through $j-1$. Its
 
 ## 2. Productive evictions
 
-Pair each gain on page $x$ with its preceding eviction from the large ring. Call that eviction tick $t$ productive. The pairing is one-to-one. The page was continuously in the small ring from tick $b=t-M$ through the gain.
+Pair each gain on page $x$ with its preceding eviction from the large ring. Call that eviction tick $t$ productive. The pairing is one-to-one. The victim was continuously in the small ring from tick $b=t-M$ through the gain.
 
 Indeed, the previous visit to the same large slot, at $b$, left $x$ there clear. Any later hit before $t$ would have prevented the eviction. After $t$ the first request for $x$ is the paired gain. Since this is a small hit, $x$ stayed resident and was never touched between the request at $b$ and this gain. This reasoning includes a scan that visits the slot twice on one request.
 
@@ -82,7 +82,7 @@ For each page of $X\cup Y$, consider the small residency containing its last req
 
 The last request for this $y$ after $w$ was a hit in both rings. Indeed it set its large bit and a small miss there would have been a charged loss. Its small slot was visited twice after this hit by time $t$. The observation in Section 3, with the productive victim at $t$ held throughout, applies to every uncharged page in $Y$. Each used an old small slot at $b$, excluding the newly installed tail from Lemma 2.
 
-An uncharged page of $X$ may also use one of these old slots. The only other possibility is a joint admission at or after $b$. For a productive eviction $u$ of this page, that installation must be at $u-M$, since $u-b<2M$ and the page remains in its last small residency. More explicitly, an intervening large eviction would require at least two full turns between installation and $u$. If the installation were at or before $w$, the page would be clear in the small ring and untouched from $w$ through $t$. Its slot could not be passed even once, contradicting the two visits needed to evict the chosen $y$.
+An uncharged page of $X$ may also use one of these old slots. The only other possibility is a joint admission on the request pending at $b$ or a later request. For a productive eviction $u$ of this page, that installation must be at $u-M$, since $u-b<2M$ and the page remains in its last small residency. More explicitly, an intervening large eviction would require at least two full turns between installation and $u$. If the installation were at or before $w$, the page would be clear in the small ring and untouched from $w$ through $t$. Its slot could not be passed even once, contradicting the two visits needed to evict the chosen $y$.
 
 Let $r$ count these joint admissions for $X$ after $w$. All other uncharged pages of $X\cup Y$ use distinct old slots at $b$, of which there are $a$. Therefore, with $P=a-k+\ell$,
 
@@ -114,9 +114,34 @@ Without gains the assertion is immediate. Since $G_M-G_m=K-L$, this proves the f
 
 For completeness, the matching construction works whenever $d\ge m$. Fill the rings sequentially with $M$ distinct pages and touch every small resident. The large order is $d-1$ clear private pages followed by the marked common pages. Request the missing page from an alphabet of $M+1$ names on each of $d$ successive joint misses, updating the missing name each time. Before each of the first $d-m+1$ misses touch all small residents. The small ring evicts in arrival order. The first $d-1$ large victims are private. The next scan clears a marked prefix of length $d$ and evicts the oldest of the last $m$ arrivals. Continue requesting the missing name for $m-1$ more requests. Each is a gain, and the last removes a private page. The large order again has $d-1$ clear private pages followed by the common pages. Refresh their marks and repeat. Each round costs $d$ and $M$ misses. This establishes equality in the limit.
 
-## 6. Algorithmic consequence
+## 6. A finite-budget consequence
 
-Use this formula when $M\ge4m-4$. For the other pairs, $M<4m$, so the reachable-state bound in [the finite note](../finite/clock_finite.pdf) gives $2^{O(m\log(m+1))}$ states. The graph can be enumerated in polynomial time in its own size by expanding requests and taking longest paths on the acyclic graph of non-idle small hits. The reset matrix and Karp's algorithm are also polynomial in that size. All integer weights and indices have polynomial bit length in $m$. Thus exact computation takes
+Let $F(j)$ be the maximum large miss count at exactly $j$ small misses. For $j<m$ the answer is $j$. Otherwise write $j=m+qd+e$ with $0\le e<d$ and put $B=d-3a$. Define on nonnegative integers
+
+$$
+f(c)=c+\max(0,c-B),\qquad
+v(x)=\min\left(x,\left\lceil\frac{x+B}{2}\right\rceil\right).
+$$
+
+The inverse threshold $v(x)$ is the least $c$ with $f(c)\ge x$. The following interval has a constant-operation evaluation.
+
+$$
+j+qa\le F(j)\le j+qa+\max(0,a-v(d-e)).
+$$
+
+In particular the exact answer is $j+qa$ whenever $e<d-f(a-1)$. This covers every $e\le d-a$ when $d\ge 4a-1$. For $q=0$ all residues are exact since there are at most $M$ names.
+
+**Upper bound.** The proof of Lemma 3 gives more than (2). When $r>0$, we have $B+2r\le\delta\le P+r$, hence $r\le P-B$. In every case $\delta\le f(P)$. Since $f$ is nondecreasing and superadditive, summing gives $j-m\ge nd-f(D+L)$. If $n\le q$ there are at most $qa$ gains. Otherwise set $l=n-q\ge1$. We have $D+L\ge v(ld-e)$. Increasing the argument of $v$ by $d\ge 2a$ increases its value by at least $a$, as is immediate from the formula for $v$. Therefore
+
+$$
+K-L=na-(D+L)\le qa+a-v(d-e).
+$$
+
+**Attainment of the lower endpoint.** Start the construction in Section 5 after just $m$ distinct requests. The $d-1$ vacancies play the part of the clear private prefix on the first round. The first $d-1$ joint requests fill them with distinct fresh pages. Then the same large scan and chase occur as before. Use $q$ rounds and finally $e$ fresh joint requests. The totals are $m+qd+e$ and $m+qM+e$. For instance, with $m=128$ and $M=512$, the decomposition of $j=1{,}000{,}000$ gives $q=2597$ and $e=27$. Both bounds give $1{,}329{,}819$.
+
+## 7. Algorithmic consequence
+
+For the ratio use the formula in the theorem when $M\ge4m-4$. For the other pairs, $M<4m$, so the reachable-state bound in [the finite note](../finite/clock_finite.pdf) gives $2^{O(m\log(m+1))}$ states. The graph can be enumerated in polynomial time in its own size by expanding requests and taking longest paths on the acyclic graph of non-idle small hits. The reset matrix and Karp's algorithm are also polynomial in that size. All integer weights and indices have polynomial bit length in $m$. Thus exact computation takes
 
 $$
 2^{O(m\log(m+1))}+\operatorname{poly}(\log M)
@@ -124,4 +149,4 @@ $$
 
 bit operations, with an absolute constant in the exponent. This is fixed-parameter tractable in the smaller capacity, even with the larger capacity written in binary. The exponential dependence on $m$ persists when the two capacities grow together. No lower bound for all exact algorithms follows from the state count.
 
-Run `python3 exact.py 128 512` from the repository root to use the direct branch. Run `python3 separation/check.py` for sample checks of the intermediate inequalities, matching constructions and solver branches. These checks support the proof and do not replace it. The proof is a draft without formal verification or a priority claim.
+Run `python3 exact.py 128 512` from the repository root to use the direct branch. Use `python3 separation/budget.py 128 512 1000000` for the finite-budget example. Run `python3 separation/check.py` and `python3 separation/test_budget.py` for sample checks of the intermediate inequalities, matching constructions and solver branches. These checks support the proof and do not replace it. The proof is a draft without formal verification or a priority claim.

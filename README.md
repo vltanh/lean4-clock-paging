@@ -31,11 +31,14 @@ Use Python 3.10 or later with assertions enabled. The calculator uses exact rati
 
 ```sh
 python3 exact.py 128 512
+python3 separation/budget.py 128 512 1000000
 python3 estimate/clock_estimate.py 1024 1025
 python3 finite/evaluate.py 6 7 1000000
 python3 finite/formula.py 2 3 --trace --budget 20
 bash check.sh
 ```
+
+The budget example returns an exact maximum of 1,329,819 large misses for a million small misses. The [budget bound](separation/README.md#6-a-finite-budget-consequence) certifies a range of residues at every large gap. The program prints an interval when the endpoints do not coincide.
 
 The offline smoke tests need Bash, Python, a C++17 compiler named g++ and a checkout that preserves symbolic links. They include an exact 5-to-6 graph check and replay both large lower witnesses. For the more expensive 6-to-7 upper bound and recurrence, follow [the regeneration instructions](finite/README.md). See the individual directories for PDF builds and full experiments.
 

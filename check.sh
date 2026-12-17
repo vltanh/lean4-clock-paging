@@ -22,4 +22,5 @@ trap 'rm -rf "$tmp"' EXIT
 (cd estimate && python3 check.py > "$tmp/estimate" && diff checks.txt "$tmp/estimate")
 python3 separation/check.py > "$tmp/separation"
 diff separation/checks.txt "$tmp/separation"
+python3 separation/test_budget.py
 echo "Offline checks passed"
