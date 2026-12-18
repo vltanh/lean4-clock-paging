@@ -6,6 +6,8 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from exact import exact, matrix, reset, karp
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "estimate"))
+from clock_estimate import adjacent_lower
 
 
 def candidates(N):
@@ -13,10 +15,7 @@ def candidates(N):
         raise ValueError("require N >= 1")
     if N <= 3:
         return [(1, 2)]
-    n = N-2
-    if n <= 10 or n in (13,17) or n % 2 == 0 or n % 3 == 0 or n % 4 == 3:
-        return [(n,n+1)]
-    return [(n,n+1),(n-1,n)]
+    return [(N-2,N-1)]
 
 
 def graph(N):
@@ -25,10 +24,9 @@ def graph(N):
         raise ValueError("require N >= 1")
     if N <= 3:
         return Fraction(1)
-    def solve(m,M):
-        T, f = matrix(m, M, names=N)
-        return karp(reset(T, f, m))
-    return max(solve(m,M) for m,M in candidates(N))
+    m,M = candidates(N)[0]
+    T,f = matrix(m,M,names=N)
+    return karp(reset(T,f,m))
 
 
 def bounds(N):
@@ -41,13 +39,7 @@ def bounds(N):
     if N <= 12:
         answer, _ = exact(*pairs[0])
         return answer, answer
-    if n % 2 == 0:
-        lower = Fraction(n-1)
-    elif len(pairs) == 1:
-        lower = Fraction(2*n-3,2)
-    else:
-        lower = Fraction(n-2)
-    return lower, Fraction(2*n-1,2)
+    return adjacent_lower(n), Fraction(2*n-1,2)
 
 
 if __name__ == "__main__":
@@ -59,7 +51,8 @@ if __name__ == "__main__":
     if opts.N < 1:
         cli.error("require N >= 1")
     N = opts.N
-    print("Candidate pairs", *candidates(N))
+    if N >= 4:
+        print("Unique worst pair", *candidates(N))
     if opts.enumerate:
         print(f"E({N}) = {graph(N)}")
     else:

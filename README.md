@@ -2,7 +2,7 @@
 
 **[When a larger cache misses more often](anomaly/fifo-clock.pdf)** gives the exact FIFO ratio for each page and explains why a single page can miss arbitrarily often in a larger CLOCK cache. It derives bounds on total misses, an exact comparison with offline paging and a finite algorithm for every capacity pair. Section 14 identifies four open problems. [Source and verification guide](anomaly/README.md).
 
-**[Which cache sizes produce the worst CLOCK anomaly?](extremal/README.md)** reduces the fixed-alphabet maximum to at most two adjacent pairs. It determines all adjacent ratios through ten small frames. The first adjacent pair needing more than $M+1$ names to approach the unrestricted ratio is $(9,10)$. Eleven names give $123/16$ and twelve give $31/4$, the unrestricted maximum.
+**[Which cache sizes produce the worst CLOCK anomaly?](extremal/README.md)** proves that $(N-2,N-1)$ is the unique worst capacity pair on $N\ge4$ distinct pages. The [uniform construction](extremal/moving.md) determines the nearest integer of every adjacent ratio for $m\ge6$. The exact values are known through ten small frames. The first adjacent pair needing more than $M+1$ names to approach the unrestricted ratio is $(9,10)$. Eleven names give $123/16$ and twelve give $31/4$, the unrestricted maximum.
 
 **[What a cache hit reveals](paper/clock-paging.pdf)** characterizes which two-sided LRU guarantees survive a batch of partially observed hits. A single matching test gives the sharp bounds and a cache family with nested resident sets. [Source, evidence and reproduction instructions](paper/README.md) accompany the manuscript. Section 16 gives the open questions. Appendices A–C cover ordinary CLOCK, the anomaly and its exact finite computation.
 
@@ -22,8 +22,8 @@ The exact ratio includes cold start. A repeated block may approach the supremum 
 |---|---|---|
 | Can we prevent the anomaly? | Two one-bit policies with a shared reset schedule give $A=1$ for every pair. A ring implementation has sharp LRU capacity bounds. Periodic maintenance costs remain. | [Design, proofs and replay](monotone/README.md) and [related work](monotone/literature.md) |
 | Can we avoid scanning the cache every batch? | A packed implementation matches the necessary scan term under local bit-only hits. A first-touch variant has worst-case constant reset with a different hit path. | [Maintenance results](monotone/maintenance/README.md) and [priority audit](monotone/maintenance/novelty.md) |
-| What if the trace uses at most $N$ distinct pages? | One of $(N-2,N-1)$ and $(N-3,N-2)$ is extremal for $N\ge4$. The larger pair suffices through $N=26$ and in ten residue classes modulo 12. | [Proof, calculations and limits](extremal/README.md) |
-| What if we add one slot? | For even $m\ge6$, $m-1\le A(m,m+1)<m-1/2$. For odd $m\ge7$ the lower bound is $m-2$, improving to $m-3/2$ if $3\mid m$ or $m\equiv3\pmod4$. | [Hand upper bound](adjacent/README.md) and [cold construction](adjacent/construction.md) |
+| What if the trace uses at most $N$ distinct pages? | The unique maximizing pair is $(N-2,N-1)$ for all $N\ge4$. | [Proof, calculations and limits](extremal/README.md) |
+| What if we add one slot? | For all $m\ge6$, $m-3/2\le A(m,m+1)<m-1/2$. The lower bound improves to $m-1-6/(m-1)$ for $m\ge13$, and to $m-1$ for even $m$. | [Hand upper bound](adjacent/README.md) and [odd and even constructions](extremal/moving.md) |
 | How large is the worst ratio for an extra $h=o(m)$ slots? | $A(m,m+h)\sim 2m/(h+1)$ for positive $h$ | [Amplification](amplification/clock_amplification.pdf) |
 | Can we compute the exact ratio for each pair? | A finite maximum cycle mean formula, including startup and final hits. The graph can be very large. | [Finite formulas](finite/clock_finite.pdf) |
 | What can we answer without building the graph? | An interval of width at most $3+1/(M-m+1)$ with upper endpoint at most twice the lower | [Fast bounds](estimate/clock_estimate.pdf) |
@@ -42,7 +42,8 @@ Use Python 3.10 or later with assertions enabled. The calculator uses exact rati
 ```sh
 python3 -B monotone/summarize_directory.py
 python3 exact.py 9 10
-python3 extremal/alphabet.py 11
+python3 extremal/alphabet.py 27
+python3 extremal/moving.py 25
 python3 exact.py 101 374 --no-table
 python3 adjacent/witness.py 100 100
 python3 exact.py 128 512

@@ -12,10 +12,24 @@ from alphabet import graph, bounds, candidates, matrix
 for N in range(1,6):
     assert (graph(N),)*2 == bounds(N)
 assert len(matrix(3,4,5)[0]) < len(matrix(3,4)[0])
-for N in range(4,500):
-    assert candidates(N)[0] == (N-2,N-1)
-    assert len(candidates(N)) == 1 or (N>=27 and N%12 in (3,7))
-assert len(candidates(15)) == len(candidates(19)) == 1
+from fractions import Fraction
+from moving import build, lower, plan
+from cycles import replay
+from clock_estimate import estimate
+for N in range(4,5000):
+    assert candidates(N) == [(N-2,N-1)]
+    if N>=8:
+        lo,hi = bounds(N)
+        assert N-3-Fraction(1,2) <= lo <= hi <= N-3+Fraction(1,2)
+    if N>=15:
+        assert lo >= N-3-Fraction(6,N-3)
+        assert (lo,hi) == estimate(N-2,N-1,lookup=False)
+for m in range(13,1024,2):
+    plan(m)
+for m in range(13,68,2):
+    prefix,block = build(m)
+    assert replay(m,prefix,block) == lower(m)
+print("Moving page orders checked through 1023 and cold traces through 67")
 PY
 for m in 3 7 8 9 10; do
     g++ -std=c++17 -O3 -Wall -Wextra -DSMALL="$m" audit.cpp -o "$tmp/audit"

@@ -34,11 +34,12 @@ class Event:
     release: Account
     full: bool
     shared: dict
+    private: int
     mark: Account | None = None
 
 
 def audit(m,M,word,counts):
-    assert m>=5 and M>m
+    assert (m>=5 and M>m) or (m>=3 and M==m+1)
     d=M-m+1
     small=Clock(m)
     big=list(range(-M,0))
@@ -47,6 +48,7 @@ def audit(m,M,word,counts):
     events=[]
     ticks=large=passes=extra=0
     endpoints=[]
+    inspections=[]
     arrivals={}
 
     def potential(x):
@@ -72,7 +74,7 @@ def audit(m,M,word,counts):
             release=Account('loss',potential(x) if x in big else 0)
             # The old common marks that survive the small update.
             shared={p:marks[p] for p in big[:-3] if p in marks}
-            events.append(Event(ticks,x,b,release,full,shared))
+            events.append(Event(ticks,x,b,release,full,shared,sum(v not in order for v in big)))
             arrivals[x]=events[-1]
         if x in big:
             bits.add(x)
@@ -86,6 +88,7 @@ def audit(m,M,word,counts):
             n=sum(v not in small.loc for v in big)
             assert n>=d
             extra+=n-d
+            inspections.append(Account("tick",n-d))
             ticks+=1
             p=big.pop(0)
             if p not in bits:
@@ -146,6 +149,29 @@ def audit(m,M,word,counts):
                 if account.kind!='birth' or account.available>=3:
                     account.charge()
                     counts['direct']+=1
+                elif d==2:
+                    # The two private pages still in the ring in strict.md.
+                    assert nxt.private == 1 and delta < M
+                    if nxt.release.available:
+                        assert nxt.release.available >= m
+                        nxt.release.charge()
+                        counts['first release']+=1
+                    else:
+                        later=events[i+2]
+                        assert later.tick-nxt.tick<=2 and later.private==2
+                        if later.release.available:
+                            assert later.release.available>=3
+                            later.release.charge()
+                            counts['second release']+=1
+                        elif later.cost.available==2*m:
+                            later.cost.charge()
+                            counts['absent']+=1
+                        else:
+                            tick=inspections[later.tick]
+                            assert tick.available==1
+                            tick.charge()
+                            counts['extra tick']+=1
+                    counts['early birth']+=1
                 else:
                     assert len(nxt.shared)>=m-3
                     assert nxt.tick-prev_distribution>=2
@@ -201,7 +227,7 @@ def main():
     for branch,order,tail in [
         ('costly',[5,0,1,4,2,3],[6,5,6,0,1,4,4,5,0,1,7,14,15,16]),
         ('direct',[5,0,3,1,4,2],[6,5,6,0,3,3,4,5,0,7,4,6,5,0,7,8,6,5,0,9]),
-        ('distributed',[5,0,3,1,4,2],[6,5,6,0,3,3,4,5,0,7,4,6,5,0,7,3,6,5,0,9]),
+        ('early birth',[5,0,3,1,4,2],[6,5,6,0,3,3,4,5,0,7,4,6,5,0,7,3,6,5,0,9]),
         ('long',None,[6,6,4,4,0,4,6,5,2,5,7,5,1,7,4,4,7,5,4,6,6,2,1,1,2,4,3,5,2,
                       2,0,5,5,0,5,0,7,4,1,1,0,7,5,4,11,5,12])]:
         prefix=prepare(list(range(5)),order) if order else []
@@ -209,6 +235,9 @@ def main():
         audit(5,6,prefix+tail,counts)
         assert counts[branch]>before
     rng=Random(171)
+    for m in (3,4,5):
+        for _ in range(1000):
+            audit(m,m+1,sample(m,m+1,rng),counts)
     for _ in range(3000):
         m=rng.randrange(5,12)
         M=rng.randrange(m+1,3*m)

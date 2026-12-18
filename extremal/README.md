@@ -10,11 +10,15 @@ Using exactly $N$ names gives the same answer for the repeating witnesses below.
 
 ## 1. Main results
 
-**Theorem 1 (which capacities).** For every $N\ge4$, a worst capacity pair is adjacent. With $n=N-2$ one has
+**Theorem 1 (unique worst pair).** For every $N\ge4$,
 
-$$E_N=\max\{A_N(n,n+1),A_N(n-1,n)\}.$$
+$$E_N=A_N(N-2,N-1).$$
 
-Only the first term is needed when $n$ is even, when $3\mid n$, when $n\equiv3\bmod4$, or when $n\in\{13,17\}$. The only remaining comparison between the two terms is for $N\equiv3,7\bmod12$ starting at $N=27$. In particular, $E_N=N-O(1)$, whereas FIFO has exact value $\lfloor(N-1)/2\rfloor$ for $N\ge3$.
+This pair beats every smaller pair even if those competitors are allowed unlimited page names. The [general proof](moving.md) keeps one page permanently resident in the smaller ring and lets the larger ring repeatedly evict and reload it. For every $m\ge6$ and $N\ge m+2$ it yields
+
+$$\left\lfloor A_N(m,m+1)+\tfrac12\right\rfloor=m-1.$$
+
+The same rounding formula holds for $A(m,m+1)$. The [hand proof](../adjacent/strict.md) extends this rounding rule to $m=3,4$ and shows that the only exceptions for $m\ge2$ are $m=2,5$, when the rounded value is $m$. The precise fractional part remains open in general.
 
 **Theorem 2 (exact values and dependence on the number of names).** The first three columns give the fixed-alphabet extremum. The fourth allows the displayed pair to use any number of names.
 
@@ -54,25 +58,15 @@ $$A_{m+2}(m,m+1)\ge m-\tfrac32.$$
 
 This construction is independent of the upper-bound computations. It improves the previous general odd lower bound $m-2$ and matches the earlier lower bound when $3\mid m$.
 
-## 2. Reducing all capacity pairs to at most two
+## 2. The general capacity comparison
 
-Write $d=M-m+1$. If $M\ge N$, the large ring has only compulsory misses. The offline comparison in Theorem 6 of the [preprint](../anomaly/fifo-clock.pdf) gives
+See [the full construction and proof](moving.md) for the two new odd families, the argument from empty caches, and the comparison with every other pair. In particular, for $N\ge15$,
 
-$$A(m,M)\le1+\frac{2(m-1)}d\le m.$$
+$$N-3-\frac{6}{N-3}\le E_N<N-\tfrac52.$$
 
-For $n\ge6$ the [even construction and its one-slot padding](../adjacent/construction.md) give at least $n-2$ on $n+2$ names. If $m\le n-2$ this already suffices. For $m=n-1$ and $M>m+1$, the upper bound is at most $1+2(n-2)/3\le n-2$. The only candidates left are the two displayed in Theorem 1.
+For even $N\ge8$ the lower bound improves to $N-3$. The exact FIFO maximum is $\lfloor(N-1)/2\rfloor$ for $N\ge3$.
 
-When $n$ is even, the lower bound at the largest pair is $n-1$, enough by the same upper bound. When $n$ is odd and either $3\mid n$, $n\equiv3\bmod4$ or $n\in\{13,17\}$, the largest pair gives at least $n-3/2$ by [the two-pass construction](../amplification/clock_amplification.md), Theorem 3 or the additional cycles in Section 3. At the competing adjacent pair the [hand bound](../adjacent/README.md) is $A(n-1,n)\le n-3/2$. Thus the largest pair suffices. These comparisons use upper bounds on arbitrary alphabets.
-
-For $n=2,3,4,5$, the smaller adjacent pairs are covered by the preceding rows of the exact table. Nonadjacent pairs have $m\le n-1$, so $1+2(n-2)/3$ suffices for each row. For $N\le3$ the answer is one. This also proves the fixed-alphabet column of Theorem 2 once the adjacent instances are established.
-
-For $N\ge8$, the resulting bounds in terms of the number of names are
-
-$$N-4\le E_N<N-\tfrac52.$$
-
-The lower bound improves to $N-3$ for even $N$ and $N-7/2$ for odd $N$ covered by the largest-pair proof. The strict upper bound follows from $A(m,m+1)<m-1/2$ at $m\ge6$, with the earlier rows covering smaller capacities.
-
-**Exact computation for any $N$.** In the [finite transfer algorithm](../finite/formula.py) first rename the union of both caches by consecutive integers starting at zero. Try each resident name. Try the single representative outside the union only when its size is less than $N$. The rule is exact because an absent name can be chosen at each such step, and any bijection between the two current unions extends to a permutation of the alphabet. In particular a repeated quotient cycle needs no new name at each repetition. Retain the initial and final costs via the return path of Theorem 15 in the preprint. Compute the maximum cycle mean for at most two pairs. This is an exact finite algorithm, still exponential in the worst case.
+**Exact computation for any $N$.** In the [finite transfer algorithm](../finite/formula.py) first rename the union of both caches by consecutive integers starting at zero. Try each resident name. Try the single representative outside the union only when its size is less than $N$. The rule is exact because an absent name can be chosen at each such step, and any bijection between the two current unions extends to a permutation of the alphabet. In particular a repeated quotient cycle needs no new name at each repetition. Retain the initial and final costs via the return path of Theorem 15 in the preprint. Compute the maximum cycle mean only for $(N-2,N-1)$ when $N\ge4$. For smaller $N$ return one. This is an exact finite algorithm, still exponential in the worst case.
 
 ## 3. Lower witnesses for the exact instances
 
@@ -116,9 +110,9 @@ $$53+124r-\tfrac{123}{16}(160+16r)=r-1177.$$
 
 Thus $r=1178$ gives an explicit twelve-name word of length 173,416 with 19,008 small and 146,125 large misses. Its ratio exceeds the supremum over **every** eleven-name word, regardless of length. This example makes no claim of shortest length.
 
-### The fifteen- and nineteen-name comparisons
+### Alternative fifteen- and nineteen-name witnesses
 
-For $m=13$ there is a five-round cycle with large increments $24,22,25,23,21$ and two small misses per round. The limiting ratio $115/10=23/2$ meets the upper bound on the smaller competing pair $(12,13)$. This settles the choice of pair for $N=15$ without determining $E_{15}$ exactly.
+For $m=13$ there is a five-round cycle with large increments $24,22,25,23,21$ and two small misses per round. The limiting ratio $115/10=23/2$ meets the upper bound on the smaller competing pair $(12,13)$. The general construction also covers this case.
 
 The program's function named thirteen uses a 651-request cold prefix. The large order reached, in small coordinates, is
 
@@ -126,7 +120,7 @@ $$(0,8,12,5,6,11,3,13,4,9,10,1,7,2).$$
 
 All small bits are set and all large bits are clear. Use the preceding chase procedure, taking $(t,H)$ in turn to be $(2,\varnothing),(2,\{12\}),(2,\varnothing),(2,\varnothing),(3,\{14\})$. In the last round also mark the page now occupying original slot 2 after the first chase. Immediately after the second joint of each round, touch each still-marked page of $H$ again if present. This restores the small mark after a skip. The 132-request block returns to the specified order and bits.
 
-With $m=17$ a similar six-round cycle gives $186/12=31/2$ on nineteen names. The 1,107-request prefix reaches
+The new general construction gives $125/8$ at $m=17$. With $m=17$ a similar six-round cycle gives $186/12=31/2$ on nineteen names. The 1,107-request prefix reaches
 
 $$(2,0,8,16,17,9,6,7,14,5,15,4,12,13,3,10,1,11).$$
 
@@ -235,7 +229,7 @@ bash extremal/check.sh
 bash extremal/check.sh --full
 ```
 
-The first command returns $31/4$ and the second returns $123/16$. For larger $N$ the default fixed-alphabet command returns a proved interval and one or two candidates. The explicit enumeration flag invokes the finite formula and can exhaust memory even for moderate inputs. The proof searches use different code and do not enumerate the full paired graph.
+The first command returns $31/4$ and the second returns $123/16$. For larger $N$ the default fixed-alphabet command returns a proved interval and the unique maximizing pair. The explicit enumeration flag invokes the finite formula and can exhaust memory even for moderate inputs. The proof searches use different code and do not enumerate the full paired graph.
 
 The elementary one- and two-frame formulas and the [verified recurrences](../finite/evidence/periods.txt) for three and four small frames supply the first four rows. The [hand proof](../adjacent/README.md) also covers five frames. The [upper log](upper.txt) records the results of the new search. At six small frames it uses 28,551 records, compared with 37,090,034 graph states in the [earlier computation](../finite/evidence/ratio67.txt). For an individual run compile with `g++ -std=c++17 -O3 -DSMALL=7 extremal/prove.cpp -o /tmp/clock-proof` and run `/tmp/clock-proof 9 4`, substituting the row's $m,D,Q$. Add `-DONE_SPARE` only for the eleven-name restriction.
 
@@ -251,4 +245,4 @@ The elementary one- and two-frame formulas and the [verified recurrences](../fin
 
 The short test checks all [lower witnesses](lower.txt) and rebuilds the upper proofs through eight small frames. The full run checks the three larger rows sequentially and needs several gigabytes of memory. The upper check regenerates the certificates and audits them using the same successor routine. A separate [transition test](audit.cpp) compares the expansion to ordinary queues and the defining score, checking every partial matching, bit assignment, common-hit subset and final noncommon request at three small frames. It samples larger sizes. These tests check the implementation and do not replace the proof. The lower check uses both circular arrays and a separate queue simulator. The odd construction is also tested on cold traces through 67 frames and algebraic order maps through 1,023. The all-size proof is in Section 4.
 
-**Open questions.** Does the largest pair always suffice, including the remaining congruence classes? Does $M+2$ names always suffice to reach the unrestricted adjacent supremum? Can the exact adjacent ratio be computed in polynomial time? The positive-prefix verifier greatly reduces these instances, but this work gives no polynomial bound on its size or a guarantee that the sufficient test always closes.
+**Open questions.** Is the unrestricted adjacent ratio $m-1+o(1)$? Do $M+2$ names always suffice to reach the unrestricted adjacent supremum? Can the exact adjacent ratio be computed in polynomial time? The positive-prefix verifier greatly reduces these instances, but this work gives no polynomial bound on its size or a guarantee that the sufficient test always closes.

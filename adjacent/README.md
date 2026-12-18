@@ -10,6 +10,8 @@ $$
 
 The [separated pair construction](construction.md) gives $A(m,m+1)\ge2\lfloor m/2\rfloor-1$ for $m\ge6$. For adjacent capacities the upper theorem gives $A(m,m+1)\le m-1/2$. Equality holds at $m=5$ and the bound is **strict for every $m\ge6$**. The proof is combinatorial. In particular it provides an independent upper proof for the 5-to-6 computation. Strictness alone does not give the exact answer for the other adjacent pairs.
 
+For adjacent capacities, a [second argument](strict.md) extends the upper inequality to all $m\ge2$ and proves that equality occurs precisely for $m=2,5$. It replaces the distribution of charges below by a count of the lifetimes of two private pages.
+
 ## 1. Account for the large hand
 
 Treat vacant slots as distinct clear dummy pages never requested, different across the two rings. Update the small ring first. Call a small miss an admission, a miss in both rings a joint, a small miss alone a loss and a large miss alone a gain. Count each large inspection, also during fill, as one tick. At each tick the pending page is in the small ring and absent from the large ring. There are at least $d$ private pages, meaning large residents outside the small ring.
@@ -18,7 +20,7 @@ Index admissions by $i$. Let $t_i$ be the number of ticks completed just before 
 
 $$T_i+T_{i+1}\le 2M.$$
 
-Otherwise compare the first tick after $t_i$ and the tick $2M$ later. Every slot has been visited twice in between. Each resident at the latter tick has therefore been in the small ring since the first boundary, even if it was pending there. Making $d\ge2$ of them private requires at least two more admissions. Equivalently, if the first tick starts after some losses, there are even fewer admissions available.
+Otherwise compare the first tick after $t_i$ and the tick $2M$ later. Every slot has been visited twice in between. Each resident at the latter tick must therefore have been in the small ring at some time from the first tick onward. A page that was private throughout could neither be refreshed nor survive both visits. Making $d\ge2$ of them private requires at least two more admissions. Equivalently, if the first tick starts after some losses, there are even fewer admissions available.
 
 Let $r$ be the position in large hand order, starting at 1. Write $c$ for a large bit, and call $M-r$ the age. It counts ticks since the last visit for any slot visited so far. Use the potential
 
