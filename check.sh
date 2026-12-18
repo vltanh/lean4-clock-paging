@@ -39,4 +39,5 @@ python3 -B paper/verify.py
 python3 -B paper/summary_check.py
 g++ -std=c++17 -O3 -Wall -Wextra paper/trace_audit.cpp -o "$tmp/trace_audit"
 python3 -B anomaly/verify.py
+bash extremal/check.sh
 echo "Offline checks passed"

@@ -1,0 +1,14 @@
+2 3 ratio 3/2 names 4 prefix 6 period 5
+3 4 ratio 2 names 5 prefix 12 period 7
+4 5 ratio 5/2 names 6 prefix 12 period 32
+5 6 ratio 9/2 names 7 prefix 32 period 11
+6 7 ratio 31/6 names 8 prefix 33 period 38
+7 8 ratio 47/8 names 9 prefix 152 period 59
+8 9 ratio 7 names 10 prefix 213 period 16
+9 10 ratio 123/16 names 11 prefix 285 period 143
+10 11 ratio 9 names 12 prefix 354 period 20
+13 14 ratio 23/2 names 15 prefix 651 period 132
+17 18 ratio 31/2 names 19 prefix 1107 period 208
+9 10 ratio 31/4 names 12 prefix 250 period 147
+Finite separation on 12 names verified at length 173416
+All 4k+3 plans through 1023 and cold replays through 67 passed.

@@ -22,6 +22,10 @@ def exact(m: int, M: int, *, lookup=True) -> tuple[Fraction, str]:
     if (m, M) == (5, 6):
         return Fraction(9, 2), 'adjacent hand theorem'
     if lookup:
+        adjacent = {7: Fraction(47,8), 8: Fraction(7),
+                    9: Fraction(31,4), 10: Fraction(9)}
+        if M == m+1 and m in adjacent:
+            return adjacent[m], 'positive-prefix upper certificate and cold cycle'
         rows = dict(read(ROOT / 'finite' / 'evidence' / 'periods.txt'))
         if (m, M) in rows:
             return ratio(m, rows[m, M]), 'precomputed vector recurrence'

@@ -27,18 +27,19 @@ def canonical(a,b):
                      for p,t in q)
     return rename(a),rename(b)
 
-def edges(s):
+def edges(s, names=None):
     a,b=s
     fresh=1+max(p for p,t in a+b if p is not None)
-    for x in range(fresh+1):
+    # An outside request is possible exactly when the union has a spare name.
+    for x in range(fresh+int(names is None or fresh < names)):
         aa,c=advance(a,x)
         bb,d=advance(b,x)
         v=canonical(aa,bb)
         if not c and not d and v==s: continue
         yield v,c,d
 
-def matrix(m,M):
-    assert 1<=m<M
+def matrix(m,M, names=None):
+    assert 1<=m<M and (names is None or names > M)
     a=tuple((i,False) for i in range(m))
     src=(a,((None,False),)*(M-m)+a)
     states=[src]
@@ -51,7 +52,7 @@ def matrix(m,M):
         # and the length of a longest non-idling run of small hits.
         row={}
         suffix=hops=0
-        for v,c,d in edges(u):
+        for v,c,d in edges(u, names):
             if c:
                 if v not in ids:
                     ids[v]=len(states)
