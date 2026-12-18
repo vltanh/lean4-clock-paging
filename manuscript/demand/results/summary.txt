@@ -1,0 +1,70 @@
+Primary demand references 12101637
+Metadata input rows 3405306
+                           test     metric  pairs  reduced  tied  increased  min_pct  median_pct  max_pct
+                marked vs clear       miss     42       10     0         32   -1.836       2.061   12.515
+                marked vs clear      ticks     42        0     0         42   31.067      56.603   79.496
+                marked vs clear        p99     42        1     1         40  -57.143     104.545  400.000
+                marked vs clear last80miss     42       10     0         32   -2.637       2.258   12.349
+                 cap5 vs marked       miss     42       30     0         12  -15.838      -1.510    0.195
+                 cap5 vs marked      ticks     42        0     0         42    6.011      15.658   65.257
+                 cap5 vs marked        p99     42       16     7         19  -33.333       0.000  483.333
+                 cap5 vs marked last80miss     42       30     0         12  -20.168      -1.519    0.247
+                  cap5 vs clear       miss     42       22     0         20   -7.320      -0.019    3.214
+                  cap5 vs clear      ticks     42        0     0         42   78.057      89.059  118.304
+                  cap5 vs clear        p99     42        0     0         42   75.000     136.667  266.667
+                  cap5 vs clear last80miss     42       21     0         21  -10.309      -0.018    2.639
+                   cap2 vs cap5       miss     42        3     0         39   -0.431       0.297    8.486
+                   cap2 vs cap5      ticks     42       42     0          0  -19.417      -2.564   -0.391
+                   cap2 vs cap5        p99     42       21    15          6  -34.286      -2.273   10.000
+                   cap2 vs cap5 last80miss     42        5     0         37   -0.623       0.372   16.171
+         native marked vs clear       miss     36        1     0         35   -0.091       2.215   14.634
+         native marked vs clear      ticks     36        0     0         36   37.110      70.346   97.832
+                    add one b=0       miss     74       69     1          4   -0.093      -0.004    0.006
+                     double b=0       miss     74       74     0          0  -67.341      -5.617   -0.674
+                    add one b=1       miss     74       64     1          9   -0.093      -0.004    0.009
+                     double b=1       miss     74       74     0          0  -64.966      -5.080   -0.659
+                 64 gate late=0     probes     24       24     0          0  -94.596     -87.644  -65.595
+                 64 gate late=0      loads     24       19     4          1  -74.435     -14.895    0.013
+                 64 gate late=0     absent     24       13     5          6  -69.834      -1.647   10.166
+                  1 gate late=0     probes     24       24     0          0  -21.190     -16.501   -8.133
+                  1 gate late=0      loads     24        4     7         13   -3.588       0.184    0.563
+                  1 gate late=0     absent     24       17     7          0   -4.914      -0.145    0.000
+                 64 mark late=0     probes     24        0     5         19    0.000       0.056    0.452
+                 64 mark late=0      loads     24        6     4         14   -3.696       1.416    4.400
+                 64 mark late=0     absent     24        0     6         18    0.000       4.036   14.682
+64 no prefetch promotion late=0     probes     24       13     4          7   -0.032      -0.001    0.109
+64 no prefetch promotion late=0      loads     24        2     4         18   -0.787      11.235   65.907
+64 no prefetch promotion late=0     absent     24       14     4          6  -16.588      -0.853    6.472
+           gated 1 vs 64 late=0     probes     24       24     0          0  -78.464     -47.071   -0.022
+           gated 1 vs 64 late=0      loads     24       24     0          0  -99.021     -98.289  -20.626
+           gated 1 vs 64 late=0     absent     24       12     0         12  -43.797      -1.850 4968.627
+       budget vs gated 1 late=0     probes     24        2     0         22   -0.001       0.196    1.659
+       budget vs gated 1 late=0      loads     24        0     0         24    1.399      13.299   77.820
+       budget vs gated 1 late=0     absent     24       12     0         12  -28.434      -0.089   29.535
+       budget vs forward late=0     probes     24       23     0          1   -0.795      -0.054    0.000
+       budget vs forward late=0      loads     24       24     0          0  -15.745      -1.457   -0.020
+       budget vs forward late=0     absent     24       15     1          8   -3.090      -0.076    1.950
+                 64 gate late=1     probes     24       24     0          0  -94.596     -87.628  -65.181
+                 64 gate late=1      loads     24       19     4          1  -74.682     -14.498    0.283
+                 64 gate late=1     absent     24       13     5          6  -70.071      -2.011   10.256
+                  1 gate late=1     probes     24       24     0          0  -21.190     -16.501   -8.129
+                  1 gate late=1      loads     24        3     8         13   -3.498       0.185    0.653
+                  1 gate late=1     absent     24       17     7          0   -4.882      -0.140    0.000
+                 64 mark late=1     probes     24        0     5         19    0.000       0.053    0.439
+                 64 mark late=1      loads     24        2     4         18   -1.902       2.273    4.204
+                 64 mark late=1     absent     24        0     6         18    0.000       4.403   22.719
+64 no prefetch promotion late=1     probes     24       10     4         10   -0.017       0.000    0.110
+64 no prefetch promotion late=1      loads     24        2     4         18   -1.038      11.334   69.834
+64 no prefetch promotion late=1     absent     24       15     4          5  -15.860      -0.963    5.979
+           gated 1 vs 64 late=1     probes     24       24     0          0  -78.713     -47.126   -0.022
+           gated 1 vs 64 late=1      loads     24       24     0          0  -99.024     -98.290  -20.626
+           gated 1 vs 64 late=1     absent     24       12     0         12  -44.015      -2.342 4968.627
+       budget vs gated 1 late=1     probes     24        2     0         22   -0.001       0.196    1.658
+       budget vs gated 1 late=1      loads     24        0     0         24    1.399      13.231   77.760
+       budget vs gated 1 late=1     absent     24       12     0         12  -28.434      -0.090   29.476
+       budget vs forward late=1     probes     24       24     0          0   -0.797      -0.054   -0.001
+       budget vs forward late=1      loads     24       24     0          0  -15.714      -1.457   -0.030
+       budget vs forward late=1     absent     24       14     1          9   -3.064      -0.043    1.950
+Median gate skip fraction 0.9449917414398541
+Largest leaf absence rate increase in points 0.42864422921986
+Cap 5 minus clear break-even, median among savings 194.30405272439882

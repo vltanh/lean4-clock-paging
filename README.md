@@ -1,5 +1,18 @@
 # CLOCK paging
 
+## Combined manuscript
+
+**[Bélády’s anomaly for FIFO and CLOCK — Sharp bounds, extremal capacities, and prevention](manuscript/fifo_clock_anomaly.pdf)** is the current 85-page research draft. The [LaTeX source](manuscript/fifo_clock_anomaly.tex) and [verification guide](manuscript/README.md) include the proofs, reproducible calculations and systems experiments.
+
+- Sections 3–5 classify optimal periodic FIFO executions on the minimum alphabet and identify the worst capacity pair for marked CLOCK. With $d=M-m+1$ and counters initialized at their cap $C$, the exact ratio is $M/d$ for $2 \le d \le \min(C,m-1)$.
+- Sections 6–19 cover clear CLOCK, finite miss budgets, exact algorithms and fixed page prices. Section 27 lists the remaining questions, including polynomial-time exact computation for adjacent capacities.
+- Section 20 tests the construction against Linux v6.18 `dm-bufio` list routines in a serial userspace harness. Growing from 254 to 255 slots increased misses by 240.63 times and inspections by 1.96 times on the constructed trace including preparation. These are cache events, with no disk I/O or concurrency. A [partition checker](manuscript/demand/partition.py) tests whether a shard remap can make the miss ratio unbounded.
+- Sections 21–26 give inclusive replacement policies and prove a limit on the recency guarantee attainable with fixed local hit bits.
+
+Run `bash manuscript/verify.sh` from the repository root for the standard checks or add `--full` to regenerate the larger certificates.
+
+## Earlier papers and supporting studies
+
 **[When a larger cache misses more often](anomaly/fifo-clock.pdf)** gives the exact FIFO ratio for each page and explains why a single page can miss arbitrarily often in a larger CLOCK cache. It derives bounds on total misses, an exact comparison with offline paging and a finite algorithm for every capacity pair. Section 14 identifies four open problems. [Source and verification guide](anomaly/README.md).
 
 **[Which cache sizes produce the worst CLOCK anomaly?](extremal/README.md)** proves that $(N-2,N-1)$ is the unique worst capacity pair on $N\ge4$ distinct pages. The [uniform construction](extremal/moving.md) determines the nearest integer of every adjacent ratio for $m\ge6$. The exact values are known through ten small frames. The first adjacent pair needing more than $M+1$ names to approach the unrestricted ratio is $(9,10)$. Eleven names give $123/16$ and twelve give $31/4$, the unrestricted maximum.
