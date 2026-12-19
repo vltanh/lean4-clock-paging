@@ -1,0 +1,3 @@
+31416 traces attain both bounds at the prescribed MIN cost
+1100 parameter sets including j, exhaustive graph search checked max misses, max ticks and max sum
+190044 state and budget pairs

@@ -1,0 +1,6 @@
+Random words 1520 gains, stale pages, late starts, gain boundaries [132, 0, 0, 2]
+Mixed words 30000, gains, stale pages, late starts, gain boundaries [3755, 1, 0, 41]
+Cold constructions and four full rounds checked on 60 pairs
+Late joint admissions tested on 15 adjacent constructions
+New exact boundary checked through m = 499, cold replay through m = 32
+Exact solver checks passed for graph, table, and large-gap branches

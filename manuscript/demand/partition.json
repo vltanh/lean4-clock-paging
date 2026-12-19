@@ -1,0 +1,11 @@
+{
+  "old": {"east": 2, "west": 2},
+  "new": {"north": 3, "south": 3},
+  "mapping": [
+    ["a", "east", "north"],
+    ["b", "east", "north"],
+    ["c", "west", "north"],
+    ["d", "west", "north"],
+    ["e", "west", "south"]
+  ]
+}

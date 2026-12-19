@@ -1,0 +1,42 @@
+# Priority audit for the maintenance results
+
+Review date 17 December 2026. See also the [original annotated bibliography](../literature.md). The closest implementation precedents narrow the plausible research contribution considerably.
+
+## Scope of the consolidated preprint
+
+The [revised paper](../../paper/clock-paging.pdf) centers on the equivalence between an online resident-set guarantee and a distinct-representative problem for the possible ranks of names after a batch. The necessity argument obtains a common order from a single fresh suffix even for policies that have no stack representation. The sufficiency argument bounds inversions that remain after names are refreshed. The complete first-$h$ tradeoff follows by counting the obstructions to a matching. The simultaneous result allows temporary recency information during overflow.
+
+| Related result | What it contributes | What the paper needs in addition |
+|---|---|---|
+| [Hall (1935)](https://doi.org/10.1112/jlms/s1-10.37.26) and [Glover (1967)](https://doi.org/10.1002/nav.3800140304) | Distinct representatives and convex bipartite matching | A proof that a matching is both forced by and sufficient for the online paging guarantee |
+| [Reineke et al. (2007)](https://doi.org/10.1007/s11241-007-9032-3) | Eviction, filling and minimum life span as cache predictability metrics | Optimization over all policies constrained by the same hit observations at a fixed starting state |
+| [Farnoud, Schwartz and Bruck (2014)](https://doi.org/10.1109/ISIT.2014.6874784), [Wang, Mazumdar and Wornell (2015)](https://doi.org/10.1109/TIT.2015.2485270), [Karni and Schwartz (2018)](https://arxiv.org/abs/1703.00500) | Lossy permutation representation and covering under rank displacement | Identification of the conditional number of boundary states with a covering number for paging |
+
+The coding bound, interval matching method and common priority principle have independent precedents. The literature search did not establish priority for the paging reduction or the three-inequality frontier. The discussion below concerns the narrower implementation results.
+
+## What the search covered
+
+We searched for sampled and epoch-based LRU, batch and delayed promotion, first-reference marking policies, timestamp ties in stack algorithms, ordering by access intervals, CLOCK bitmaps, page-access sampling, inclusion and Bélády anomalies, bounded reuse-distance error, lower bounds on reference-bit probes, and constant-time bitmap initialization. We compared algorithm descriptions and pseudocode with the particular guarantees here, including the time base of a batch, the all-marked case, and which state a hit may modify. Web and arXiv full-text searches were supplemented by the earlier review of classical algorithms. This is an evidence-based novelty assessment, not an exhaustive patent search or proof of priority.
+
+## Closest prior work
+
+| Source | Already present there | Distinction relevant here |
+|---|---|---|
+| [Mattson et al., 1970](https://bitsavers.computerhistory.org/pdf/ibm/IBM_Systems_Journal/092/ibmsj0902B.pdf), equations 6–11, also [archived text](https://publications.gc.ca/collections/collection_2020/isde-ised/Co22/Co22-315-1972-2-eng.pdf) | A common priority order across capacities implies a stack policy. | This is precisely the principle used here. The implementation and cost tradeoffs require separate arguments. |
+| [Corbató, Multics](https://www.multicians.org/paging-experiment.pdf) and [sampled LRU and NRU notes](https://pages.cs.wisc.edu/~solomon/cs537-old/last/paging.html) | Reference flags, periodic sampling and recording coarse age histories. | A unilateral sweep on cache pressure or local timer may give different aging intervals across capacities. |
+| [Ziegler, Binnig and Leis, ScaleStore](https://www.informatik.tu-darmstadt.de/media/systems/pdf_publications/ScaleStore_preprint.pdf), §§4.1–4.2 | A global epoch, per-frame last-access epoch and sampled eviction threshold. | Coarse recency classes are established prior art. Our ring gives an exact minimum with stable tie order, without a frame epoch counter. Its schedule is driven by shared logical references. |
+| [Chen et al., Demystifying and Improving Lazy Promotion in Cache Eviction](https://www.pdl.cmu.edu/ftp/Storage/vldb26_lazyPromotion.pdf), §3.2 and Listing 2, also [arXiv:2608.29993](https://arxiv.org/abs/2608.29993) | Batch-LRU buffers object identifiers and periodically promotes surviving objects. Its clock counts cache insertions and the period scales with capacity. Delay-LRU suppresses recent promotions. | Batch promotions and suppressing repeated moves are prior art. Insertion counts can diverge at the first unequal hit. Our variants have no ID buffer, align by input requests and specify the overflow rule needed in the proof. |
+| [CacheLib eviction policies](https://cachelib.org/docs/Cache_Library_User_Guides/eviction_policy/) | LRU refresh intervals reduce repeated promotions. | Object refresh delay alone supplies no common first-appearance order for each global time window. |
+| [Linux Multi-Gen LRU](https://docs.kernel.org/6.6/mm/multigen_lru.html), aging section | Scanning accessed bits and promoting pages to younger generations. | The kernel has page tables, reclaim feedback, multiple generations, eligibility and concurrency. No guarantee here transfers directly to that implementation. |
+| [Zheng and Yang, SR-Gadgets](https://arxiv.org/pdf/2609.30468), §§7.5 and 8 | Measurements of anomaly suppression by RecencyGuard. | A measured reduction and a pathwise guarantee for every input are different claims. |
+| [Ding and Zhong, 2003](https://www.cs.cmu.edu/afs/cs/academic/class/15745-s07/www/papers/ding-pldi03.pdf) | Absolute and relative bounds on errors in approximating reuse distances for locality analysis. | Here the bounds compare actual resident sets of an online policy against two LRU capacities and lead to a lower bound on maintenance probes. |
+| [McIlroy, Bostic and McIlroy, 1993](https://www.usenix.org/legacy/publications/compsystems/1993/win_mcilroy.pdf) | Efficient radix sorting. | Byte passes, bit packing and set-bit extraction are conventional implementation techniques. |
+| [Katoh and Goto, In-Place Initializable Arrays](https://arxiv.org/abs/1709.08900) and [Hagerup, An Optimal Choice Dictionary](https://arxiv.org/pdf/1711.00808), §§3.1–3.3 | Constant-time initialization in succinct storage. | The lazy implementation adapts Hagerup's word-pair representation to setting bits and clearing the entire set. Our code uses a full scalar barrier and a rounded-up final word. We claim no new bitmap data structure. |
+
+## What looks worth publishing
+
+1. **The strongest candidate is the separation by hit semantics.** The optimal-offset theorem gives matching lower bounds over whole policy classes by varying a single all-hit batch. It separates a policy that loses within-batch order from one that observes first touches and loses repeat identities. The matching bounds do not require a stack assumption on competitors. The fixed-bit implementation must probe at least $\lceil k/w\rceil$ words on a common hit-only stream at every boundary. An indistinguishability argument also covers a family of approximate LRU guarantees without assuming a particular tie order. Packing and sparse enumeration attain the scan term. State the fixed-flag restriction in any abstract.
+2. **The first-touch policy has a separate mathematical result.** Its tail victim on saturation preserves common priorities even after re-admissions. Its tight LRU offsets are asymmetric. At period two it implements LRU. The appeal is the combination of an inclusion proof, exact bounds and a concrete worst-case constant-time reset. The underlying primitives and promotion suppression are established.
+3. **The weaker claim is the base algorithm by itself.** Deterministic ties and a shared clock applied to known age classes are a direct application of classical priority theory. A standalone claim to have invented batched LRU or the first monotone paging algorithm would be unsupportable.
+
+We did not locate the precise probe theorem, the two information lower bounds or the first-touch bounds in these sources. The uncertainty is largest for older paging and hardware replacement literature that may describe equivalent algorithms in different terminology. The single-thread replay provides no evidence of a throughput win on a contended cache. A publication should separate the model-specific theorems from any future systems claims.

@@ -1,0 +1,9 @@
+m 3 M 4 D 2 Q 1 states 192 rounds 16 checks 292 max 5 margin 6
+m 4 M 5 D 3 Q 1 states 5004 rounds 42 checks 11956 max 10 margin 12
+m 5 M 6 D 1 Q 1 states 1177 rounds 19 checks 1237 max 2 margin 35
+m 6 M 7 D 5 Q 3 states 28551 rounds 116 checks 35128 max 14 margin 150
+m 7 M 8 D 9 Q 4 states 754017 rounds 207 checks 1051752 max 44 margin 273
+m 8 M 9 D 2 Q 1 states 2161801 rounds 158 checks 2642791 max 10 margin 96
+m 9 M 10 D 5 Q 2 states 83901351 rounds 405 checks 115732840 max 28 margin 243
+fixed m 9 M 10 D 21 Q 8 states 93561021 rounds 422 checks 113659079 max 126 margin 963
+m 10 M 11 D 2 Q 1 states 47836283 rounds 175 checks 86106047 max 10 margin 160
