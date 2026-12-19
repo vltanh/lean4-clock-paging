@@ -1,0 +1,31 @@
+{
+  "challenge_module": "ClockPaging.Challenge",
+  "solution_module": "ClockPaging.Solution",
+  "theorem_names": [
+    "ClockPagingChallenge.fifo_pagewise",
+    "ClockPagingChallenge.fifo_weighted",
+    "ClockPagingChallenge.fifo_total",
+    "ClockPagingChallenge.fifo_strict",
+    "ClockPagingChallenge.fifo_three_four_pages",
+    "ClockPagingChallenge.fifo_three_four",
+    "ClockPagingChallenge.clock_one",
+    "ClockPagingChallenge.clock_one_tight",
+    "ClockPagingChallenge.clock_separation",
+    "ClockPagingChallenge.clock_one_total",
+    "ClockPagingChallenge.clock_first_lower",
+    "ClockPagingChallenge.clock_first_attain",
+    "ClockPagingChallenge.offline_cycle",
+    "ClockPagingChallenge.offline_not_two",
+    "ClockPagingChallenge.offline_upper",
+    "ClockPagingChallenge.offline_attain",
+    "ClockPagingChallenge.offline_ratio",
+    "ClockPagingChallenge.pair_exact"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
