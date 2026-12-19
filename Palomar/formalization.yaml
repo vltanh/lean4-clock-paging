@@ -92,7 +92,7 @@ automation:
         finite transition certificate, kernel reduction, an axiom audit,
         Comparator with Lean and NanoDa, and con-ron replay.
       cost:
-        wall_time: "See the dated log in docs/CREDITS.md"
+        wall_time: "About 32 minutes through the proof guide. See docs/CREDITS.md."
         spend_usd: "not tracked"
         hardware: "Local Linux workstation and remote model inference"
       prompting_notes: "Prepare the research manuscript for Palomar and organize prior work and results."
