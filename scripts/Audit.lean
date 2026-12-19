@@ -2,6 +2,7 @@ module
 
 public meta import Lean.Elab.Command
 public meta import Lean.DocString
+import all ClockPaging
 import all ClockPaging.Defs
 import all ClockPaging.Fifo
 import all ClockPaging.FifoSharp
@@ -15,7 +16,7 @@ import all ClockPaging.Run
 import all ClockPaging.Scan
 import all ClockPaging.Separation
 import all ClockPaging.Small
-import all ClockPaging.Solution
+import all Palomar.Solution
 
 /-!
 # Axiom audit and proof dependencies
@@ -73,7 +74,7 @@ meta def solutionResults : List Name :=
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 
 meta def isLibraryModule (m : Name) : Bool :=
-  (`ClockPaging).isPrefixOf m && m != `ClockPaging.Challenge
+  (`ClockPaging).isPrefixOf m || m == `Palomar.Solution
 
 /-- The constants declared in the library. -/
 meta def libraryConstants (env : Environment) : NameSet := Id.run do
@@ -133,6 +134,8 @@ meta def docLabels (env : Environment) (c : Name) : IO (Array String) := do
 
 elab "#audit" : command => do
   let env ← getEnv
+  if env.header.moduleNames.contains `Palomar.Challenge then
+    throwError "Solution depends on Challenge"
   let mut bad : Array Name := #[]
   let library := libraryConstants env
 

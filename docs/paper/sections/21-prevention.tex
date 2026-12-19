@@ -1,0 +1,108 @@
+\section{Preventing an anomaly with partial hit information}\label{prevent}
+For Question~\ref{preventionQ} we fix what each hit can record and
+ask which guarantees a policy can enforce.
+Our aim is a common priority order across capacities, since inclusion
+then rules out a miss increase even on an individual page.
+\subsection{Why a different insertion bit is insufficient}
+\begin{proposition}
+If hits and hand sweeps are unchanged, no choice of insertion bit guarantees monotone miss counts, even with randomization or knowledge of earlier requests.
+\end{proposition}
+\begin{proof}
+Duplicate each request of \(0,1,2,1,3,1,0,1,4,0,1\). Within each pair the second request marks the page regardless of the insertion choice. At pair boundaries the algorithm therefore simulates marked insertion on the original word. Index the original requests from one. With three frames the miss
+positions are \(1,2,3,5,7,9\), and with four they are
+\(1,2,3,5,9,10,11\). Thus the totals are six and seven for every
+choice of bits.
+\end{proof}
+
+\subhead{An obstruction to inclusion}Suppose hits only set local bits, no maintenance occurs, a full-cache victim is independent of the incoming nonresident name, and a just-admitted page can never be the next victim after hits that leave all bits set. Inclusion is impossible between \(k\) and \(k+1\) for \(k\ge2\).
+
+Fill and touch \(k+1\) pages. The larger state is frozen on these names. Let \(v\) be its next victim. If \(v\) is in the smaller set, a hypothetical joint miss forces it to be the smaller victim too. Request the missing member of the larger set instead, evicting \(v\) by victim independence. Now \(v\) is absent in either case. Request \(v\), then touch every smaller resident. A fresh joint miss would have to evict the just-admitted \(v\), a contradiction. This argument concerns inclusion, a stronger requirement than monotone totals.
+
+\subsection{The accuracy requirement}
+We now use \(k\) for a single capacity, \(E\) for batch length,
+\(a,b\) for two nonnegative rank errors and \(d\) for the number of
+distinct names in a batch. These symbols are local to the prevention
+analysis. All capacities use the same request boundaries.
+Write \(L_j\) for the \(j\) most recently requested distinct pages and \(S_k\) for the residents at capacity \(k\). We seek nonnegative integer errors \(a,b\) such that
+\begin{equation}
+                 L_{k-a}\ \subseteq\ S_k\ \subseteq\ L_{k+b}
+                 \qquad\text{after every prefix}.                  \label{eq:band}
+\end{equation}
+The left side protects recent pages. The right side limits the age of survivors. Both matter. In batches of ten requests, suppose only the first two occurrences of each page are identified. At capacity ten, the smallest possible \(a\) is three, as is the smallest possible \(b\). Yet \((3,3)\) is impossible. The two Pareto-optimal choices are \((3,4)\) and \((4,3)\).
+
+\subhead{Proof strategy}We turn the online question into a finite one. Continuing with fresh requests forces any successful policy to reveal an ordering. Conversely, a suitable ordering survives arbitrary future touches and suffices for an inclusive policy. This equivalence yields the exact tradeoff above and a bound on the number of states needed to preserve recency. We separate these conclusions from the engineering question of how much work it takes to process a real reference bit.
+
+\subsection{From a batch to a matching}\label{sec:model}
+Requests for unit pages arrive serially from an unbounded set of names. A deterministic online cache starts empty. A hit preserves membership. A miss admits the request, using a vacancy when possible and otherwise replacing one resident. All pages are eligible and ties use a fixed order on names. There is no bypass or prefetch. If fewer than \(j\) names have appeared, \(L_j\) contains them all. Put \(L_j=\varnothing\) for \(j\le0\). Rank one means most recent.
+
+\subhead{Observation rule}Split the stream into consecutive batches of \(E\) requests. A computable summary \(f\) of a complete batch determines its set \(D\) of touched names. Starting from the same reachable boundary state, two complete all-hit batches with equal summaries must leave identical states. State includes everything available to future requests. Temporary information within a batch is unrestricted, as is the state left by a batch containing a miss. These permissive hypotheses make the lower bound apply even to policies with arbitrary scratch space.
+
+For a summary value \(z\), let \(d=|D|\). Each batch producing \(z\) induces a permutation \(\pi\) giving the rank of each name in order of decreasing last occurrence. Let
+\[
+  \ell_x=\min_{\pi}\pi(x),\qquad u_x=\max_{\pi}\pi(x),\qquad
+  I_x=[u_x-b,\ \ell_x+a]\cap\{1,\ldots,d\}.
+\]
+The extrema are taken separately over batches giving \(z\). A matching assigns each \(x\) a distinct integer \(\sigma(x)\in I_x\), with smaller numbers meaning higher priority.
+
+\begin{theorem}[Characterization]\label{th:main}
+At fixed \(k,E\), there exists a policy obeying \(f\) that satisfies~\eqref{eq:band} on every word if and only if every summary value with \(d\le k\) admits a matching.
+
+If all summaries admit matchings for the same \(a,b\), a single family achieves
+\[
+ L_{k-\min(a,k-1)}\subseteq S_k\subseteq L_{k+\min(b,k-1)}
+\]
+simultaneously for every \(k\ge1\). The family is inclusive, meaning \(S_m\subseteq S_M\) at every prefix whenever \(m<M\).
+\end{theorem}
+
+\subhead{Why inclusion matters}A hit at size \(m\) must then be a hit at every size \(M>m\) on the same input. Thus the miss count cannot increase with capacity, excluding B\'el\'ady's anomaly even if the policy occasionally disagrees with LRU.
+
+\subhead{Reading the condition}A matched position satisfies
+\(-b\le \sigma(x)-\pi(x)\le a\) for every compatible order. The lower endpoint of \(I_x\) uses the worst possible true rank. The upper endpoint uses the best. For ten requests, the record
+\[
+                         x,\ x,\ y,\ y,\ z_1,\ldots,z_5,\ \square
+\]
+has seven distinct names. The blank can be \(x\) or \(y\) under the two-occurrence rule. Both can rank first or seventh. For \(a=b=3\) both require position four, so no matching exists.
+
+\subsection{Necessity of matching}\label{sec:lower}
+\subhead{A single continuation exposes an order}Fix any summary with \(d\le k\). Fill the cache with \(k\) names including \(D\) and pad to a boundary using hits. Every batch giving this summary consists entirely of hits. The resulting state is the same for all these batches. Continue with \(k\) fresh distinct names.
+
+Order the tested names \(D\) by decreasing time of eviction along this continuation, giving position one to the longest survivor. Put any never-evicted names first in an arbitrary common order. No tested name returns. Thus at each stage the surviving tested names are a prefix of this permutation \(\sigma\). The order depends on the policy and the common state, and is independent of the actual hidden order \(\pi\).
+
+\subhead{Retention}Fix \(x\) and put \(s=\ell_x+a\). If \(s\ge d\) then \(\sigma(x)\le s\) automatically. Otherwise choose a compatible batch making the rank of \(x\) equal to \(\ell_x\). After \(k-s\) fresh requests, \(x\) has rank \(k-a\). It and all the new names must be resident by~\eqref{eq:band}. At most \(s\) old pages remain. Hence \(\sigma(x)\le s\).
+
+\subhead{Staleness}Put \(s=\sigma(x)\) and choose a batch making the rank of \(x\) equal to \(u_x\). Suppose \(u_x>s+b\). After \(k-s\) fresh requests, at least \(s\) original residents remain. Every original page outside \(D\) has rank at least
+\[
+                       k-s+d+1>k+b.
+\]
+Thus all original survivors are tested names. Their prefix contains \(x\), whose rank \(k-s+u_x\) also exceeds \(k+b\). This contradiction proves \(\sigma(x)\ge u_x-b\).
+
+The two arguments use the same continuation. They allow arbitrary eviction of newly loaded pages. No stack property, tie rule or symmetry under renaming was assumed.
+
+\subhead{Deciding feasibility}Once the endpoints are known, sort the intervals by left endpoint. Fill positions \(1,\ldots,d\) in order, each time selecting an available name with smallest right endpoint. An empty candidate set or an expired deadline certifies failure. Indeed in any feasible assignment the selected name can swap with the name scheduled now. The displaced name is available and its deadline is no earlier. Induction proves correctness. A heap gives \(O(d\log d)\) time. This is the classical convex bipartite matching problem~\cite{glover}. Computing endpoints from an arbitrary summary is a separate problem.
+
+\subhead{Quantifiers}The argument fixes the starting state before varying the batch. It therefore applies even if the visible behavior of the algorithm depends on the entire preceding word. When the policy can distinguish more histories than the proposed summary, necessity no longer follows. Section~\ref{sec:code} instead groups histories by the states they actually reach.
+
+\subhead{Short witnesses}If a summary fails the matching test, every policy obeying it fails on some trace of length at most \(E\lceil k/E\rceil+E+k-1\) using at most \(2k-1\) names. Indeed the warm-up takes the first term, the test one batch, and both arguments examine at most \(k-1\) fresh requests. The offending trace can depend on the policy.
+
+\subsection{Sufficiency of matching}\label{sec:lift}
+\begin{lemma}[Rank displacement under deletion]\label{lem:cross}
+If \(-b\le\sigma(x)-\pi(x)\le a\) for every name, at most \(a\) names ranked behind \(x\) by \(\pi\) precede it in \(\sigma\). At most \(b\) cross in the other direction. The same displacement bounds hold on every restriction to a subset.
+\end{lemma}
+\begin{proof}
+Let \(U,V\) count the two kinds of crossings. Then \(U-V=\sigma(x)-\pi(x)\). If \(V=0\), \(U\le a\). Otherwise each of the \(V\) names has true rank between \(\sigma(x)+1-a\) and \(\pi(x)-1\). Thus \(V\le\pi(x)-\sigma(x)+a-1\), giving \(U\le a-1\). Exchange the two orders to get \(V\le b\). Deletion can only remove crossings, so the remaining difference stays in \([-b,a]\).
+\end{proof}
+
+\subhead{Policy}Fix a matching for each summary, breaking ties consistently. During a batch, touched names outrank untouched ones and are ordered by exact current recency. At its end replace this order by the matched order of the whole batch and discard all temporary information. Among completed batches, a later batch wins. Each name belongs to its latest batch only. On a full miss evict the lowest-priority resident. Store just the resident list in this order at the boundary. Equal all-hit summaries reorder the same touched names identically and leave the same untouched subsequence, exactly as required. For the fixed-\(k\) statement, when \(d>k\) use the true order at the boundary. Such a batch cannot consist entirely of hits.
+
+\begin{lemma}[Common priorities~\cite{Mattson}]\label{lem:priority}
+A common strict order before each request, restricted to each cache for eviction, implies inclusion from empty.
+\end{lemma}
+\begin{proof}
+A smaller hit is a larger hit by induction. If only the smaller cache misses, the requested name is already in the larger cache. On a joint miss, if the larger cache evicts a shared page, it is also the smaller minimum. Otherwise all smaller residents survive in the larger cache. Occupancy is the minimum of capacity and the number of distinct requests so far, so a full larger cache implies a full smaller one.
+\end{proof}
+
+\subhead{Retention}If \(x\) is evicted in the batch of its last request, \(k\) others have followed it by exact current recency. On a later eviction of that page, consider the other \(k-1\) residents and the arrival. Only residents tied in the batch of \(x\) can have last requests before its last request. At most \(\min(a,k-1)\) do by Lemma~\ref{lem:cross}, so the absent page has rank greater than \(k-\min(a,k-1)\).
+
+\subhead{Staleness}If \(x\) survives, all names following its final request in that batch were resident at its close, or still are if it is unfinished. At most \(k-1\) other names remain. Every later-requested name now missing must have lost to \(x\) from that same batch. Lemma~\ref{lem:cross} bounds their number by \(\min(b,k-1)\). This proves Theorem~\ref{th:main}. \hfill\(\square\)
+
+\subhead{What happens on overflow}When \(d>k\), the cache holds exactly the last \(k\) distinct names in the batch at its close. Restrict the matched order on all \(d\) names to those survivors. This step makes the proof work across capacities on opposite sides of \(d\). The temporary order may be expensive, and computing a general summary can require a log of the batch.

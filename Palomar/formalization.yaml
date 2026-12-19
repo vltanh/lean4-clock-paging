@@ -1,0 +1,215 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Fault bounds for FIFO and clear CLOCK"
+  description: >-
+    Two empty caches serve a common finite word. For FIFO the larger cache
+    incurs at most floor(M/(M-m+1)) times as many faults on each page.
+    For clear CLOCK a single page can fault arbitrarily often at the larger
+    size while faulting once at the smaller size when m is at least two.
+    The development locates the first total anomaly, solves the finite
+    budget problem at capacities two and three, and proves a sharp factor
+    of three against optimal offline paging at equal capacity two.
+  authors: ["The-Anh Vu-Le"]
+  responsible_maintainers:
+    - name: The-Anh Vu-Le
+      github: vltanh
+  license: "Apache-2.0"
+
+classification:
+  arxiv: [cs.DS, cs.OS]
+  msc2020: ["68W27", "68M20", "68R05"]
+
+sources:
+  - title: "Bélády’s anomaly for FIFO and CLOCK: sharp bounds, extremal capacities, and prevention"
+    type: paper
+    relationship: formalizes
+    id: "https://github.com/vltanh/lean4-clock-paging/blob/bbbb341b896ee0a5bdd3954bcdaf068ebdb69fa9/manuscript/fifo_clock_anomaly.tex"
+    location: "docs/paper/main.tex"
+    note: "Research manuscript. Section 2.3, parts of Theorem 3.1, the clear cases of Theorems 4.1 and 4.2, and special cases of Theorem 5.1 and Lemma 6.6."
+  - title: "An anomaly in space-time characteristics of certain programs running in a paging machine"
+    authors: ["L. A. Bélády", "R. A. Nelson", "G. S. Shedler"]
+    id: "https://doi.org/10.1145/363011.363155"
+    type: article
+    relationship: background
+    note: "Increasing FIFO capacity can increase the total fault count."
+  - title: "FIFO anomaly is unbounded"
+    authors: ["P. Fornai", "A. Iványi"]
+    id: "https://arxiv.org/abs/1003.1336"
+    type: article
+    relationship: background
+    note: "Cyclic scans and prepared orders as the capacities vary."
+  - title: "CAR: Clock with adaptive replacement"
+    authors: ["S. Bansal", "D. S. Modha"]
+    id: "https://www.usenix.org/conference/fast-04/car-clock-adaptive-replacement"
+    type: paper
+    relationship: background
+    note: "The baseline CLOCK queue specifies clear insertion. CAR uses additional state."
+  - title: "Analyzing adaptive cache replacement strategies"
+    authors: ["M. E. Consuegra", "W. A. Martinez", "G. Narasimhan", "R. Rangaswami", "L. Shao", "G. Vietri"]
+    id: "https://arxiv.org/abs/1503.07624v2"
+    type: preprint
+    relationship: other
+    note: "Theorem 6 under the unmarked insertion convention in Section 2 is the claim tested by the counterexample in Section 2.3 of the manuscript."
+  - title: "A unified framework for quantitative cache analysis"
+    authors: ["S. Kahlen", "J. Reineke"]
+    id: "https://arxiv.org/abs/2503.16588v3"
+    type: paper
+    relationship: background
+    note: "Block misses versus total misses when the policies differ."
+
+related_formalizations:
+  - id: "https://www.cslib.io/cslib-frontier/CslibFrontier/DataStructure/Paging/FIFO.html"
+    relationship: independent
+    note: "CSLib Frontier compares FIFO with offline paging. The FIFO statements here compare FIFO runs at different capacities."
+  - id: "https://www.cslib.io/cslib-frontier/CslibFrontier/DataStructure/Paging/ResourceAugmentation.html"
+    relationship: independent
+    note: "Resource augmentation for LRU against a comparison schedule. No code dependency."
+
+status:
+  scope: >-
+    Natural page names, unit slots and empty serial demand caches. FIFO upper
+    bounds apply to every positive m < M. Simultaneous FIFO sharpness is
+    formalized at (3,4). CLOCK uses one bit clear on admission. Its pagewise
+    dichotomy and minimum total anomaly budget cover all m < M. Exact
+    finite envelopes and ratios cover CLOCK against CLOCK at (2,3) and
+    against offline demand paging at (2,2). General sharpness constructions,
+    counter variants, general capacity optimization, further budget results,
+    graph algorithms, systems measurements and prevention policies lie outside
+    the formalization. See docs/results.md for the manuscript.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: "Codex with formalize-math-paper 4.8.1"
+      tool_setup: >-
+        Local Lean 4 and Lake, core and Std tactics, Python generation of the
+        finite transition certificate, kernel reduction, an axiom audit,
+        Comparator with Lean and NanoDa, and con-ron replay.
+      cost:
+        wall_time: "See the dated log in docs/CREDITS.md"
+        spend_usd: "not tracked"
+        hardware: "Local Linux workstation and remote model inference"
+      prompting_notes: "Prepare the research manuscript for Palomar and organize prior work and results."
+  spend_usd: "not tracked"
+  notes: "Automated proof development and cross-review under maintainer direction. See docs/CREDITS.md."
+
+fidelity:
+  divergences: >-
+    The weighted statement uses natural prices. Rational cuts use natural
+    cross-products. The FIFO lower construction specializes the scan to
+    (3,4) and evaluates its preparation explicitly. The clear separation
+    block repeats a hit. The first-anomaly construction doubles requests
+    directly. The two-frame offline proof uses a reserve and explicit
+    words, and the (2,3) proof uses a finite paired-state potential and
+    explicit witnesses. These special arguments are given in the local
+    manuscript. General results outside the scope are indexed separately.
+
+review:
+  status: "agent-reviewed"
+  reviewers: ["Independent automated cross-review"]
+  notes: >-
+    Statement and proof comparisons with the manuscript, replay of witnesses,
+    dependency and axiom checks, and comparison of the standalone challenge
+    with the solution. Human mathematical review is unconfirmed.
+
+alignment:
+  namespace: ClockPagingChallenge
+  statements:
+    - source: "Theorem 3.1"
+      lean: ClockPagingChallenge.fifo_pagewise
+      module: Palomar.Solution
+      status: proved
+      note: "The pagewise upper bound for arbitrary capacities and words."
+    - source: "Theorem 3.1"
+      lean: ClockPagingChallenge.fifo_weighted
+      module: Palomar.Solution
+      status: proved
+      note: "Nonnegative integer prices. The paper allows real prices."
+    - source: "Theorem 3.1"
+      lean: ClockPagingChallenge.fifo_total
+      module: Palomar.Solution
+      status: proved
+      note: "Unit prices give the upper bound on total faults."
+    - source: "Theorem 3.1"
+      lean: ClockPagingChallenge.fifo_strict
+      module: Palomar.Solution
+      status: proved
+      note: "Strict total bound for nonempty finite words when the coefficient exceeds one."
+    - source: "Theorem 3.1"
+      lean: ClockPagingChallenge.fifo_three_four_pages
+      module: Palomar.Solution
+      status: proved
+      note: "Simultaneous approximation on every page and in total at (3,4) on five names."
+    - source: "Theorem 3.1"
+      lean: ClockPagingChallenge.fifo_three_four
+      module: Palomar.Solution
+      status: proved
+      note: "The sharp total coefficient at (3,4) on five names by rational cuts."
+    - source: "Theorem 4.1"
+      lean: ClockPagingChallenge.clock_one
+      module: Palomar.Solution
+      status: proved
+      note: "Clear insertion, one small frame, upper bound for a single page."
+    - source: "Theorem 4.1"
+      lean: ClockPagingChallenge.clock_one_tight
+      module: Palomar.Solution
+      status: proved
+      note: "One request attains the one-frame pagewise bound."
+    - source: "Theorem 4.1"
+      lean: ClockPagingChallenge.clock_separation
+      module: Palomar.Solution
+      status: proved
+      note: "Clear insertion, m at least two, exact page costs 1 and t+1 on at most M+1 names."
+    - source: "Theorem 4.2"
+      lean: ClockPagingChallenge.clock_one_total
+      module: Palomar.Solution
+      status: proved
+      note: "With one small frame total clear CLOCK misses cannot increase."
+    - source: "Theorem 4.2"
+      lean: ClockPagingChallenge.clock_first_lower
+      module: Palomar.Solution
+      status: proved
+      note: "Total clear CLOCK misses cannot increase through small budget M."
+    - source: "Theorem 4.2"
+      lean: ClockPagingChallenge.clock_first_attain
+      module: Palomar.Solution
+      status: proved
+      note: "Clear insertion attains (M+1,M+2) for every m at least two and M greater than m."
+    - source: "Section 2.3"
+      lean: ClockPagingChallenge.offline_cycle
+      module: Palomar.Solution
+      status: proved
+      note: "Exact CLOCK cost and optimal demand cost on the periodic two-frame word."
+    - source: "Section 2.3"
+      lean: ClockPagingChallenge.offline_not_two
+      module: Palomar.Solution
+      status: proved
+      note: "Every nonnegative integer additive allowance fails at factor two."
+    - source: "Theorem 5.1"
+      lean: ClockPagingChallenge.offline_upper
+      module: Palomar.Solution
+      status: proved
+      note: "Clear insertion at equal capacity two against any legal demand schedule."
+    - source: "Theorem 5.1"
+      lean: ClockPagingChallenge.offline_attain
+      module: Palomar.Solution
+      status: proved
+      note: "Three names attain the finite envelope at every optimal offline budget."
+    - source: "Theorem 5.1"
+      lean: ClockPagingChallenge.offline_ratio
+      module: Palomar.Solution
+      status: proved
+      note: "At equal capacity two the sharp offline factor is three."
+    - source: "Lemma 6.6"
+      lean: ClockPagingChallenge.pair_exact
+      module: Palomar.Solution
+      status: proved
+      note: "The (2,3) finite upper bound on all words, attainment on four names, and sharp factor 3/2."
+
+acknowledgements: "Lean, Std, Lake, Comparator, NanoDa and con-ron. Source comparisons and tool provenance appear in docs/."

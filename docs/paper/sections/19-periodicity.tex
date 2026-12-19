@@ -1,0 +1,88 @@
+\section{Exact miss budgets from one vector identity}\label{vectors}
+These results are also computer-assisted. They use the unrestricted
+single-request graph of Section~\ref{algorithm} and a different test
+from the inequalities of Section~\ref{comp}.
+
+\begin{theorem}\label{periodic}
+Put \(e_k=F(m+k)-(m+k)\) for \(k\ge0\), indexing each tuple from
+zero. The entire sequence at \((5,6)\) is determined by
+\[
+ \begin{aligned}
+ (e_0,\ldots,e_8)&=(0,0,1,3,4,8,9,13,14),\\
+ e_{9+2q+r}&=7q+(18,20)_r,\qquad 0\le r<2.
+ \end{aligned}
+\]
+At \((6,7)\) the corresponding formulas are
+\[
+ \begin{aligned}
+ (e_0,\ldots,e_6)&=(0,0,1,4,5,10,12),\\
+ e_{7+6q+r}&=25q+(18,21,26,29,35,38)_r,\quad 0\le r<6 .
+ \end{aligned}
+\]
+Both displays use \(q\ge0\).
+\end{theorem}
+
+\begin{proof}
+Let \(v_0=f\), \(v_{k+1}=T\otimes v_k\). Theorem~\ref{transfer}
+gives \(e_k=v_k(s)-k\).
+Compute the vectors on single-request states. At layer zero use only
+small hits. At higher layers a small miss reads the preceding layer
+and a small hit reads the current layer. Add the large miss indicator
+and take the maximum. Process small-hit destinations before sources,
+which is possible by Lemma~\ref{hit}. A zero alternative can be
+included at any layer, since unused budget can be spent on fresh
+joint requests. This computes the exact vectors on the retained states.
+
+The test is equality \(v_{t+p}=v_t+g\) on \emph{every} retained state.
+It propagates by induction since a common translation commutes with
+maximization. The integer computation gives the following rows.
+\begin{center}
+\small
+\begin{tabular}{@{}crrrccc@{}}
+\toprule
+\((m,M)\)& States & Edges & Retained & \(t\)& \(p\)& \(g\)\\\midrule
+\(5,6\)&1,253,517&7,650,662&489,716&10&2&9\\
+\(6,7\)&37,090,034&258,505,115&14,324,811&17&6&31\\
+\bottomrule
+\end{tabular}
+\end{center}
+The extra entries up to \(t+p\) for the first row are
+\(e_9,\ldots,e_{12}=18,20,25,27\). For the second they are
+\[
+\begin{aligned}
+ (e_7,\ldots,e_{12})&=(18,21,26,29,35,38),\\
+ (e_{13},\ldots,e_{18})&=(43,46,51,54,60,63),\\
+ (e_{19},\ldots,e_{23})&=(68,71,76,79,85).
+\end{aligned}
+\]
+These scalar checks extend the translated recurrence backwards to
+the thresholds in the statement. The supplementary command
+\code{bash budgets/run.sh --full} rebuilds the graphs, tests every
+coordinate and compares all displayed counts.
+\end{proof}
+
+Thus \(F(j+2)=F(j)+9\) from \(j=14\) in the first case and
+\(F(j+6)=F(j)+31\) from \(j=13\) in the second. The second threshold
+is sharp since \(F(12)=24\) and \(F(18)=56\).
+For a million small misses the second formula gives \(5\,166\,629\).
+Even in this small example a search restricted to two small misses
+per repeating block fails. The reduced denominator six of \(31/6\)
+requires a multiple of six. The block in the supplement uses exactly six.
+
+The same computation gives the additional rows below. The notation in
+each cell is \((t,p,g)\), with the initial vectors tabulated through
+\(t+p\) in the supplement as their scalar start-state excesses.
+\[
+\begin{array}{c|c|c}
+ m & M & (t,p,g)\\\hline
+ 2&3,\ldots,9&(M-1,M-1,M)\\
+ 3&4,5,6,7,8&(4,2,4),(5,3,5),(7,4,6),(8,5,7),(9,6,8)\\
+ 4&5,6,7&(14,2,5),(12,3,6),(12,4,7)\\
+ 5&7&(12,3,7)
+\end{array}
+\]
+In these rows each supremum equals \(g/p\). Indeed it suffices to
+compare the finitely many initial ratios through \(t+p\) with \(g/p\).
+The subsequent ratios in each residue are weighted averages of the
+initial ratio for that residue and \(g/p\), and converge to \(g/p\).
+The supplementary evaluator makes these comparisons using integers.

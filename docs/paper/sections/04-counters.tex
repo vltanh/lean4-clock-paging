@@ -1,0 +1,105 @@
+\section{Counters, individual pages and the first anomaly}\label{counters}
+Use a credit in \(\{0,\ldots,C\}\) for each slot. A hit increases its
+credit by one up to \(C\). On a miss the hand decrements positive
+credits, advancing once at each decrement. At zero it installs the
+requested page with credit \(b\), \(0\le b\le C\), and advances.
+Vacancies have zero credit. Write \(G_k^{b,C}\) for the corresponding
+miss count and \(G_k^{x;b,C}\) for its restriction to page \(x\).
+In this section and the next, plain \(G_k\) refers to the specified
+\(b,C\). Thus \(C=0\) is FIFO, and \(C=1\) gives clear or marked
+CLOCK according as \(b=0\) or \(1\).
+Put
+\[
+ A_{b,C}^{x}=\sup_{w\ni x}\frac{G_M^{x;b,C}(w)}{G_m^{x;b,C}(w)} .
+\]
+The two subscripts here specify the policy. We continue to use
+\(N\) as a single subscript for the size of the page set.
+
+\begin{theorem}\label{pagewise}
+Fix \(C\ge1\). For any distinguished page \(x\),
+\[
+ A^x_{b,C}=
+ \begin{cases}
+ 1 & m=1\text{ or }(m=2,\ b=C),\\
+ \infty & \text{otherwise}.
+ \end{cases}
+\]
+In the second case a word on \(M+1\) names gives exactly one small miss and \(t+1\) large misses on \(x\) for every \(t\ge0\).
+\end{theorem}
+\begin{proof}[The bounded cases]
+With one frame every change of name is a small miss. With two frames and admission at the cap the small victim is always the head. The tail is at the cap after every replacement and before any subsequent search. Thus during a small residency of \(x\) there is at most one other small miss. Following any large miss on \(x\) in that residency, at most two other names can be requested before it ends.
+
+The large ring needs requests to at least \(M\ge3\) distinct other pages to evict \(x\). Its slot must be visited at least \(C+1\) times after insertion. Every other slot has already been seen that many times by then, counting later fills as visits. Each page still occupying another slot must have been requested since \(x\) entered, since an untouched original occupant could not survive those visits. The pending request is distinct from these \(M-1\) residents. Thus each small residency accounts for at most one large miss on \(x\). A one-letter word gives equality.
+\end{proof}
+
+\subhead{A word for the unbounded cases}
+Let \(z,x,y_1,\ldots,y_{M-1}\) be distinct. Superscripts on words denote repetitions. Define
+\[
+ R=(x^C y_1)(x^C y_2)\cdots(x^C y_{M-1}),\qquad
+ w_t=zR\,\bigl(R^C x^C z R\bigr)^t .
+\]
+The copies of \(x\) keep one small slot occupied forever. The extra passes through \(R\) have another effect in the large ring. They saturate every resident while the hand stays pointed at \(x\). This makes \(x\) the next victim.
+
+\subsection{Tracking the two hands}
+\begin{proof}[Proof of Theorem~\ref{pagewise}, unbounded cases]
+Number physical slots from one in filling order. In the small ring \(z\) fills slot 1 and \(x\) fills slot 2. We claim that every other request to a name different from \(x\) misses, and those names pass through the other \(m-1\) slots in FIFO order. Indeed, in the subsequence deleting \(x\), successive copies of any name have index difference at least \(M-1>m-1\). So the proposed FIFO order forces each of these misses, provided the hand follows the claimed order.
+
+When \(m\ge3\), each replacement starts with \(x\) saturated by the preceding hits. At a cycle boundary the hand points to slot 1 and all other slots apart from \(x\) have credit \(b\). The search takes \(b\) full turns and replaces slot 1. The next search passes the refreshed \(x\) and replaces slot 3, which is clear. The remaining slots through \(m\) are then replaced in order. This restores the boundary. For \(m=2\) we have \(b<C\). The first search replaces slot 1 after \(b\) turns, since even the first run \(x^C\) leaves at least \(b\) credits. Each later search starts at the saturated \(x\) and passes it \(b+1\le C\) times before replacing slot 1. This proves the claim by induction.
+
+After \(zR\) the large ring in hand order, with credits in parentheses, is
+\[
+ x_{(C-b)},\quad (y_1)_{(0)},\ldots,(y_{M-2})_{(0)},\quad (y_{M-1})_{(b)}.
+\]
+Indeed \(x\) is saturated before the last request since \(M\ge3\). That request evicts \(z\) after \(b\) turns. Now \(R^C x^C\) saturates every resident. Requesting \(z\) clears the ring in \(C\) turns and evicts \(x\). In the final \(R\) the first \(x\) evicts \(y_1\), and \(y_i\) evicts \(y_{i+1}\) for \(1\le i<M-1\). The last search starts at \(z\), with \(x\) refreshed and all others at \(b\). It takes \(b\) turns and evicts \(z\), restoring the display.
+\end{proof}
+
+For clear CLOCK the word may equivalently use \(zxR\) as its prefix
+and \(RxzxR\) as its period. This repeats the first \(x\) in the scan
+following each \(z\). At startup \(y_1\) fills a small vacancy or
+evicts \(z\). In each period \(x\) is already a small resident, so
+a second consecutive hit leaves its mark unchanged. In the large
+ring \(y_1\) fills a vacancy at startup and evicts a clear page
+ahead of \(x\) in each period. Since \(M-1\ge2\), both spellings
+mark \(x\) before \(y_2\) and give identical miss counts and
+boundary states.
+
+\subhead{Weighted costs}
+Each period costs \(1+(C+1)(M-1)\) small misses and \(M+1\) large misses. Charge \(W\) for a miss on \(x\) and one otherwise. The limiting cost ratio is
+\[
+ \frac{W+M}{1+(C+1)(M-1)}.
+\]
+No bound independent of \(W\) survives. For example, at \(m=2,M=3\) with clear CLOCK each period costs five small misses and four large ones. Pricing \(x\) at ten reverses the comparison to five versus thirteen. The replacement rule itself never sees these prices.
+
+\subsection{The first anomaly in total misses}
+The preceding word isolates a page. To increase the \emph{total}, we need a different schedule. Measure the first anomaly by the number of small misses, allowing any number of hits.
+
+\begin{theorem}\label{first}
+For \(C\ge1\) an anomaly is possible precisely in the unbounded cases of Theorem~\ref{pagewise}. Its minimum small miss count and a matching large count are
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Admission & Small capacity & Minimum \(G_m\)& Witness \(G_M\)\\\midrule
+Below cap, \(b<C\)& \(m\ge2\)& \(M+1\)& \(M+2\)\\
+At cap, \(b=C\)& \(m\ge3\)& \(M+2\)& \(M+3\)\\\bottomrule
+\end{tabular}
+\end{center}
+Both witnesses use \(M+1\) names.
+\end{theorem}
+\begin{proof}
+The bounded cases follow by summation. At least \(M+1\) distinct pages are necessary. At the cap the first replacement evicts the very first page in both caches, since all filled slots are saturated. With only \(M+1\) small misses and that many names, every small miss is compulsory. The first large victim cannot return without an extra small miss, so no excess is possible yet.
+
+\emph{Below cap.} Request \(0,\ldots,m-1\), then introduce \(m,\ldots,M\) in order. Before each of the first \(1+\max(0,d-m)\) introductions, hit each small resident \(C\) times. The resulting small searches take \(C\) turns and evict the head. At most \(m-1\) introductions remain after the last such search and they consume the clear survivors in order. The large ring's first replacement finds a saturated prefix of length \(H=\max(m,d)\) followed by credit \(b\). It evicts \(H\), which lies among the last \(m\) arrivals \(d,\ldots,M\). Request \(H\) for one gain.
+
+\emph{At cap.} Fill \(0,\ldots,m-1\). Next request \(m,\ldots,M-1,0,M\), preceding each of these requests by \(C\) hits on page 1. The small victim slots, indexed by original page, cycle through \(0,2,\ldots,m-1\) by the previous hand argument. Thus the repeated 0 is a loss. Request \(M\) evicts 0 in the large ring while the small ring retains both 0 and 1. Finish with \(0,1\). Both are gains because reloading 0 removes the now clear page 1. Counting gives the table.
+\end{proof}
+
+\subhead{A direct witness for clear CLOCK}
+For \(m\ge2\), request each of \(0,\ldots,M-2\) twice consecutively,
+then touch each current small resident. The small ring is full and
+marked. The large ring has one vacancy and every resident is marked.
+Finish with \(M-1,M,M-1\). The first of these requests clears the
+small ring and inserts \(M-1\) at the tail. At least one clear
+survivor precedes it, so the small cache retains \(M-1\) on the
+next miss. In the large cache \(M-1\) fills the vacancy and is the
+only clear page, hence the next victim. The last request gives
+a gain, for totals \(M+1\) and \(M+2\).

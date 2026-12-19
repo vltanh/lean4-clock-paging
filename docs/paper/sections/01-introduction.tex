@@ -1,0 +1,288 @@
+\section{Introduction}\label{intro}
+A cache with two frames incurs six misses on the word
+\(0\,1\,1\,0\,2\,3\,3\,2\,2\,0\,1\) under the CLOCK convention studied
+here. With three frames it incurs seven. A replacement changes the
+starting point of the next search, so the extra frame can change which
+pages survive. How far can this reversal go?
+
+Consider two quantitative questions. For a specified upgrade, say from 255 to 256
+frames, what is the largest possible ratio of the two miss counts?
+Alternatively, if there are 257 possible pages and both capacities
+can be chosen freely, which upgrade gives the worst ratio?
+For FIFO the first answer is 128 as a supremum, and the given pair
+solves the second problem. For clear-insertion CLOCK the same pair
+is uniquely worst. Its supremum rounds to 254. The two answers require
+different information. Finding the maximizing pair does not require
+the exact fractional value of its ratio.
+
+\subsection{Model and notation}
+Two empty, fully associative caches process a common finite word \(w\)
+of serial requests to unit pages. Every frame is eligible. A miss admits
+the requested page. There is no prefetching, bypass or background work.
+FIFO removes the oldest admission and ignores hits. Our main CLOCK rule
+has one bit per frame, clear on insertion. A hit sets it without moving
+the hand. On a miss the hand clears and passes marked slots, replaces
+the first clear slot and advances once. Vacancies start clear and are
+filled in hand order. We call this rule \emph{clear CLOCK}. Section~\ref{counters}
+also treats positive admission values and larger counters.
+
+Write \(G_j^P(w)\) for the number of misses at capacity \(j\) under
+policy \(P\). Suppress \(P\) for clear CLOCK. Set
+\[
+  1\le m<M,\qquad a=m-1,\qquad d=M-m+1,\qquad M=a+d .
+\]
+With \(\supp w\) the set of names appearing in \(w\), define
+\begin{equation}\label{def}
+ A_N^P(m,M)=\sup_{\substack{w\ne\varnothing\\|\supp w|\le N}}
+             \frac{G_M^P(w)}{G_m^P(w)},\qquad
+ E_N^P=\sup_{1\le m<M}A_N^P(m,M).
+\end{equation}
+Dropping the subscript \(N\) permits arbitrarily many names.
+All misses count, including compulsory fills and any large misses
+after the last small miss. An anomaly is a strict increase in the
+total number. For \(M\ge N\) every large miss is compulsory and
+\(A_N^P=1\). For the unrestricted finite problem we also use
+\[
+      F_P(j)=\max_{G_m^P(w)=j}G_M^P(w),\qquad j\ge0 .
+\]
+The capacities are implicit here. We allow the empty word at \(j=0\).
+Write \(z_+=\max(z,0)\). A \emph{joint} misses in both caches, a
+\emph{gain} only in the larger one and a \emph{loss} only in the
+smaller. The excess equals gains minus losses.
+
+\subsection{Answers for a prescribed upgrade}
+\begin{question}\label{Qfixed}
+For given \(m,M\), how large can \(G_M^P/G_m^P\) be on a common word?
+Is there an effective way to compute the supremum?
+\end{question}
+
+\noindent\textbf{FIFO.}
+For every \(N\ge M+1\),
+\[
+                  A_N^{\fifo}(m,M)=\lfloor M/d\rfloor .
+\]
+The upper bound holds separately for each page. One periodic family
+approaches equality simultaneously on all its pages, even with arbitrary
+fixed nonnegative miss prices of positive sum
+(Theorem~\ref{fifoall}). In particular \(E_N^{\fifo}=\lfloor(N-1)/2\rfloor\)
+for \(N\ge3\). This proves the numerical maximality suggested for odd
+alphabets by Fornai and Iv\'anyi \cite[\S5]{FI}. At odd \(N\ge5\)
+the last pair \((N-2,N-1)\) is the only maximizer. At even \(N\ge6\)
+the preceding pair \((N-3,N-2)\) ties it.
+
+\smallskip
+\noindent\textbf{Clear CLOCK.}
+Hits can keep a page in the small cache while the large cache repeatedly
+evicts it. Thus the FIFO argument fails already at \(m=2\).
+For total counts we obtain the following results, all valid with
+only \(M+1\) available names as well as with unrestricted names.
+\begin{itemize}
+\item For \(m\le2\) or \(M\ge(2+\sqrt3)(m-1)\), the exact ratio
+is \(M/d\) (Lemma~\ref{two} and Theorem~\ref{far}).
+\item For \(r=(d+1)\lfloor m/(d+1)\rfloor\) and \(r\ge3(d+1)\),
+\[
+ \frac{2r-3}{d}\le A_{M+1}(m,M)\le A(m,M)\le1+\frac{2m-3}{d}.
+\]
+Thus if \(d=o(m)\), the ratio is asymptotic to \(2m/d\), twice the
+leading term for FIFO (Theorems~\ref{near} and~\ref{wider}).
+\item For every pair one can compute an interval \([l,u]\) using a
+constant number of arithmetic operations, including integer division,
+with \(u-l\le3\) and \(u\le2l\) (Theorem~\ref{estimate}).
+The arithmetic midpoint has absolute error at most \(3/2\), and the
+harmonic midpoint has relative error at most \(1/3\).
+\end{itemize}
+The exact finite algorithm of Section~\ref{algorithm} retains the
+dependence on the alphabet. For the unrestricted ratio it uses
+\(2^{O(m\log(m+1))}+\operatorname{poly}(\log M)\) bit operations.
+The general intermediate range remains open to a faster solution.
+
+\subsection{The extremal question for CLOCK}
+
+\begin{question}\label{Q}
+For a fixed page set, which pairs attain the outer supremum in
+\eqref{def}? Is the maximizing pair unique?
+\end{question}
+
+\begin{theorem}[Extremal pair]\label{main}
+For every \(N\ge4\), the unique maximizing pair is \((N-2,N-1)\).
+In fact, if \(b\ge3\), \(1\le u<v\le b\), and \((u,v)\ne(b-1,b)\), then
+\begin{equation}\label{domination}
+                 A(u,v)<A_{b+1}(b-1,b).
+\end{equation}
+In particular \(A(m,m+1)\) is strictly increasing in \(m\).
+\end{theorem}
+
+The asymmetry in \eqref{domination} is deliberate. The winner uses the
+fewest names that allow a noncompulsory large miss. Its competitors may use
+as many as they like. The maximum is over \emph{pairs}. A maximizing
+word need not exist. For \(N\le3\) all pairs have ratio supremum one.
+
+\subsection{Quantitative results}
+The bounds below determine the nearest integer. We round ties upward.
+\begin{theorem}[Adjacent capacities]\label{adj}
+For \(m\ge2\) and \(N\ge m+2\), allowing \(N=\infty\),
+\begin{equation}\label{adjbound}
+  m-\tfrac32\le A_{m+2}(m,m+1)
+       \le A_N(m,m+1)\le A(m,m+1)\le m-\tfrac12.
+\end{equation}
+The upper bound \(m-1/2\) holds with equality as a supremum exactly for
+\(m=2,5\), already on \(m+2\) names. On that alphabet our constructions give
+\begin{equation}\label{branches}
+ A_{m+2}(m,m+1)\ \ge\
+ \begin{cases}
+ m-1 & m\ge6 \text{ even},\\
+ m-1-\dfrac{3}{2k} & m=4k+1,\ k\ge3,\\[4pt]
+ m-1-\dfrac{1}{2k+2}-\dfrac{1}{2k+1} & m=4k+3,\ k\ge3.
+ \end{cases}
+\end{equation}
+\end{theorem}
+
+\begin{corollary}\label{round}
+For \(m\ge2\) and \(N\ge m+2\) in the first formula, and \(N\ge4\) in the second,
+\begin{align*}
+ \rnd{A_N(m,m+1)}&=m-1+\one_{\{2,5\}}(m),\\
+ \rnd{E_N}&=N-3+\one_{\{4,7\}}(N).
+\end{align*}
+For \(N\ge15\),
+\begin{equation}\label{asym}
+       N-3-\frac{6}{N-3}\le E_N<N-\tfrac52 .
+\end{equation}
+\end{corollary}
+
+These formulas follow immediately from the two theorems, since both
+odd deficits in \eqref{branches} are at most \(6/(m-1)\).
+They determine the optimizing pair and the rounded value for every
+alphabet. The precise fractional value remains open in general.
+
+\subsection{Why the two bounds meet}
+At \(m=N-2\), it suffices to reach \(m-3/2\) if every smaller
+adjacent competitor lies strictly below that threshold. A non-strict
+estimate on the competitor would leave room for a tie.
+We therefore classify equality in the hand bound. A potential records the positions and bits of pages present
+only in the larger ring. If the bound is tight, the hand is forced to
+discard two consecutive pages in a repeating order. Following just one
+new arrival through that order rules out equality for every \(m\ge6\).
+
+For the construction we separate the two pages by one slot. This small
+change permits a stationary arrangement at every even capacity \(m\ge6\).
+For odd \(m\ge13\), one distinguished page stays in the small cache. The
+larger cache repeatedly discards it and brings it back. Deleting it from
+the lists exposes the even construction, and a bounded number of additional
+passes per circuit restores the two orders. The resulting shortfall per
+small miss tends to zero.
+
+\subsection{Other conclusions and how they fit together}
+The same inequalities rank the first \(\lfloor N/3\rfloor-1\)
+pairs for \(N\ge8\). The gap between the first two has limit inferior
+at least \(1/2\) (Corollary~\ref{leaders}).
+Sections~\ref{charge}--\ref{deduce} prove the extremal theorem without
+enumerating cache states. Three further distinctions matter.
+\begin{itemize}
+\item \emph{Admission.} Sections~\ref{counters} and~\ref{offsec} classify
+unbounded single-page ratios, locate the first possible total anomaly
+and give the simultaneous maxima of misses and hand inspections at each offline budget.
+At equal capacity \(M\) the sharp ratio against the optimum is
+\(2M-1\) for clear CLOCK and \(M\) for marked CLOCK.
+\item \emph{Finite words.} Sections~\ref{farsection}, \ref{budgets}
+and~\ref{algorithm} bound the effect of initialization and termination.
+We obtain exact costs for all \(j<m+2d\) and at \(M+2\),
+as well as an eventual recurrence for each fixed pair.
+\item \emph{Page names.} Section~\ref{comp} gives computer-assisted
+exact adjacent values through \(m=10\). At \(m=9\) the minimum alphabet for eviction first fails to give
+the unrestricted adjacent ratio. A twelfth name permits one
+extra large miss per sixteen small misses. Section~\ref{vectors}
+certifies two entire finite cost sequences. Section~\ref{systems}
+turns the FIFO construction into a reproducible software test.
+\end{itemize}
+
+\subsection{How much does the insertion rule matter?}
+Suppose a fault sets the reference bit. Write \(A_N^{1,1}\) for
+this marked rule. Theorem~\ref{markedbest} gives
+\[
+       \frac{m}{2}\le A_N^{1,1}(m,m+1)<\frac{m+1}{2}
+       \qquad (m\ge2,\ N\ge m+2).
+\]
+Thus the same pair uniquely maximizes the ratio for both one-bit
+rules when \(N\ge5\). The worst marked ratio is asymptotically
+half the clear one. In the 255-to-256 example its range is
+\([127.5,128)\). Marking a new page also changes which work is
+charged to the next sweep. It need not reduce misses or inspections
+on an individual trace.
+
+For a counter of cap \(C\) initially set to \(C\), we obtain
+\(m/d\) and \(M/d\) as lower and upper bounds. Their difference is
+less than one for every capacity pair. In fact
+\[
+ A_N^{C,C}(m,M)=\frac M d
+ \quad\text{for }2\le d\le\min(C,m-1),\quad N\ge M+1
+\]
+by Theorem~\ref{sat}. For every \(C\ge2\) this proves a unique
+maximizer \((N-2,N-1)\) with exact value \((N-1)/2\) for
+\(N\ge5\). The general lower bound \(m/d\) uses the
+reverse of the large ring's common order in the small ring. It works
+even if the initial credit varies, provided it lies between zero and
+the cap, by using \(C+1\) copies of every indicated request.
+For adjacent marked rings, equality in the upper bound would
+force a small hit that necessarily restores a large mark, contrary
+to the inspection count.
+
+\subsection{What can a cache designer infer?}
+Theorems~\ref{scanclass} and~\ref{advance} describe the optimal FIFO
+scans. In particular for odd \(N\) every optimal periodic orbit of the
+maximizing pair reduces to a cyclic scan when common hits are removed.
+Theorem~\ref{envelope} handles fixed page prices by retaining one
+extra color per live name. Even at two and three frames the worst
+trace changes with the price range (Theorem~\ref{pricecase}).
+
+Theorem~\ref{shard} gives an exact test for whether \emph{any} finite
+miss ratio survives a change of cache partition. Section~\ref{systems}
+also distinguishes a serial replay of Linux list code from a prediction
+of system performance. On the prevention side, the difference between
+a hit summary and a physical bit is consequential. If \(E\ge3k+1\),
+no deterministic policy limited to fixed local hit marks can
+simultaneously guarantee inclusion between sizes \(k,2k\) and keep
+all \(k\) survivors among the last \(2k-1\) distinct references,
+even with unlimited work on misses and at boundaries
+(Theorem~\ref{incompat}). This rules out a particular combination of
+accuracy and implementation cost. Inclusion alone remains possible.
+
+
+\subsection{Preventing the anomaly}
+\begin{question}\label{preventionQ}
+If hits leave only a partial record, can we guarantee that adding
+memory never increases misses? How close can the resident set stay
+to the one chosen by LRU, and what maintenance does this require?
+\end{question}
+\noindent\textbf{Answer.}
+Choosing a different insertion bit cannot guarantee monotonicity.
+Two one-bit policies with a common schedule of batch boundaries
+do guarantee it. Each keeps the smaller resident set inside the
+larger one after every request. One keeps a local hit bit and pays
+for a scan. The other moves a page on its first hit in a batch and
+admits a constant-time reset. Neither preserves all the costs of
+ordinary CLOCK.
+
+Sections~\ref{prevent}--\ref{sec:replay} characterize the attainable
+LRU guarantees by matching pages to priority positions. They give
+sharp bounds when the first \(h\) occurrences of each page are
+visible and quantify the scan cost of local hits.
+Section~\ref{open} lists the open questions.
+
+\clearpage
+\tableofcontents
+\medskip
+\subhead{Reading guide}
+For the original ratio question see Theorems~\ref{fifoall}, \ref{far}
+and~\ref{near}. For the capacity choice see Theorems~\ref{main}, \ref{markedbest}, \ref{sat}
+and Corollary~\ref{fifopairs}. For exact computation see
+Theorems~\ref{transfer}, \ref{finite} and~\ref{periodic}.
+For prevention and its costs see Theorems~\ref{th:main}, \ref{th:h},
+\ref{th:probe} and~\ref{th:band}.
+
+\subhead{Evidence}
+Run the experiments from
+\code{scripts/manuscript/}. The result index in
+\code{docs/results.md} links the statements to their
+evidence. The Lean comparison in \code{Palomar/} covers
+selected results in Sections~2--6.
+\clearpage

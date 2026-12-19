@@ -1,0 +1,386 @@
+\section{An exact comparison with offline paging}\label{offsec}
+Let \(O_m(w)\) be the minimum cost of a cache that knows all of \(w\)
+and pays one unit per miss. It starts empty, inserts on a miss,
+evicts only when full and keeps its contents on a hit.
+Neither cache bypasses the requested page.
+
+Allow \(m=M\) in this section. Put \(B=b+1\), \(U=C+1\), \(q=\lfloor\pos{j-m}/d\rfloor\), with \(z_+=\max(z,0)\).
+
+\begin{theorem}\label{opt}
+For every integer \(j\ge0\), on at most \(M+1\) names,
+\[
+ \max_{O_m(w)=j}G_M(w)=j+a\left\lfloor\frac{qU}{B}\right\rfloor,\qquad
+ \sup_{w\ne\varnothing}\frac{G_M(w)}{O_m(w)}
+ =1+\frac{aU}{dB}.
+\]
+The same upper bounds apply on arbitrary alphabets against any demand comparator of capacity \(m\).
+\end{theorem}
+
+\begin{proof}[Upper bound]
+Process the comparator first on each request. Count a \emph{tick} for every large inspection after filling, including the replacement itself. At a tick take the state just before inspection. The pending name is already in the comparator and absent from the large cache. Thus at least \(d\) large residents are \emph{private}, meaning absent from the comparator.
+
+At the first tick the comparator has already missed at least \(M+1=m+d\) times. Between ticks \(t\) and \(t+UM\) every slot is inspected \(U\) times. Every resident at the latter tick was therefore requested in the interval, allowing also the request pending at \(t\). Otherwise it could neither enter nor survive. Each private resident at the later tick had to leave the comparator after the earlier state. These \(d\) distinct evictions cost at least \(d\) additional comparator misses. Sampling at \(1,1+UM,\ldots\) bounds the number of ticks by \(qUM\).
+
+Charge each large search at its starting tick. In a block \((t,t+BM]\) all starts name distinct pages. After installation a page needs \(BM\) more ticks before eviction, then another tick for a new search. The request at tick \(t\) is excluded for the same reason, using the last fill at \(t=0\). At most \(a\) other names were in the comparator at that boundary. All further starts require distinct comparator misses after it, through the request at the right boundary.
+
+Write \(qU=\ell B+r\), \(0\le r<B\). Take \(rM\) ticks first, then \(\ell\) blocks of length \(BM\), truncating at the end. If \(r>0\) the initial piece has at most one start since all slots began with at least \(b\) credits. That start and all fills are compulsory. The comparator intervals are disjoint, giving \(G_M\le j+a\ell\).
+\end{proof}
+
+\subsection{Attaining each integer budget}
+\begin{proof}[Lower bound in Theorem~\ref{opt}]
+For \(j\le m\) request \(j\) distinct pages. Otherwise fill \(m\) pages and maintain a feasible comparator. In hand order there are \(d-1\) vacancies, then \(a\) shared slots and a shared tail. Treat vacancies as zero-credit slots. After a round the same description holds with clear private pages in place of vacancies and possibly different credits in the \(a\) shared slots.
+
+In each round make \(d\) admissions to the comparator. Before each, hit the shared tail \(C-b\) times. Request the unique missing large name among \(M+1\) names, using fresh names during filling. Evict the tail in the comparator. The first \(d-1\) admissions consume vacancies or clear private pages. Each new arrival becomes the next tail.
+
+On the final admission the large hand faces \(a\) shared slots followed by the \(d\) discarded pages. Each discarded page is saturated. Whenever a shared page is evicted, request it next. This is a comparator hit and a large miss, keeping the replaced slot shared. Stop when the first discarded page is evicted. This takes exactly \(U\) visits to each shared slot and to the first discarded slot. The other discarded slots have received \(U-1\) visits and are clear. The shared tail is new. The required order is restored.
+
+The \(a\) shared slots receive no hits between inspections and each is replaced on every \(B\)th visit from its initial fill. Each replacement generates one extra miss. After \(q\) rounds this contributes \(a\lfloor qU/B\rfloor\). Use the remaining \(j-m-qd<d\) admissions on the leading clear slots. The comparator spends \(j\). A cheaper optimum would contradict the strictly increasing upper bound. Dividing by \(j\) and letting \(j\) grow proves the ratio.
+\end{proof}
+
+\subhead{A direct bound for two clear frames}
+At \(m=M=2,\ b=0,\ C=1\), the bound is \(j+2(j-2)_+\).
+Here is a short proof. After both caches fill, write the CLOCK
+order as \(A,B\) with bits \(\alpha,\beta\). Let \(P\) be zero if
+both pages are shared, \(1+\alpha\) if only \(B\) is shared, and
+\(2+\beta\) if \(B\) is private. Updating the comparator increases
+\(P\) by at most three on a miss and leaves it fixed on a hit.
+The pending page is then in the comparator. A CLOCK hit marks a
+shared page and leaves \(P\) unchanged. On a CLOCK miss a clear
+head leaves \(B\) followed by the new page. A marked head with a
+clear tail leaves \(A\) clear followed by the new page. Two marks
+leave \(B\) clear followed by the new page. Substitution in each
+case gives a drop of at least one. Both caches pay for the first
+two distinct names and start the comparison with \(P=0\).
+
+For equality, start with \(0,1\). From clear order \(0,a\), request
+\(a,b,0,b\), alternating \((a,b)=(1,2),(2,1)\). The clear order
+becomes \(0,b\). CLOCK pays three and a comparator retaining \(0\)
+pays one. The increasing upper bound forces this comparator to be
+optimal. Empty and singleton words supply the smaller budgets.
+
+\begin{corollary}[Miss cost and inspection cost together]\label{scans}
+Let \(T_M\) count inspections on full misses, including the victim and
+excluding vacant fills. For \(j\le M\) its maximum at \(O_m=j\) is zero.
+For \(j>M\) write \(j-m=qd+e\), \(0\le e<d\). Then
+\[
+  \max_{O_m(w)=j}T_M(w)=qUM-(d-1-e),\qquad
+  \sup_{w\ne\varnothing}\frac{T_M(w)}{O_m(w)}=\frac{UM}{d}.
+\]
+The word of Theorem~\ref{opt} attains both finite maxima
+simultaneously. Thus for any nonnegative prices on misses and
+inspections, the corresponding linear combination of the two maxima
+is exact.
+\end{corollary}
+\begin{proof}
+With at most \(M\) distinct names no replacement occurs. For the
+remaining case refine the tick comparison in Theorem~\ref{opt}.
+Between two tick states \(UM-s\) positions apart, \(0\le s<d\),
+at most \(s\) slots receive fewer than \(U\) inspections. Among
+the private residents at the second state at least \(d-s\) were
+therefore requested during this interval, allowing the pending
+request at its start. Each costs a separate comparator eviction.
+By tick \(1+(q-1)UM\), if it occurs, the comparator has already spent
+at least \(m+qd\). Taking \(s=d-1-e\), another \(UM-s\) positions
+would require \(e+1\) more misses. This excludes tick \(1+qUM-s\).
+
+In the construction, after the leading \(d-1\) admissions the shared
+slots cost \(aU\) visits, and the discarded ones cost \(d(U-1)+1\).
+Their sum is \(UM-(d-1)\). The leading admissions are free fills in
+the first round and cost \(d-1\) inspections in each later round.
+The final \(e\) admissions cost one each. Adding and taking the limit
+proves both formulas.
+\end{proof}
+
+The inspection ratio is independent of \(b\), although the miss ratio
+depends on it. The first full miss at \(b=C\) always costs \(CM+1\)
+inspections. For checking implementations, let \(R\) count full
+replacements, \(I\) count successful increments on hits and \(Z\) be
+the sum of final credits. From empty,
+\[
+                         T_M=R+bG_M+I-Z .
+\]
+Each nonreplacing inspection consumes exactly one credit, and a victim
+has none. The supplementary test \code{demand/joint.py} replays
+31,416 attaining words and separately maximizes misses, inspections and
+their sum by finite search on 1,100 small parameter choices.
+
+\begin{corollary}[Skipped candidates]\label{veto}
+Allow the large hand to skip a zero-credit candidate, leaving it
+unchanged and advancing one slot. Suppose each search terminates and
+there are \(\sigma\) such skips. The upper bound of Theorem~\ref{opt}
+still holds with \(q=\lfloor((j-m)_++\sigma)/d\rfloor\).
+\end{corollary}
+\begin{proof}
+If a private page at the later sample was never in the comparator
+during the sampling interval, its slot survived \(U\) visits without a
+refresh. At least one visit must have been a skip at zero. Distinct
+such pages require different skips, and the sampled intervals are
+disjoint. Thus each full interval still costs \(d\) smaller misses or
+skips combined. Skips can only delay the first possible eviction
+after an installation, preserving the bound on search starts.
+\end{proof}
+
+For \(C=0\) the formula recovers the offline ratio \(M/d\) for FIFO.
+For \(C=1\) it is \(M/d\) at \(b=1\) and \(1+2a/d\) at \(b=0\).
+The latter specializes to \(2M-1\) for equal capacities. Applied
+to two online runs of clear CLOCK it gives
+\begin{equation}\label{crude}
+ F(j)\le j+2a\left\lfloor\frac{(j-m)_+}{d}\right\rfloor,
+ \qquad A(m,M)\le1+\frac{2a}{d}.
+\end{equation}
+The numerator here is the same as in the online question.
+Restricting the smaller policy can decrease the sharp ratio. At
+\(M=m+1\) the offline value is \(m\) and Theorem~\ref{adj} saves at
+least \(1/2\).
+
+\subsection{The effect of admitting at the cap}\label{marksec}
+Let \(A_N^{b,C}\) denote \eqref{def} with both rings using the same
+counters. The comparison with the optimum becomes particularly
+informative when \(b=C\). The following lower bound works at every
+admission value. It also gives the number of inspections on the
+same word for both caches.
+
+\begin{theorem}[Reversed orders]\label{reverse}
+For \(C\ge1\), \(0\le b\le C\), \(m\ge2\) and \(N\ge M+1\),
+\[
+ A_N^{b,C}(m,M)\ge\max\{1,m/d\},\qquad
+ \max\{1,m/d\}\le A_N^{C,C}(m,M)\le M/d .
+\]
+When \(m\ge3\) and \(2\le d\le m\), a repeatable round after a
+finite preparation on \(M+1\) names has the following counts.
+\[
+\begin{array}{c|cc}
+ &m&M\\\hline
+ \text{misses}&d&m\\
+ \text{inspections}&Cm+d&CM+m
+\end{array}
+\]
+Using \(C+1\) copies per entry gives \((C+1)M\) requests.
+\end{theorem}
+\begin{proof}
+The upper bound is Theorem~\ref{opt} with \(B=U\). One request gives
+one. It remains to construct the round for the stated nontrivial
+sizes. Use \(C+1\) copies of each requested name, so that every
+requested slot ends at the cap, even on a hit from zero.
+At the start the large order from the hand is
+\[
+       P_1,\ldots,P_{d-1},F_1,\ldots,F_m ,
+\]
+with the \(P\)'s private of arbitrary credit. The small order is
+\(F_m,\ldots,F_1\). All common credits are at the cap.
+Let \(Z\) be the sole outside name. Request the following list,
+expanding each entry as above.
+\[
+ \underbrace{P_{d-1},\ldots,P_1}_{d-1\text{ losses}},\
+ \underbrace{Z}_{\text{joint}},\
+ \underbrace{P_1,\ldots,P_{d-1},F_1,\ldots,F_{m-d}}_{m-1\text{ gains}} .
+\]
+The small hand makes \(C\) full turns and takes the first \(d\)
+slots. The large ring is saturated at the joint. After \(C\) turns
+it replaces \(P_1\). Each gain asks for the previous victim, ending
+with the eviction of \(F_{m-d+1}\). The remaining \(d-1\) old large
+slots are private and clear. Its new suffix
+\(Z,P_1,\ldots,P_{d-1},F_1,\ldots,F_{m-d}\) is the reverse of the
+saturated small order. The last victim becomes the new outside name.
+This proves the counts and permits indefinite repetition.
+
+\subhead{Preparation}
+Fill the large order as displayed, saturating after each admission.
+The first \(d-1\le m-1\) small replacements remove the initial
+prefix in order. Keep the large ring fixed by using hits there.
+On the \(m\) small names and one spare, write the list as
+\((z,x_1,\ldots,x_m)\), spare first. Saturate all residents and
+request \(z\) to rotate this list by one. Alternatively, after this
+rotation saturate \(x_2\) and request \(x_1\), leaving \(x_3\)
+as the spare since it was clear. The list is now
+\((x_3,\ldots,x_m,z,x_2,x_1)\). Thus we can interchange neighbors
+up to rotation. Restoring the credits and using these operations
+gives the required reverse order with the original spare.
+\end{proof}
+
+\begin{theorem}[Sharp choice of capacities for marked CLOCK]\label{markedbest}
+For \(m\ge2\) and \(N\ge m+2\),
+\[
+       \frac m2\le A_N^{1,1}(m,m+1)
+            \le A^{1,1}(m,m+1)<\frac{m+1}{2}.
+\]
+In particular \(\lfloor 2A_N^{1,1}(m,m+1)\rfloor=m\).
+For \(N\ge5\) the unique maximizing pair for marked CLOCK is
+\((N-2,N-1)\). At any fixed positive cap with \(b=C\), the same pair
+is a maximizer. Theorem~\ref{sat} below settles uniqueness at the
+higher caps.
+For \(N\le4\) every pair has ratio one under admission at the cap.
+\end{theorem}
+\begin{proof}
+We prove strictness for \(M=m+1\). The finite path and cycle argument
+of Lemma~\ref{cycles} below applies verbatim with marked insertions.
+A fixed private slot still expires within two turns. No nonempty
+finite word attains \(M/2\), by the finite inequality of
+Theorem~\ref{opt} against the small cache, since \(m>1\).
+Consequently equality would require a periodic execution. Lift a
+cycle to actual names by repeating the inducing permutation until
+it returns to the identity. Both rings are full, as each has positive
+miss count per period.
+
+Process each small request first. Per period let \(S,R,T\) count
+small misses, large misses and large inspections. Let \(H\) count
+large hits on a clear bit. Conservation of marks gives \(T=2R+H\).
+Sum \(r+Mc\) over private large slots, with position \(r=1,\ldots,M\)
+from the hand and bit \(c\). A small admission adds at most \(2M\)
+by making its victim private. A loss also removes a positive summand.
+Every large inspection subtracts exactly one per private slot.
+A marked private head moves to position \(M\) clear, and a clear
+private head disappears. At least two slots are private at each
+inspection. Hence
+\[
+                   4R\le2T\le2MS .
+\]
+At equality \(H=0\), every small miss is joint, its victim is the
+marked large tail, and exactly two slots are private at every tick.
+
+\subhead{The two private slots}
+Just before each joint's small update all small pages are shared.
+The large tail was installed by the preceding large miss, either a
+joint or a gain. In either case its small bit is marked. Thus the
+small search clears a whole turn and takes its head. The preceding
+large miss cannot have been the preceding joint, whose arrival
+is still the small tail and \(m\ge2\). It was a gain. Between each
+pair of joints every small survivor must be touched again to allow
+the next full sweep.
+
+Let \(t_i\) count completed ticks just before joint \(i\). From the
+small update to the next joint the number of private slots falls
+from two to one. The fall occurs on the last tick, since afterwards
+all small pages are shared. Each newly private tail lasts exactly
+\(2M\) ticks, as there are no losses. They depart in their creation
+order, so \(t_{i+2}-t_i=2M\). Each interval has at least two ticks.
+Its length cannot be \(M\), since its \(M\)-th tick would pass the
+marked new private tail and the last tick must replace a page.
+
+\subhead{The short interval}
+Choose an interval of length \(s<M\), followed by one of length
+\(2M-s\). Number the ticks in their union from one. At tick one the
+head is common, since the two private slots are due for replacement
+at \(s\) and \(2M\). If passed, it would now be clear in both rings.
+It cannot be revisited by tick \(s\), and a hit would contradict
+\(H=0\). This prevents the next full small sweep. Thus tick one
+installs the joint request \(X\).
+
+The slots at positions \(s+1,\ldots,M-1\) in the original large
+order remain common through the short interval. Each must have been
+touched to restore its small bit. Hence each is marked in the large
+ring. Position \(M\) is the marked private tail. The next joint's
+large search therefore passes every one of these slots and passes
+\(X\) at tick \(M+1\). Its small sweep has just cleared \(X\), which
+survived since the preceding large miss was a gain. There is no
+intervening request during this search. The large slot of \(X\)
+remains clear until at least tick \(2M+1\) unless hit, and such a
+hit is forbidden. This contradicts the full small sweep required
+just after tick \(2M\).
+
+\subhead{Comparison}
+Set \(l=N-2\ge3\). The last adjacent pair gives at least \(l/2\)
+by Theorem~\ref{reverse}. Every nonadjacent pair with \(M<N\)
+gives at most \((l+1)/3<l/2\) under admission at the cap.
+Earlier adjacent pairs give at most \(l/2\), with equality possible
+only at \(m=l-1\) and excluded there by strictness for one bit.
+The remaining cases follow from compulsory misses and
+Theorem~\ref{pagewise}.
+\end{proof}
+
+
+\subsection{Attaining the offline bound with two online rings}
+A second arrangement closes the entire gap in
+Theorem~\ref{reverse} when the cap covers the separation parameter
+and there is room for \(d+1\) shared names.
+
+\begin{theorem}[Saturated counters]\label{sat}
+If \(2\le d\le C\), \(m\ge d+1\) and \(N\ge M+1\), then
+\[
+                     A_N^{C,C}(m,M)=M/d .
+\]
+In particular, at every cap \(C\ge2\) the exact adjacent value
+is \((m+1)/2\) for every \(m\ge3\) on the minimum alphabet or any
+larger one. For \(N\ge5\) the unique maximizing pair at every
+positive cap with \(b=C\) is \((N-2,N-1)\). For \(C\ge2\) its
+value is exactly \((N-1)/2\).
+\end{theorem}
+\begin{proof}
+Write \(u=m-d-1\), \(h=C-d+1\), and \(E=E_1\cdots E_u\).
+Use \(M+1\) names. At a round boundary require the large order
+\[
+ E,\ X_1,P_1,\ X_2,P_2,\ \ldots,\ X_{d-1},P_{d-1},\ D,Y
+\]
+at full credit, and the small order
+\[
+ \underbrace{Y,E_1,\ldots,E_u}_{\text{each at }h},\
+ X_1,\ldots,X_{d-1},D .
+\]
+Here and below \(X_i\) has credit \(h+i-1\) for \(1\le i<d\),
+and \(D\) has credit \(C\). The \(P_i\) are
+private. Write \(Z\) for the missing name. In word notation with
+exponents denoting repetitions request
+\[
+ Z\quad E_1^d\cdots E_u^d\quad
+ X_1P_1\ X_2P_2\cdots X_{d-1}P_{d-1}\quad
+ D^h\quad E_1^h\cdots E_u^h .
+\]
+
+\subhead{Large ring}
+The joint on \(Z\) clears \(C\) turns and evicts the head.
+Ignoring repeats, each request through \(D\) then names the
+preceding victim. The large ring replaces every original slot once
+and ends fully saturated in order
+\[
+        Z,E,\ X_1,P_1,\ldots,X_{d-1},P_{d-1},D .
+\]
+The trailing requests to \(E\) are hits. The large cost is \(M\)
+misses and \((C+1)M\) inspections.
+
+\subhead{Small ring}
+The first joint clears \(h\) turns, takes \(Y\) and leaves the
+\(E\)'s at zero, \(X_i\) at \(i-1\), \(D\) at \(d-1\) and \(Z\)
+at \(C\). The initial repetitions raise the \(E\)'s to \(d\).
+The request for \(X_1\) raises it to one. The joint on \(P_1\)
+makes one full turn, passes the \(E\)'s once more, and replaces
+\(X_1\). Each subsequent joint \(P_i\) starts at \(X_i\), just
+raised from zero to one. Every other slot can pass once, since
+the remaining \(X\)'s began with successively greater credits,
+\(D\) can survive \(d-1\) passes and the \(E\)'s can survive
+\(d\). Thus each such joint makes one turn and replaces \(X_i\).
+At the end of these joints the order is
+\[
+        D,Z,E,P_1,\ldots,P_{d-1}
+\]
+with credits \(0,h,0,\ldots,0,h+1,\ldots,C\), where the middle
+zeros belong to \(E\). The final requests raise \(D\) and the \(E\)'s
+to \(h\). There were \(d\) small misses and \(Cm+d+u\) inspections.
+
+Now \(Y\) is outside and the \(X_i\) are private. The first \(u+1\)
+entries \(Z,E\) of the large order supply the new \(E\)'s followed
+by the new \(X_1\). The old \(P_1,\ldots,P_{d-1}\) supply the
+remaining \(X\)'s and the new \(D\). The old \(D\) becomes \(Y\).
+This verifies the invariant also for \(u=0\).
+
+\subhead{Preparation and optimality}
+Fill the large order, using only large hits thereafter during
+preparation. Obtain small membership \(P_1,Y,E,X_1,\ldots,X_{d-1}\)
+by saturating the small ring before requesting any missing target.
+Every such replacement removes the head, so after at most \(m\)
+steps only targets remain. Use the permutation operation of
+Theorem~\ref{reverse} with spare \(D\) to put the small names in
+the displayed order. Saturate the small ring and request \(D\).
+This evicts \(P_1\) and leaves every survivor clear. Individual
+hits now set the required credits, without changing any large credit.
+Repeated rounds attain the upper bound of Theorem~\ref{opt} in
+the limit. For \(N\ge5\) the last adjacent pair gives \((N-1)/2\)
+when \(C\ge2\), strictly above \(M/d\) for all other pairs with
+\(M<N\). Larger rings pay only compulsory misses. For \(C=1\)
+use Theorem~\ref{markedbest}.
+\end{proof}
+
+In this round the single hit
+on \(X_i\) is essential. A lower admission credit in the large
+ring cannot simply be topped up by repeating that request without
+changing its small credit. In particular the theorem does not
+give an exact formula for ordinary admission at one with cap five.

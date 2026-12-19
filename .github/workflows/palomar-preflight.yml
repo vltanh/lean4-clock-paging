@@ -1,0 +1,19 @@
+name: Palomar preflight (ClockPaging)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  palomar-preflight:
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@376657d4d8127a301358b3f10bbcf535307ef954
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      pipeline_commit: 376657d4d8127a301358b3f10bbcf535307ef954
+      request_id: preflight001
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: '{"comparator_config_path":"Palomar/comparator.json","formalization_metadata_path":"Palomar/formalization.yaml","authorization_relationship":"I am a responsible author or maintainer"}'

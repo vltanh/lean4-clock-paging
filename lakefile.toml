@@ -10,9 +10,7 @@ maxSynthPendingDepth = 3
 
 [[lean_lib]]
 name = "ClockPaging"
-globs = ["ClockPaging.+"]
 
 [[lean_lib]]
 name = "Palomar"
-srcDir = "palomar"
-roots = ["ClockPaging.Challenge", "ClockPaging.Solution"]
+roots = ["Palomar.Challenge", "Palomar.Solution"]

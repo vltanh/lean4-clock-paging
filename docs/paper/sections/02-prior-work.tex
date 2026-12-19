@@ -1,0 +1,258 @@
+\section{Prior work and scope}\label{prior}
+
+The denominator determines the question. For example, fix \(m=2\)
+and \(M=3\). The following suprema use empty caches on a common word.
+The first ratio counts all misses. The next counts only faults
+on a fixed page requested at least once. The last allows the smaller
+cache to choose its victims with knowledge of the whole word.
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Larger policy & Same policy & Same policy, one page & Offline, total\\
+\midrule
+FIFO         & \(1\)   & \(1\)      & \(3/2\)\\
+Clear CLOCK  & \(3/2\) & \(\infty\) & \(2\)\\
+Marked CLOCK & \(1\)   & \(1\)      & \(3/2\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+These values follow from Theorems~\ref{fifoall}, \ref{pagewise}
+and~\ref{opt} and Lemma~\ref{two}. The separation in the clear row
+explains why an estimate for total cost cannot simply be applied to
+each object of a weighted cache.
+
+\subsection{Anomalies and inclusion}
+B\'el\'ady, Nelson and Shedler \cite{BNS} studied the increase in faults
+that can accompany an increase in capacity. For FIFO an anomaly is possible,
+given at least \(M+1\) names, exactly when \(M<2m-1\)
+\cite[Theorem~1]{FI}. This existence criterion does not give the largest
+ratio. At the opposite extreme, the stack property of Mattson, Gecsei,
+Slutz and Traiger \cite{Mattson} gives a pointwise comparison. When the
+smaller resident set is always contained in the larger one, every large
+miss is also a small miss. LRU has this property. A failure of inclusion
+alone gives no numerical bound on cumulative misses.
+
+Fornai and Iv\'anyi \cite[Lemmas~5--7]{FI} disproved the proposed universal
+factor of two for FIFO. On odd \(N\ge5\) names their prepared cyclic scan
+approaches \((N-1)/2\). They also discuss the even case and propose
+maximality in the odd case. Their Lemma~6 prepares a prescribed
+small order while the large admissions follow a cyclic order.
+Lemma~\ref{fprep} gives a circular insertion proof with a quadratic
+length bound. The distinction between varying and fixed capacities
+matters here. Theorem~\ref{fifoall} bounds every page at each fixed
+pair, and one schedule attains that coefficient in the limit for all
+pages together. Maximizing the coefficient gives the proposed value
+at odd \(N\). The structural question in \cite[\S5]{FI} concerns the
+forms of the extremal words.
+Theorem~\ref{scanclass} characterizes recurrent optimal scans.
+At the maximizing pair for odd \(N\ge5\), Corollary~\ref{fiforigid}
+forces any optimal periodic orbit with positive miss counts to be
+a scan after deletion of common hits. In that reduced scan the
+small victim was requested one step earlier, hence its next request
+is farthest away among small residents. This is the offline
+farthest-in-future rule on the reduced scan. The claim concerns
+the recurrent word, with arbitrary common hits suppressed.
+Question~\ref{Q} is our formulation for CLOCK. The 1969 paper and the
+2010 suggestion concern FIFO.
+
+\subsection{CLOCK conventions}
+The rotating hand goes back to the Multics work of Corbat\'o \cite{Corbato}.
+Bansal and Modha \cite{BM} explicitly describe the zero-on-arrival rule
+and its second-chance queue representation before developing their adaptive
+policy CAR. In that representation, a marked head loses its mark and
+moves to the tail, and a clear head is discarded. Reading a ring from its
+hand realizes exactly this queue. We use both representations.
+
+One also encounters a convention in which the faulting reference sets the
+new bit. For example, the Harmony model \cite[Fig.~6.4]{Harmony} searches
+for an anomaly at capacities three and four on five names. Its CLOCK
+branch sets the recent bit after the conditional replacement, including
+on a miss. Besides addressing an existence question, that example therefore
+uses a different transition rule. Changing the initial bit changes which
+pages can be evicted on the very next inspection.
+
+Nicola, Dan and Dias \cite{NDD} model generalized CLOCK with page counters
+under the independent reference model. Wang, Desnoyers and Van Houdt
+\cite{TTL} replace the shared capacity constraint by a timer to
+approximate steady-state miss ratios under renewal traffic. Both
+approaches specify a demand process. In \eqref{def} the same hand
+couples the slots throughout a prescribed finite word, and the
+supremum allows arbitrary dependence between requests. Related policies can differ even with a
+single bit. In SIEVE \cite{Sieve}, for example, a new object goes at a
+fixed end of a queue, whereas the hand selects the eviction point.
+The order maps below use insertion into the vacated frame.
+Finally, Qiu, Yang and Harchol-Balter \cite{QYH} study how synchronization
+and service times affect throughput even when hit ratios improve.
+Our primary objective counts faults. Section~\ref{costmodel} adds
+a serial service calculation. A large value of \(A_N\) does not predict running
+time or a miss ratio on a typical workload.
+
+CLOCK-Pro \cite{clockpro} uses history of evicted pages and
+distinguishes hot and cold pages. The single-ring estimates below
+use neither distinction. The sampled state would have to include the
+history before the finite comparison could be transferred to that policy.
+
+\subsection{The comparator matters}
+Sleator and Tarjan \cite{ST} compare an online paging algorithm to a
+clairvoyant optimum. The underlying offline problem is classical
+\cite{Bel66}. A clairvoyant cache can protect a page through
+many misses by evicting a different resident at each step. The classical resource-augmentation factor for LRU
+and FIFO is \(M/(M-m+1)\). Replacing the optimal denominator by the
+misses of another online run can make such a comparison quite loose.
+For instance at \(m=M-1\) the classical FIFO factor is \(M/2\), whereas
+the two-FIFO value is \(\lfloor M/2\rfloor\). For LRU the two-LRU
+value is one.
+
+The charge for a first reference matters as well. Peserico and
+Scquizzato~\cite{PS} study the effects of creating data locally,
+which can eliminate a compulsory read. Here the first occurrence
+of every name costs one in each run. The first-anomaly thresholds
+in Theorem~\ref{first} use this convention.
+
+Peserico \cite[Theorem~8]{peserico} treats dynamically changing
+capacities. The CLOCK argument uses protection of a page just
+accessed, including on its loading reference. With clear insertion
+a page can be evicted on its first return to the hand.
+
+There is a more basic difficulty in applying the same factor to clear CLOCK.
+Consuegra et al.\ \cite[\S\S2, 4.3, Theorem~6]{CM} specify unmarked
+admission and state the corresponding competitive bound against the
+offline optimum. With the stated admission rule the bound fails even
+with an additive constant. When both caches have two frames their factor is two. Consider
+\[
+            0\,1\, (1\,2\,0\,2\,2\,1\,0\,1)^t .
+\]
+After \(0\,1\) the hand order is \(0,1\) with both bits clear.
+The eight requests return to this state with six misses. An offline
+cache can keep \(0\) and pay twice per block. Each of the segments
+\(1\,2\,0\) and \(2\,2\,1\,0\,1\) contains three distinct names and
+therefore requires a miss with two frames. The optimum is exactly
+\(2+2t\), so the ratio tends to three. In the notation of their rank argument, start with a
+clear head \(a\) and marked tail \(b\). Replacing \(a\) by a clear
+\(x\) leaves \(b\) second in the ordering that lists clear pages before
+marked ones. Its rank is still two, so the asserted drop in Lemma~4
+need not occur. In the displayed word take \(a=0,b=1,x=2\) at
+the first request for \(2\). After the offline update its residents
+are \(0,2\). Immediately before and after the CLOCK replacement
+the sole CLOCK resident outside the offline cache is \(b\). Thus
+the sum of outside ranks stays at two.
+A separate online discussion \cite{Pitfalls}
+also records a two-frame obstruction. Theorem~\ref{opt} gives the sharp
+factor for every pair under the stated convention. For our main question,
+the smaller cache also follows CLOCK, and this restriction is essential
+to the strict comparison.
+
+\subsection{Relative competitiveness and computation}
+Reineke and Grund \cite{RG,RGshort} study relative competitiveness
+of replacement policies and compute bounds by quotienting paired cache
+states. In their analysis of timing leakage, Ca\~nones, K\"opf
+and Reineke~\cite[Theorem~7.2]{CKR} represent pairs of configurations
+of finite-control algorithms by renaming their residents into a set
+of size \(m+M\). Such a representation bounds the names needed
+to describe a state. To realize a walk over a fixed alphabet, a
+request outside the union must have a name available at that step.
+Kahlen and Reineke \cite[Definitions~1 and~3, Theorems~1 and~2]{KR}
+distinguish total misses from misses on an individual block. With
+\(M\ge m\ge2\), FIFO at \(M\) has a finite total bound relative to
+LRU at \(m\), yet has no finite block-miss bound even with additive
+slack. Holding the smaller policy fixed to FIFO instead changes the
+block result. An LRU hit refreshes the protected page. A FIFO hit
+leaves its eviction time in admission order unchanged. The latter
+observation bounds the number of distinct pages requested during a small
+residency in the proof of
+Theorem~\ref{fifoall}. Marking a hit in clear CLOCK suffices to
+recover the separation even when both caches run the same policy
+(Theorem~\ref{pagewise}).
+
+Both runs in \eqref{def} start empty, the bound has no additive
+constant, and the alphabet limits the number of distinct names. The last constraint changes which transitions are
+available. Section~\ref{comp} gives an example where it changes the answer.
+
+The graph reduction in Section~\ref{balance} is an application of
+these finite-state ideas. Cycle-mean optimization itself is classical
+\cite{Karp}. The argument here separates repeatable cycles from finite
+prefixes and uses the motion of the two hands to compare entire families of
+capacities. The arithmetic bounds in Theorem~\ref{adj} and the choice of
+pair in Theorem~\ref{main} do not require solving a cycle problem at each
+size.
+
+Monniaux and Touzeau~\cite{MT} consider the complexity of deciding
+whether a given access can hit or miss along paths in a program
+graph. Our optimization allows every request sequence on the
+permitted names. The graph in Section~\ref{algorithm} is constructed
+from the capacities, and a polynomial bound in the size of that
+graph can still be exponential in the capacities.
+
+Reineke \cite[Theorem~6.10]{thesis} uses a working set that fits
+one associativity and exceeds another to prove noncompetitiveness.
+The obstruction in Theorem~\ref{shard} uses the same principle.
+Its converse projects an arbitrary old demand policy through two
+partitions and gives a finite coefficient from empty. This is a
+deterministic test on the key universe under consideration. It
+makes no distributional assumption on the hash function.
+
+\subsection{The common request sequence}
+A different question arises if each algorithm faces its own worst
+permutation of a common multiset. Boyar, Favrholdt and Larsen
+\cite{BFL} developed this relative worst-order comparison for paging.
+The distinction matters here. Our small and large queues must be
+prepared by a \emph{single} word, and every hit used in preparing one
+queue also acts on the other. For FIFO such a hit is harmless. A
+CLOCK hit may change the next victim. The preparation arguments
+in Sections~\ref{fifo}, \ref{basic} and~\ref{preparation} address this
+constraint explicitly.
+
+Another measure is the difference in the numbers of misses divided by
+trace length. Relative interval analysis studies the range of such
+differences. Boyar, Gupta and Larsen \cite{BGL} examine the effect of
+locality restrictions imposed by access graphs. A long sequence of
+common hits changes the length normalization without changing either
+miss count. Our denominator measures the work of the smaller cache.
+We restrict the size of the page set but allow all transitions between
+its names.
+
+\subsection{Optimization over walks}
+The passage from cyclic walks to a cycle mean and the eventual behavior
+of max-plus matrix powers are established tools. Karp \cite{Karp}
+gives a polynomial algorithm in the graph size. Sergeev and Schneider
+\cite{SS} develop expansions describing powers even for reducible
+matrices. Our application needs a way to keep finite prefixes and
+terminal hits in a cycle computation. The added paths in
+Section~\ref{algorithm} do so exactly. We include a direct walk proof
+of the budget formula to make clear which period and which slope refer
+to the unrestricted time horizon. We claim no new general theorem
+about matrix powers.
+
+\subsection{Policies that maintain inclusion}
+Dijkstra~\cite{dijkstra} studied monotone replacement through
+transformations of the stack. Varki~\cite[Result~6]{Varki} proves
+inclusion for StreamLRU with a fixed stream degree under prefetch
+on access. The degree matters because a decision based on hits can
+produce different prefetch streams at different capacities.
+Section~\ref{prevent} treats demand paging with a common observation
+schedule. Even without assuming a common priority order, appending
+a suffix of distinct requests forces a matching for each class of
+indistinguishable batches.
+
+\subhead{Predictability}Reineke et al.~\cite{predict} study when one can bound cache contents despite uncertainty about the initial state. Their metrics include eviction, filling and minimum life span. Our uncertainty arises from the identities or order of accesses within a batch starting from a fixed state. The bound in~\eqref{eq:band} uses distinct-page recency after arbitrary prefixes, including words with repeats. We optimize the pair of guarantees over every policy obeying a specified observation rule.
+
+\subhead{Matching and compression}The interval test uses Hall's theorem~\cite{hall} and the greedy structure of convex bipartite matching~\cite{glover}. Permutation rate-distortion and covering codes under the infinity metric have been studied independently of paging~\cite{farnoud,wang,karni}. For symmetric errors the allowed orders form an infinity-metric ball.
+Schwartz and Vontobel~\cite{SV} bound its volume for radii proportional
+to the permutation size. Unequal errors give a band of asymmetric
+width about the diagonal. Theorem~\ref{th:main} explains why a static order with bounded displacement suffices despite arbitrary future hits. It is also the reason a single center is necessary for every reachable boundary state in Corollary~\ref{th:cover}.
+
+\subhead{Sampling and promotion}Corbat\'o~\cite{Corbato} describes a ring and sampling of usage information. ScaleStore~\cite{scalestore} uses a global epoch, per-frame ages and a sampled threshold. The Batch-LRU baseline of Chen et al.~\cite{chen} buffers identifiers and schedules promotion by insertions with a capacity-dependent period. Two caches can diverge in insertion count on the first unequal hit. For the policies of Section~\ref{sec:policies} the schedule counts input requests. As a concrete warning, for Batch CLOCK \(\B\) on \(1,2,0,3,0\), choosing \(E=k\) separately gives four misses at size two and five at size three.
+
+Zheng and Yang~\cite[\S\S4, 7.5]{zheng} measure anomalies along
+miss-ratio curves and evaluate how promotion rules reduce them.
+Inclusion in Section~\ref{sec:policies} compares the actual sets at
+every prefix, including those between maintenance events. The bitmap techniques for worst-case reset come from prior work on initializable arrays and choice dictionaries~\cite{katoh,hagerup}. Our cost lower bounds concern the specific fixed-bit access model. Neither the matching theorem nor those lower bounds imply a performance advantage for a production cache.
+
+\subsection{Machine-checked comparisons}
+The Lean library CSLib Frontier~\cite{CSLib} formalizes FIFO
+competitiveness against an offline schedule at equal capacity.
+Its resource-augmentation development proves the LRU bound with
+a smaller offline cache. The comparisons in Sections~\ref{fifo}
+and~\ref{counters} instead keep the replacement rule fixed while
+changing capacity. Recording the page charged at each admission lets
+one recover both the total cost and its restriction to any one name.

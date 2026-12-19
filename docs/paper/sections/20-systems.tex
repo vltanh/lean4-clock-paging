@@ -1,0 +1,363 @@
+\section{What the bounds predict in software}\label{systems}
+The natural use of a worst-case bound is to test a specified implementation or to exclude a regression of a given size. For FIFO and an integer factor \(q\ge1\), Theorem~\ref{fifoall} gives the capacity test
+\[
+ A^{\fifo}(m,M)\le q \quad\Longleftrightarrow\quad qM>(q+1)(m-1).
+\]
+The strict inequality comes from the floor. The same per-page argument applies independently within each set of a set-associative cache if the mapping stays fixed and each set uses FIFO. A change in mapping changes the input to each set.
+
+\subsection{When changing the mapping destroys every ratio bound}
+A cache split into sets or shards uses an independent cache on each
+part of a fixed partition of the names. All requests are serial,
+start from empty caches and concern unit entries. Each shard updates
+only on its own requests. With the same partition in two runs, the
+sharp global miss ratio is the largest local one with the corresponding
+alphabet restriction. Indeed the total ratio is an average weighted by
+old misses, and all requests may be directed to a single shard.
+
+Now allow a change in the partition between runs. There are finitely
+many old shards \(D_i\) of capacities \(k_i\) and new shards \(B_j\)
+of capacities \(K_j\), all nonempty with positive capacities. For each
+new shard put
+\[
+              h_j=\sum_i\min\{k_i,|D_i\cap B_j|\}.
+\]
+This is the largest number of names in \(B_j\) that could fit
+simultaneously in the old cache.
+
+\begin{theorem}[Partition criterion]\label{shard}
+Suppose the old shards use any demand rule and the new shards use
+counter CLOCK with \(0\le b\le C\), including FIFO. A finite uniform
+bound on the ratio of new to old misses exists if and only if
+\(h_j\le K_j\) for every \(j\). In this case
+\[
+ G_{\rm new}\le
+ \max_j\left(1+
+  \frac{(h_j-1)(C+1)}{(K_j-h_j+1)(b+1)}\right)G_{\rm old}.
+\]
+The finite coefficient is an upper bound and need not be sharp.
+\end{theorem}
+\begin{proof}
+If \(h_j>K_j\), choose \(K_j+1\) names in that shard, using at
+most \(k_i\) from each old shard. Repeat their scan. The old run pays
+only compulsory misses and the new run misses at least once per scan.
+
+Otherwise project to the requests in \(B_j\). Simulate a demand
+comparator of size \(h_j\) containing every currently old-resident
+name in \(B_j\). Requests outside \(B_j\) can only shrink this
+required set. A projected hit in the comparator needs no update,
+since the only possible addition is the requested page. On a
+comparator miss the old cache misses too. If full, the comparator
+can evict a page outside the updated required set, since that set
+includes the incoming page and has cardinality at most \(h_j\).
+This proves the invariant from empty. Apply Theorem~\ref{opt}
+on the projection with \(m=h_j,M=K_j\), allowing equality. Summing
+over \(j\) charges each old miss at most once.
+\end{proof}
+
+For example, grow two shards of two slots each to two shards of
+three. If two keys from each old shard now land in the first new
+shard, repeatedly requesting those four keys yields an unbounded
+ratio despite the 50 percent increase in space. A mapping change
+can also be harmless by the criterion, for instance when each new
+shard draws from only one old shard and has at least its capacity.
+The condition can be checked on a specified working set by tabulating
+old and new shard identifiers. Such a check gives a guarantee only
+for words on that set. A violation supplies a regression input, with
+no implication about its probability under random hashing.
+
+\subsection{From events to service time}\label{costmodel}
+Suppose each reference costs \(\tau\), each miss adds \(p\), and
+each inspection adds \(c\), with fixed nonnegative constants and
+positive total old cost. On a single serial server with no overlap or
+other work, the ratio of times for a fixed request count is also the
+inverse ratio of throughputs. The rounds of Theorem~\ref{reverse}
+have limiting time ratio, as the number of rounds grows,
+\[
+ \frac{\tau(C+1)M+pm+c(CM+m)}
+      {\tau(C+1)M+pd+c(Cm+d)} .
+\]
+For \(M=m+1\) the miss ratio on this family grows as \(m/2\).
+When \(\tau+c>0\) the time ratio instead tends, as \(m\) grows, to
+\[
+           1+\frac{p+c}{\tau(C+1)+cC}.
+\]
+For example, in the idealized PostgreSQL counter model with
+\(m=255,M=256\), each round uses \(1\,536\) requests. It causes
+\(2\) versus \(255\) misses and \(1\,277\) versus \(1\,535\)
+inspections. With equal unit costs for a miss and a tick and zero
+base cost, the time factor is \(1790/1279\), about \(1.40\).
+This is a sensitivity calculation. It assigns no measured latency
+to a buffer read.
+
+The exact worst ratio in the serial additive model follows from the
+same graph as Theorem~\ref{envelope}. Charge each edge for the
+reference and the corresponding inspections as well as its miss.
+With positive base or miss price every relevant cycle has positive
+denominator or zero cost on both sides. If a cycle costs nothing
+on the small side when only misses and inspections are priced, the
+small membership is fixed, so there are no large misses or scans.
+If only inspections are priced, a finite prefix with zero denominator
+also has zero numerator, since the large ring cannot replace first.
+The simple path and cycle reduction applies after ignoring zero
+costs on both sides. When service overlaps, latency varies by queue
+depth, or other threads advance the hand, these edge prices require
+a separate service model.
+
+
+\subsection{Testing the worst-case construction against Linux code}
+We ran the even construction through the extracted Linux v6.18
+\code{dm-bufio} list routines \cite{Linux}. The serial harness uses
+the kernel functions for insertion, reference and eviction, stubs
+out rescheduling and always accepts an eviction candidate.
+It checks each hit, fill or victim identity and the cumulative number
+of reference-bit inspections against a separate circular array.
+We use Lemma~\ref{prepare}'s physical-slot preparation and 10,000
+rounds, applying the boundary permutation at every round.
+The following are measurements of this isolated replacement code.
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\toprule
+Frames & Prefix requests & Round misses & Total misses & Total inspections\\
+\midrule
+16  &343&2&20,061&180,284\\
+17  &343&30&300,084&320,115\\
+64  &2,911&2&20,207&662,660\\
+65  &2,911&126&1,260,372&1,280,451\\
+254 &36,192&2&21,034&2,595,181\\
+255 &36,192&506&5,061,512&5,081,781\\
+\bottomrule
+\end{tabular*}
+\end{center}
+Each pair receives exactly the same word from empty on \(m+2\)
+names. The last pair receives \(5\,116\,192\) requests per run.
+Its miss ratio is 253 on the repeated part and about 240.63
+including the prefix. The corresponding inspection ratios are
+\(508/256\) and about 1.96. The large miss count and the scanning
+cost answer different questions even when the same hand makes
+every decision.
+
+Preparation matters here. An earlier implementation permuted by
+rotating to successive adjacent exchanges. At 254 frames it spent
+\(5\,908\,810\) small misses before the same 10,000 rounds, versus
+\(1\,034\) for the physical-slot implementation. Both paid \(1\,512\)
+large misses in preparation. With the longer prefix the total ratio
+was only \(5\,061\,512/5\,928\,810<1\). A short test using a poorly
+chosen initial order can therefore hide the anomaly entirely.
+
+The supplement supplies the source digest, adapter, input generator,
+reference outputs and \code{demand/isolated.sh}. These experiments
+do not run a kernel workload. They omit pinning, dirty transfers,
+I/O, reclamation by other clients and background activity. To isolate
+an observed increase, first compare the actual request and victim
+sequences with the single-list replay. At the first difference,
+record the candidate predicate, list membership, hand and bit.
+If the eligibility check alone skips a clear candidate, use
+Corollary~\ref{veto} with a measured skip count. A transfer between
+lists or an external removal instead requires a different state
+transition.
+
+
+\subhead{A reproducible FIFO regression}
+CPython 3.12.16 \cite{Python} checks a FIFO dictionary before its secondary regular-expression cache. In an isolated process, the experiment varies only the front capacity, clears both caches and calls \code{re.compile} on literal strings generated by the FIFO construction. The secondary capacity stays at 512. Count dictionary membership before each call, then time separate runs without inspecting the dictionaries.
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Frames & Calls & Small misses & Large misses & Ratio\\\midrule
+\(255\to256\) & \(32\,896\)&257&\(32\,896\)&128\\
+\(250\to256\) & \(9\,252\)&257&\(9\,252\)&36\\
+\(249\to255\) & \(9\,216\)&256&\(9\,216\)&36\\\bottomrule
+\end{tabular*}
+\end{center}
+
+The entries count front-cache misses per period after preparation. There are no secondary misses during any period.
+
+For the first row, preparation costs \(65\,794\) versus 513 front misses. Including preparation and \(t\) periods the ratio is
+\[
+ \frac{513+32\,896t}{65\,794+257t}.
+\]
+It first exceeds one at \(t=3\). At \(10\,000\) periods it is about \(124.81\). In our replay the median times on that row were 162.0 and 674.0 ns per call, a factor of 4.16 over nine alternating trials of four periods per capacity. All patterns fit in the secondary cache. The miss factor describes one lookup stage and cannot be read as an execution time multiplier.
+
+The experiment uses an engineered trace and private interpreter settings. The proofs assume serial demand and universally eligible slots. Kernel reclaim with pinned pages, background work or different admission semantics needs a separate model and measurements.
+
+A second run on CPython 3.12.16 reproduced all the miss counts.
+The first row's medians were 149.5 and 662.8 ns per call, a factor
+of 4.43. These are two observations on an x86-64 host with no isolation
+of background work. The exact assertions concern cache events.
+The timing samples in the supplement illustrate the overhead of
+consulting a second dictionary and updating the first.
+
+\subsection{What a systems implementation would need to preserve}
+Linux device mapper's \code{dm-bufio} provides a concrete example
+of a clear bit on insertion. In the v6.18 listing \cite{Linux},
+\code{lru\_insert} clears the bit, \code{lru\_reference} sets it
+and \code{lru\_evict} clears referenced candidates while advancing.
+The theorem for a single ring applies only when the request order,
+eligibility, insertion position and hand updates match the model.
+A clean/dirty split, list transfers, pinned objects and concurrent
+references can change all four. Corollary~\ref{veto} accounts for
+one limited kind of skipped candidate. It does not model an
+arbitrary list transfer.
+
+The PostgreSQL buffer manager \cite{Postgres} uses a capped usage
+count. The ordinary initialization at one, cap of five and sweep
+decrement motivate the idealized choice \((b,C)=(1,5)\).
+Theorem~\ref{opt} then gives \(1+3a/d\) against an optimal demand
+cache. Real pinning, repeated accesses under an existing pin and
+alternative access strategies can violate the stipulated updates.
+The model does not predict database or kernel throughput.
+
+For a PostgreSQL replay, count successful increments, decrements,
+skipped pinned frames and uses of strategy-specific rings separately.
+One can test the credit identity of Section~\ref{offsec} before
+comparing ratios. A pin that prevents even a positive credit from
+decreasing is outside Corollary~\ref{veto}. The sixfold repetitions
+in the service example presume that each hit can advance the count.
+Repeated use under the same pin may fail this test.
+
+In RocksDB, HyperClockCache \cite{rocks} exposes sharding, entry
+charges and a limit on eviction effort when entries are pinned. For a proposed resize, keep the key mapping fixed
+in a first replay. In a second, compute \(h_j\) for the proposed
+map on the observed keys. If a shard fails the partition criterion,
+test the short conflicting scan separately from the replacement
+policy. This comparison assumes fixed-size entries and independently
+enforced capacities. A byte charge, an aborted eviction or a change
+in effective capacity can defeat the slot model. No RocksDB or
+PostgreSQL speedup is inferred from this analysis.
+
+
+A useful regression test fixes the mapping, reference rule and
+candidate set, replays an explicit word, and compares both ring
+orders at the period boundary. A discrepancy there can explain a
+different ratio before any timing measurements are made. For a
+risk limit on a specified CLOCK upgrade, an upper bound at or below
+the limit certifies it in this model. A lower bound strictly above
+the limit guarantees some finite violating trace. A value between
+the two bounds calls for a sharper analysis.
+
+\subsection{Admission and capacity on storage traces}\label{traces}
+How much of the worst case appears in a replay? We use seven historical
+ARC traces \cite{arc,archive}, OLTP and the related workstation traces
+P2, P3, P6, P7, P9 and P12. We retain the original OLTP page numbers.
+For a workstation request of \(c\) blocks starting at \(i\), request
+each page from \(\lfloor i/8\rfloor\) to \(\lfloor(i+c-1)/8\rfloor\)
+in order. This gives \(12\,101\,637\) references across the seven
+traces. Every pair of runs starts empty. The rows are paired
+descriptive comparisons, with dependence across capacities and traces.
+
+First take base sizes \(2^6,2^7,\ldots,2^{16}\) whose doubles do not
+exceed the distinct count, giving 74 trace--size pairs. Adding one
+slot increased misses four times under clear CLOCK and nine times
+under marked CLOCK. The largest clear increase was on P9, from
+614,465 to 614,504 misses at \(32\,768\) and \(32\,769\) slots,
+about \(0.00635\%\). Doubling reduced misses in all 74 comparisons
+under each rule. The sharp worst-case growth at adjacent capacities
+is compatible with small observed reversals.
+
+Next use \(1,2,5,10,25,50\) percent of each distinct count, rounding
+down. For each change of policy at fixed capacity the table reports
+how often counts increased and the median percentage change across
+the 42 comparisons. Cap five means \(b=1,C=5\).
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Misses} & \multicolumn{2}{c}{Inspections}\\
+Change & Higher & Median & Higher & Median\\\midrule
+Clear to marked & 32 & \(+2.06\%\) & 42 & \(+56.60\%\)\\
+Marked to cap five & 12 & \(-1.51\%\) & 42 & \(+15.66\%\)\\
+Clear to cap five & 20 & \(-0.02\%\) & 42 & \(+89.06\%\)\\
+\bottomrule
+\end{tabular*}
+\end{center}
+In the first row the count of 32 persists if we exclude the initial
+fifth of each trace without resetting. At native block granularity
+the workstation count is 35 of 36. These are comparisons on fixed
+words. The better worst-case offline factor for marked admission does
+not imply fewer misses on a given word.
+
+If a miss costs \(r\) inspections, saving \(D>0\) misses at a cost of
+\(S\) extra inspections pays in this model exactly when \(r>S/D\).
+On P3 at half the footprint, marked admission reduced misses from
+135,362 to 132,877 but added 63,004 inspections. The break-even price
+is about 25.35. Corollary~\ref{scans} concerns the worst combination
+at a fixed offline budget. A measured break-even price instead requires
+paired observations and a calibrated cost model.
+
+The archived validation used the Linux v6.18 \code{dm-bufio} list
+routines \cite{Linux} compiled into a serial userspace harness.
+With all candidates eligible, it checked the clear-bit transitions
+and inspection counts over \(72\,609\,822\) steps on these seven
+traces. The supplement gives the source digest, adapter, output
+and replay commands. This checks a replacement rule in isolation.
+
+\subsection{A separate prefetch experiment}
+Prefetch changes the request word, so the ratio theorems do not
+cover it. We modeled the metadata accesses of \code{dm-verity}
+\cite{verity} and the cached-block test proposed by Biggers
+\cite{biggers}. The proposal avoids scheduling prefetch when all
+required nonroot blocks are cached or all required leaves are cached
+and verified. We count the checks themselves, including their marking
+effect on hits. A verified flag in the model records a prior tree
+walk and disappears on eviction. No data blocks or digests are processed.
+
+Project the six workstation traces onto an 8 GiB image with 4 KiB
+blocks, 128 children per metadata block and a clear CLOCK cache of
+128, 512, 2,048 or 8,192 slots. For each input range, first perform
+the optional check. If prefetch proceeds, visit the required nonroot
+levels from higher levels to leaves, widening the leaf range to
+aligned clusters of 64 blocks or keeping the exact range. Demand
+touches each leaf and, unless already verified, walks from root to
+leaf. An insertion counts as one load from either source.
+
+When prefetch precedes demand, the check reduced median logical
+lookups by \(87.64\%\) with clusters and \(16.50\%\) with exact
+ranges. Loads fell in 19 of 24 clustered cases and 4 of 24 exact cases.
+Median load changes were \(-14.90\%\) and \(+0.18\%\), respectively.
+On P7 at 2,048 slots the clustered check saved over 45 million lookups
+but increased loads by 263. With prefetch delayed until after its own
+demand the clustered median lookup reduction was \(87.63\%\).
+The two schedules illustrate sensitivity to order. They do not bound
+concurrent I/O.
+
+A second experiment widened the range forward only after consecutive
+requests to adjoining ranges. One version earns a credit per newly
+verified leaf, banks at most 63 credits and spends one per additional
+probe. Starting at zero, cumulative extra probes cannot exceed
+cumulative earnings, since truncation only discards credits.
+This controls attempts and gives no guarantee on loads. In choosing
+a prefetch policy, test both clustered and exact ranges and record
+demand availability as well as total work. Keep verification and
+integrity settings fixed.
+
+\subsection{Interpreting a proposed resize}
+The results suggest three separate decisions for an implementer.
+
+\subhead{Check the mapping before blaming the hand}
+For fixed-size entries the input to \code{demand/partition.py} is a
+list of keys with their old and new shard identifiers and both
+capacity vectors. It returns either an upper bound or a short scan
+obtained from the violating intersections. In the latter case there
+is no need to reproduce a delicate CLOCK order to demonstrate the
+risk. For an unchanged mapping, charge every miss to its own shard
+and look for the worst local upgrade.
+
+\subhead{Measure the effective admission credit}
+For \(255\) and \(256\) slots the saturated rule with cap five has
+exact worst ratio \(128\) by Theorem~\ref{sat}. With admission at
+one and the same cap the proved interval is instead
+\([127.5,382]\), from Theorems~\ref{reverse} and~\ref{opt}.
+Under these conventions changing a counter's initial value changes
+which theorem applies. Even in the one-bit case, moving to marked
+admission reduces the asymptotic worst ratio while increasing the
+observed miss count in 32 of 42 paired runs. A blanket change to
+admission cannot be justified by the extremal result alone.
+
+\subhead{Specify the intended guarantee}
+A service target should include the measured cost of a miss and of
+a scan under the intended workload. For an absolute requirement
+that adding slots never introduces a new miss on the same serial
+input, use a common priority order across capacities. If exact hit
+order is too costly, the next sections give two alternatives with
+measured maintenance costs. They require a common boundary schedule
+on the request stream and a consistent key order where used.
+Independent batching by local miss count does not supply that
+schedule.

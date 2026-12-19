@@ -1,0 +1,4 @@
+# TeX label	omitted dependency	reason
+fifoall	-fprep	The explicit preparation at (3,4) is evaluated directly on both queues.
+fifoall	-spacing	The double scan at (3,4) has fixed marks, so no general spacing argument is needed.
+two	-simple	The (2,3) quotient and explicit return word prove the finite envelope directly.

@@ -1,0 +1,181 @@
+\section{Charging one unit per small miss}\label{charge}
+
+\subsection{The adjacent case} First take \(M=m+1\), \(m\ge3\).
+Now \(d=2\) and \(2M-d=2m\). We seek one unit per admission from the
+nonnegative terms on the right of \eqref{account}. The difficulty is a
+birth of cost zero, when the small cache evicts the youngest marked page.
+
+A mark on a common page lasts until the large hand passes it while common
+or the small cache evicts the page, whichever comes first. Further hits
+do not start another episode. Call this event the \emph{endpoint} of
+the mark. A common pass supplies two units and a birth supplies \(b_i\).
+We may assign charges to these units in advance.
+
+A small miss can evict a page whose small bit is set only if the page
+is the head and every small bit is set. The hand then clears the entire
+ring before replacing the head. Call this a \emph{full sweep}. It leaves
+every small bit clear.
+
+\begin{lemma}[Charging rule]\label{charging}
+We can assign a unit to every admission from the nonnegative terms
+of \eqref{account}, except for at most one last admission and at most
+\(m\) unfinished marks. Each compulsory fill of the small ring pays
+only for itself.
+\end{lemma}
+\begin{proof}
+Use one unit of \(b_i\) if positive. Otherwise a loss uses one unit of
+\(R_i\). It remains to pay for zero-cost joints.
+
+If the preceding admission was a loss, use another unit of its \(R\)
+when \(R\ge2\). If \(R=1\), charge the endpoint of the mark made by
+that loss. This page was at the clear large head and now has age
+\(M-1\ge3\) until the next tick.
+
+A remaining zero-cost joint \(i\) follows a joint. Its victim occupies
+the large tail, which was installed clear at the last tick and has since
+been marked. The intervening hit marked it in the small ring as well.
+Thus the eviction requires a full sweep. The last installation was a gain
+since the preceding joint's arrival is at the small tail. Leave the charge
+open if there is no successor. Otherwise distinguish three cases.
+
+\smallskip
+\noindent\emph{Long interval, \(T_i>M\).}
+By Lemma~\ref{twointerval}, \(T_{i-1}\le M\). The page \(x_{i-1}\)
+has not been inspected again since its installation. Its small bit
+had to be set by a common hit for the sweep. It survives the sweep and
+its mark is passed during this interval. Charge that common pass.
+
+\smallskip
+\noindent\emph{Short interval, \(T_i\le M\), with \(b_{i+1}\ge2\).}
+Use a second unit of \(b_{i+1}\).
+
+\smallskip
+\noindent\emph{Short interval with \(b_{i+1}\le1\).}
+The next victim is marked at age zero or one. Its slot must have been
+visited since \(t_i\). An unvisited slot would have age at least
+\(T_i\ge1\), and in the only borderline case it was the slot just made
+private. A mark after a visit requires a hit, so the next small search
+is another full sweep. The arrival \(x_i\) had to be hit while common,
+since it was installed after \(t_i\) and has not yet been inspected again.
+It survives the sweep. Charge the endpoint of its mark if this is a
+common pass or a birth of cost at least three. Defer an unfinished mark.
+It remains to consider a birth of cost at most two.
+
+\smallskip
+\noindent\emph{The early birth.}
+At \(t_{i+1}\) every small page is shared. Each has been touched since the reset at \(i\), and in at most \(M\) ticks a page installed or marked by such a touch cannot yet be evicted. The only private page is the marked victim of \(i\). In fact \(T_i\le M-1\), since the \(M\)th tick would be a pass over that private mark and a scan cannot end on a pass.
+
+If \(i+1\) is a loss, use one unit of its release. Here \(R\ge m\ge3\). Otherwise the two victims of \(i,i+1\) are both private and marked immediately before the large search at \(i+1\). The endpoint of \(x_i\) is a birth at \(k\ge i+2\) with age at most two. Since it has not been passed, \(T_{i+1}\le t_k-t_{i+1}\le2\). Neither private page can be replaced in these two ticks. The first was born with age zero at most \(M-1\) ticks earlier, and the second with age at most one. A marked private page of birth age \(a\) lasts \(2M-a\) ticks until replacement. Thus there are exactly two private pages just before admission \(i+2\).
+
+\begin{itemize}
+\item
+  If \(i+2\) is a loss, use a unit of its release. The older private page is either marked, or has just been passed and is in position at least \(M-1\). The younger one is still marked. Thus \(R\ge3\).
+\item
+  Otherwise, if the victim at \(i+2\) is absent, use a spare unit of \(b_{i+2}=2m\). If shared, use one unit of \(n-2\) on the first tick of this joint, which has three private pages.
+\end{itemize}
+
+\smallskip
+\noindent\emph{No double counting.}
+A mark can receive one direct charge from its own admission, either
+the loss rule or the short-interval rule. It can additionally receive
+one long-interval charge at a common pass. A birth pays for itself
+if positive, may pay for the preceding joint if its cost is at least
+two, and may take a direct charge only if its cost is at least three.
+An absent victim has no mark endpoint. A designated first tick or
+absent victim in the early-birth case determines its unique source two
+admissions earlier. A loss has at most two ordinary charges, the second
+only when \(R\ge2\). The two ways of assigning a third charge to it
+require respectively one and two private pages beforehand, so cannot
+coincide. At most \(m\) unfinished common marks can each owe one direct
+charge. The compulsory fills precede any exceptional charge.
+\end{proof}
+
+\begin{proposition}\label{finiteupper}
+For \(m\ge3\) and every nonempty finite word,
+\[
+                         G_{m+1}(w)<(m-\tfrac12)G_m(w).
+\]
+\end{proposition}
+\begin{proof}
+If \(S<m\), the counts coincide. Otherwise the unused contribution from
+the first \(m\) admissions after allowing for the drop in potential is
+at least
+\[
+ m(2m-1)-\frac{M(M+1)}2+1=\frac{m(3m-5)}2>m+1 .
+\]
+This more than covers the unfinished charges in Lemma~\ref{charging}.
+Equation~\eqref{account} now gives \(2mS-2B>S\).
+\end{proof}
+
+\subsection{The same saving for arbitrary gaps}
+The preceding rule has an extension useful for estimation. We give
+the details since the two-private-page argument no longer applies.
+
+\begin{theorem}\label{wider}
+For \(m\ge5\), \(M>m\) and every nonempty finite word,
+\[
+ dG_M<(2M-d-1)G_m,\qquad
+ A(m,M)\le1+\frac{2m-3}{d}.
+\]
+\end{theorem}
+\begin{proof}
+Proposition~\ref{finiteupper} handles \(d=2\). Take \(d\ge3\).
+Use the charging rule up to the early-birth exception, with \(d\)
+units now available at a common pass. The argument up to that point
+uses only the two-interval inequality, that a newly installed page
+remains untouched by the hand for the next \(M-1\) ticks, and the
+two full sweeps in the cheap-successor case. In particular these
+sweeps still force every small page to be shared just before
+admission \(i+1\).
+
+If the mark of \(x_i\) ends at a birth of cost at most two, then at
+\(t_{i+1}\) its age is already at most two. Consider the other
+common pages at that boundary. At most three common pages have age
+less than three. Each of at least \(m-3\) older common pages has
+a large mark. Indeed, its small bit was set after the full sweep at
+\(i\). The large installation at \(i\) was at most two ticks ago, so
+none of these older pages could have been installed or passed since
+that installation. Its small bit therefore came from a common hit.
+Distribute the one unit equally among the endpoints of any \(m-3\)
+such marks.
+
+Each distribution boundary is separated from the next by a positive
+number of ticks since its source is a joint. Thus an episode can be
+charged at most once at any one age. It can receive one direct charge.
+If it ends in a common pass with a long-interval charge, it receives
+no distributed charge. The episode starts after the preceding joint
+arrival, and the only possible distribution boundary before the pass
+would distribute for that very arrival. That would require a birth
+instead of the pass. Any other common pass has at least \(d-1\)
+units left. Its total distributed charge is at most
+\[
+            \frac{M-3}{m-3}\le d-1,
+\]
+since \((m-4)(d-2)\ge1\).
+
+A marked birth of age \(v\ge3\) pays at most one unit for itself,
+one for the preceding joint and one direct charge. There are at most
+\(v-3\) distribution ages from 3 through \(v-1\). A distribution
+at \(v\) itself requires a loss immediately before the birth. Indeed
+the distributing boundary has a successor cost at most one, so it
+cannot itself be this birth. To keep the same age until the birth
+requires zero intervening ticks. In this case there is no charge
+from a preceding joint. Younger births receive no distribution.
+All releases and other births are covered as in Lemma~\ref{charging}.
+
+Finally put \(P_{\min}=(d-1)d/2\). Each unfinished common episode
+of final age \(v\) can use \((v-m+1)_+\) units from
+\(P_{\rm end}-P_{\min}\). Its position \(r=M-v\), if \(r<d\),
+displaces a private slot from the first \(d-1\) positions to a position
+at least \(d\), contributing at least \(d-r=v-m+1\).
+These displacements add. They cover distributions at ages \(m\) and
+above. The earlier ages contribute at most one unit per unfinished
+mark, plus at most one direct charge. There may also be one unfinished
+joint. For \(S\ge m\) the reserve is
+\[
+ m(2M-d-1)-\frac{M(M+1)-(d-1)d}2
+             =\frac{m(3m-5)}2>2m+1 .
+\]
+For \(S<m\) the counts coincide. This proves the strict finite
+inequality and hence the bound on the supremum.
+\end{proof}

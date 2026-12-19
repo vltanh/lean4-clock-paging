@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="396" viewBox="0 0 1080 396" role="img" aria-labelledby="title desc">
+<title id="title">A third CLOCK frame adds a miss</title>
+<desc id="desc">On 01102332201 clear CLOCK has six misses at capacity two and seven at capacity three. The eighth request hits only at capacity two. Each column lists residents from the hand after the request. Dots indicate marks.</desc>
+<rect width="1080" height="396" rx="14" fill="#f7f9fb"/>
+<g font-family="DejaVu Sans, sans-serif" text-anchor="middle">
+<rect x="680" y="9" width="70" height="333" fill="#fce5cf" rx="10"/>
+<text x="24" y="40" fill="#132e49" font-size="19" font-weight="700" text-anchor="start">Request</text>
+<text x="1022" y="40" fill="#132e49" font-size="18" font-weight="700" text-anchor="middle">Misses</text>
+<text x="190" y="40" fill="#132e49" font-size="24" font-weight="700" text-anchor="middle">0</text>
+<text x="265" y="40" fill="#132e49" font-size="24" font-weight="700" text-anchor="middle">1</text>
+<text x="340" y="40" fill="#132e49" font-size="24" font-weight="700" text-anchor="middle">1</text>
+<text x="415" y="40" fill="#132e49" font-size="24" font-weight="700" text-anchor="middle">0</text>
+<text x="490" y="40" fill="#132e49" font-size="24" font-weight="700" text-anchor="middle">2</text>
+<text x="565" y="40" fill="#132e49" font-size="24" font-weight="700" text-anchor="middle">3</text>
+<text x="640" y="40" fill="#132e49" font-size="24" font-weight="700" text-anchor="middle">3</text>
+<text x="715" y="40" fill="#132e49" font-size="24" font-weight="700" text-anchor="middle">2</text>
+<text x="790" y="40" fill="#132e49" font-size="24" font-weight="700" text-anchor="middle">2</text>
+<text x="865" y="40" fill="#132e49" font-size="24" font-weight="700" text-anchor="middle">0</text>
+<text x="940" y="40" fill="#132e49" font-size="24" font-weight="700" text-anchor="middle">1</text>
+<rect x="22" y="55" width="1036" height="1" fill="#c4d3dc" rx="0"/>
+<text x="24" y="88" fill="#132e49" font-size="19" font-weight="700" text-anchor="start">2 frames</text>
+<text x="24" y="120" fill="#506477" font-size="15" font-weight="400" text-anchor="start">Hand first</text>
+<rect x="161" y="65" width="58" height="29" fill="#a63d14" rx="5"/>
+<text x="190" y="85" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">miss</text>
+<rect x="161" y="101" width="58" height="31" fill="#e1ebf3" rx="5"/>
+<text x="190" y="124" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">0</text>
+<rect x="161" y="135" width="58" height="31" fill="#ecf1f6" rx="5"/>
+<rect x="236" y="65" width="58" height="29" fill="#a63d14" rx="5"/>
+<text x="265" y="85" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">miss</text>
+<rect x="236" y="101" width="58" height="31" fill="#e1ebf3" rx="5"/>
+<text x="265" y="124" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">0</text>
+<rect x="236" y="135" width="58" height="31" fill="#ecf1f6" rx="5"/>
+<text x="265" y="158" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">1</text>
+<rect x="311" y="65" width="58" height="29" fill="#006e68" rx="5"/>
+<text x="340" y="85" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">hit</text>
+<rect x="311" y="101" width="58" height="31" fill="#e1ebf3" rx="5"/>
+<text x="340" y="124" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">0</text>
+<rect x="311" y="135" width="58" height="31" fill="#ecf1f6" rx="5"/>
+<text x="340" y="158" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">1</text>
+<circle cx="357" cy="144" r="4" fill="#006e68"/>
+<rect x="386" y="65" width="58" height="29" fill="#006e68" rx="5"/>
+<text x="415" y="85" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">hit</text>
+<rect x="386" y="101" width="58" height="31" fill="#e1ebf3" rx="5"/>
+<text x="415" y="124" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">0</text>
+<circle cx="432" cy="110" r="4" fill="#006e68"/>
+<rect x="386" y="135" width="58" height="31" fill="#ecf1f6" rx="5"/>
+<text x="415" y="158" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">1</text>
+<circle cx="432" cy="144" r="4" fill="#006e68"/>
+<rect x="461" y="65" width="58" height="29" fill="#a63d14" rx="5"/>
+<text x="490" y="85" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">miss</text>
+<rect x="461" y="101" width="58" height="31" fill="#e1ebf3" rx="5"/>
+<text x="490" y="124" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">1</text>
+<rect x="461" y="135" width="58" height="31" fill="#ecf1f6" rx="5"/>
+<text x="490" y="158" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">2</text>
+<rect x="536" y="65" width="58" height="29" fill="#a63d14" rx="5"/>
+<text x="565" y="85" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">miss</text>
+<rect x="536" y="101" width="58" height="31" fill="#e1ebf3" rx="5"/>
+<text x="565" y="124" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">2</text>
+<rect x="536" y="135" width="58" height="31" fill="#ecf1f6" rx="5"/>
+<text x="565" y="158" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">3</text>
+<rect x="611" y="65" width="58" height="29" fill="#006e68" rx="5"/>
+<text x="640" y="85" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">hit</text>
+<rect x="611" y="101" width="58" height="31" fill="#e1ebf3" rx="5"/>
+<text x="640" y="124" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">2</text>
+<rect x="611" y="135" width="58" height="31" fill="#ecf1f6" rx="5"/>
+<text x="640" y="158" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">3</text>
+<circle cx="657" cy="144" r="4" fill="#006e68"/>
+<rect x="686" y="65" width="58" height="29" fill="#006e68" rx="5"/>
+<text x="715" y="85" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">hit</text>
+<rect x="686" y="101" width="58" height="31" fill="#e1ebf3" rx="5"/>
+<text x="715" y="124" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">2</text>
+<circle cx="732" cy="110" r="4" fill="#006e68"/>
+<rect x="686" y="135" width="58" height="31" fill="#ecf1f6" rx="5"/>
+<text x="715" y="158" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">3</text>
+<circle cx="732" cy="144" r="4" fill="#006e68"/>
+<rect x="761" y="65" width="58" height="29" fill="#006e68" rx="5"/>
+<text x="790" y="85" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">hit</text>
+<rect x="761" y="101" width="58" height="31" fill="#e1ebf3" rx="5"/>
+<text x="790" y="124" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">2</text>
+<circle cx="807" cy="110" r="4" fill="#006e68"/>
+<rect x="761" y="135" width="58" height="31" fill="#ecf1f6" rx="5"/>
+<text x="790" y="158" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">3</text>
+<circle cx="807" cy="144" r="4" fill="#006e68"/>
+<rect x="836" y="65" width="58" height="29" fill="#a63d14" rx="5"/>
+<text x="865" y="85" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">miss</text>
+<rect x="836" y="101" width="58" height="31" fill="#e1ebf3" rx="5"/>
+<text x="865" y="124" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">3</text>
+<rect x="836" y="135" width="58" height="31" fill="#ecf1f6" rx="5"/>
+<text x="865" y="158" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">0</text>
+<rect x="911" y="65" width="58" height="29" fill="#a63d14" rx="5"/>
+<text x="940" y="85" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">miss</text>
+<rect x="911" y="101" width="58" height="31" fill="#e1ebf3" rx="5"/>
+<text x="940" y="124" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">0</text>
+<rect x="911" y="135" width="58" height="31" fill="#ecf1f6" rx="5"/>
+<text x="940" y="158" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">1</text>
+<text x="1022" y="133" fill="#a63d14" font-size="36" font-weight="700" text-anchor="middle">6</text>
+<rect x="22" y="184" width="1036" height="1" fill="#c4d3dc" rx="0"/>
+<text x="24" y="217" fill="#132e49" font-size="19" font-weight="700" text-anchor="start">3 frames</text>
+<text x="24" y="249" fill="#506477" font-size="15" font-weight="400" text-anchor="start">Hand first</text>
+<rect x="161" y="194" width="58" height="29" fill="#a63d14" rx="5"/>
+<text x="190" y="214" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">miss</text>
+<rect x="161" y="230" width="58" height="31" fill="#e1ebf3" rx="5"/>
+<text x="190" y="253" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">0</text>
+<rect x="161" y="264" width="58" height="31" fill="#ecf1f6" rx="5"/>
+<rect x="161" y="298" width="58" height="31" fill="#ecf1f6" rx="5"/>
+<rect x="236" y="194" width="58" height="29" fill="#a63d14" rx="5"/>
+<text x="265" y="214" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">miss</text>
+<rect x="236" y="230" width="58" height="31" fill="#e1ebf3" rx="5"/>
+<text x="265" y="253" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">0</text>
+<rect x="236" y="264" width="58" height="31" fill="#ecf1f6" rx="5"/>
+<text x="265" y="287" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">1</text>
+<rect x="236" y="298" width="58" height="31" fill="#ecf1f6" rx="5"/>
+<rect x="311" y="194" width="58" height="29" fill="#006e68" rx="5"/>
+<text x="340" y="214" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">hit</text>
+<rect x="311" y="230" width="58" height="31" fill="#e1ebf3" rx="5"/>
+<text x="340" y="253" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">0</text>
+<rect x="311" y="264" width="58" height="31" fill="#ecf1f6" rx="5"/>
+<text x="340" y="287" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">1</text>
+<circle cx="357" cy="273" r="4" fill="#006e68"/>
+<rect x="311" y="298" width="58" height="31" fill="#ecf1f6" rx="5"/>
+<rect x="386" y="194" width="58" height="29" fill="#006e68" rx="5"/>
+<text x="415" y="214" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">hit</text>
+<rect x="386" y="230" width="58" height="31" fill="#e1ebf3" rx="5"/>
+<text x="415" y="253" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">0</text>
+<circle cx="432" cy="239" r="4" fill="#006e68"/>
+<rect x="386" y="264" width="58" height="31" fill="#ecf1f6" rx="5"/>
+<text x="415" y="287" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">1</text>
+<circle cx="432" cy="273" r="4" fill="#006e68"/>
+<rect x="386" y="298" width="58" height="31" fill="#ecf1f6" rx="5"/>
+<rect x="461" y="194" width="58" height="29" fill="#a63d14" rx="5"/>
+<text x="490" y="214" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">miss</text>
+<rect x="461" y="230" width="58" height="31" fill="#e1ebf3" rx="5"/>
+<text x="490" y="253" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">0</text>
+<circle cx="507" cy="239" r="4" fill="#006e68"/>
+<rect x="461" y="264" width="58" height="31" fill="#ecf1f6" rx="5"/>
+<text x="490" y="287" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">1</text>
+<circle cx="507" cy="273" r="4" fill="#006e68"/>
+<rect x="461" y="298" width="58" height="31" fill="#ecf1f6" rx="5"/>
+<text x="490" y="321" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">2</text>
+<rect x="536" y="194" width="58" height="29" fill="#a63d14" rx="5"/>
+<text x="565" y="214" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">miss</text>
+<rect x="536" y="230" width="58" height="31" fill="#e1ebf3" rx="5"/>
+<text x="565" y="253" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">0</text>
+<rect x="536" y="264" width="58" height="31" fill="#ecf1f6" rx="5"/>
+<text x="565" y="287" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">1</text>
+<rect x="536" y="298" width="58" height="31" fill="#ecf1f6" rx="5"/>
+<text x="565" y="321" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">3</text>
+<rect x="611" y="194" width="58" height="29" fill="#006e68" rx="5"/>
+<text x="640" y="214" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">hit</text>
+<rect x="611" y="230" width="58" height="31" fill="#e1ebf3" rx="5"/>
+<text x="640" y="253" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">0</text>
+<rect x="611" y="264" width="58" height="31" fill="#ecf1f6" rx="5"/>
+<text x="640" y="287" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">1</text>
+<rect x="611" y="298" width="58" height="31" fill="#ecf1f6" rx="5"/>
+<text x="640" y="321" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">3</text>
+<circle cx="657" cy="307" r="4" fill="#006e68"/>
+<rect x="686" y="194" width="58" height="29" fill="#a63d14" rx="5"/>
+<text x="715" y="214" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">miss</text>
+<rect x="686" y="230" width="58" height="31" fill="#e1ebf3" rx="5"/>
+<text x="715" y="253" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">1</text>
+<rect x="686" y="264" width="58" height="31" fill="#ecf1f6" rx="5"/>
+<text x="715" y="287" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">3</text>
+<circle cx="732" cy="273" r="4" fill="#006e68"/>
+<rect x="686" y="298" width="58" height="31" fill="#ecf1f6" rx="5"/>
+<text x="715" y="321" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">2</text>
+<rect x="761" y="194" width="58" height="29" fill="#006e68" rx="5"/>
+<text x="790" y="214" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">hit</text>
+<rect x="761" y="230" width="58" height="31" fill="#e1ebf3" rx="5"/>
+<text x="790" y="253" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">1</text>
+<rect x="761" y="264" width="58" height="31" fill="#ecf1f6" rx="5"/>
+<text x="790" y="287" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">3</text>
+<circle cx="807" cy="273" r="4" fill="#006e68"/>
+<rect x="761" y="298" width="58" height="31" fill="#ecf1f6" rx="5"/>
+<text x="790" y="321" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">2</text>
+<circle cx="807" cy="307" r="4" fill="#006e68"/>
+<rect x="836" y="194" width="58" height="29" fill="#a63d14" rx="5"/>
+<text x="865" y="214" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">miss</text>
+<rect x="836" y="230" width="58" height="31" fill="#e1ebf3" rx="5"/>
+<text x="865" y="253" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">3</text>
+<circle cx="882" cy="239" r="4" fill="#006e68"/>
+<rect x="836" y="264" width="58" height="31" fill="#ecf1f6" rx="5"/>
+<text x="865" y="287" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">2</text>
+<circle cx="882" cy="273" r="4" fill="#006e68"/>
+<rect x="836" y="298" width="58" height="31" fill="#ecf1f6" rx="5"/>
+<text x="865" y="321" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">0</text>
+<rect x="911" y="194" width="58" height="29" fill="#a63d14" rx="5"/>
+<text x="940" y="214" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">miss</text>
+<rect x="911" y="230" width="58" height="31" fill="#e1ebf3" rx="5"/>
+<text x="940" y="253" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">3</text>
+<rect x="911" y="264" width="58" height="31" fill="#ecf1f6" rx="5"/>
+<text x="940" y="287" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">2</text>
+<rect x="911" y="298" width="58" height="31" fill="#ecf1f6" rx="5"/>
+<text x="940" y="321" fill="#132e49" font-size="21" font-weight="600" text-anchor="middle">1</text>
+<text x="1022" y="262" fill="#a63d14" font-size="36" font-weight="700" text-anchor="middle">7</text>
+<rect x="22" y="351" width="1036" height="1" fill="#c4d3dc" rx="0"/>
+<circle cx="30" cy="374" r="4" fill="#006e68"/>
+<text x="44" y="380" fill="#006e68" font-size="16" font-weight="600" text-anchor="start">Marked page</text>
+<text x="238" y="380" fill="#132e49" font-size="17" font-weight="500" text-anchor="start">The eighth request finds page 2 only in the smaller cache.</text>
+</g>
+</svg>

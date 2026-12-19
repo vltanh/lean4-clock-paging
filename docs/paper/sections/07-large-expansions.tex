@@ -1,0 +1,112 @@
+\section{The exact ratio for large expansions}\label{farsection}
+\begin{theorem}\label{far}
+If \(m\ge2\) and \(d\ge(1+\sqrt3)a\), equivalently \(M\ge(2+\sqrt3)(m-1)\), then
+\[
+ d\,(G_M-G_m)\le a\pos{G_m-m},\qquad A(m,M)=M/d.
+\]
+\end{theorem}
+
+We prove the upper bound in three steps. A gain requires a previous large eviction whose victim had to survive untouched in the small cache. Group these evictions by the turn in which they occur. If two groups follow each other too quickly, some large private pages must have survived with old marks. We count the small slots needed for these marks and for the victims in the first group.
+
+\subhead{Tick convention}
+Now include every large fill as a tick. Write \(S(i),L(i)\) for cumulative small misses and losses just before tick \(i\), after the small request has been processed. As in Theorem~\ref{opt},
+\begin{equation}\label{twoturn}
+ j-i\ge2M\quad\Longrightarrow\quad S(j)-S(i)\ge d .
+\end{equation}
+Indeed every resident at \(j\) must have been requested since \(i\), allowing its pending request. At least \(d\) of these pages are private at \(j\) and require separate small evictions. Comparisons between ticks count small operations after the left state through the right state. Several ticks may process one request.
+
+\subsection{Evictions that lead to gains}
+Pair a gain on \(x\) with the preceding large eviction of \(x\). Call its tick \(t\) productive. The pairing is injective. The previous visit to this slot at \(b=t-M\) left \(x\) clear, by insertion or by passing it. A later hit before eviction would have saved it. Its first request after eviction is the paired gain. Thus \(x\) must have stayed in the small ring untouched from the state at \(b\) until the gain. Here \(b\) denotes a tick, as the admission bit is fixed.
+
+Here and in the next two subsections, a small slot is \emph{held}
+when it remains occupied by the same page throughout the interval.
+A held, untouched small slot can be inspected at most once. Every other slot can be inspected at most twice. If a page is hit and then evicted during this interval, its slot needs two visits after the hit. A newly admitted page cannot do this, since two further visits to a new tail require passing the held slot twice. The same applies to a tail newly installed at the left boundary.
+
+\begin{lemma}\label{boundary}
+If the request at \(b=t-M\) is itself a gain, then \(S(t)-S(b)\ge d-a\).
+\end{lemma}
+\begin{proof}
+Its earlier productive eviction \(v<b\) implies \(b>M\). Its page survived in the small ring untouched from \(v-M\) until the gain request, hence throughout the requests from \(b-M\) preceding that gain.
+
+Consider a private page at \(t\) that was never small-resident from \(b\) through \(t\). It survived a full large turn untouched and so was marked at \(b\). Its slot differs from the slot visited at \(b\) because that slot holds the productive victim at \(t\). Its mark required a large hit after the visit to that slot in the preceding turn, hence after \(b-M\). It left the small ring by \(b\). Either the hit admitted it to the small cache and it was evicted, or its small mark had to be cleared before eviction. Each case uses at least two visits to its small slot. The held page permits at most two visits to each of the other \(a\) slots. At most \(a\) private pages can qualify. All other private pages need distinct small evictions after \(b\).
+\end{proof}
+
+\subhead{Groups}
+Take the earliest uncovered productive tick \(t\) and group all productive ticks in \([t,t+M)\). Repeat. Their distinct victims form a set \(X\) of size \(k\le a\). All are in both rings at \(t\), since their preceding visits lie before \(t\). None is the pending page, already occupying one small slot.
+
+\subsection{The deficit between groups}\label{defsection}
+Take successive starts \(t,h\) and define the local quantities
+\[
+ D=a-k,\quad \ell=L(t)-L(b),\quad P_*=D+\ell,\quad
+ \delta=d-S(h)+S(t).
+\]
+We will prove \(\delta\le(d/a)P_*\). Assume \(\delta>0\), so \(h<t+2M\) by \eqref{twoturn}. Set \(s=h-M\), \(w=h-2M\). Then \(b\le w<t\le s<t+M\). Let \(e,f\) be indicators of a gain pending at \(b,s\), respectively.
+
+At least \(\delta\) private pages at \(h\) stayed outside the small ring throughout \([t,h]\). Denote their set by \(Y\). Each survived untouched. Its unique slot visit \(z\) in \([t,h)\) satisfies \(z\ge s\), since an earlier visit would give two. Its large mark required a hit after \(z-M\ge w\) and before \(t\).
+
+Charge members of \(X\cup Y\) whose last small admission through \(t\) was a loss after \(b\). There are at most \(\ell\) such pages. Let \(u\) count uncharged members of \(Y\). If \(u=0\) the result follows. For an uncharged member of \(Y\), its large hit after \(w\)
+was a common hit. Indeed the page stayed large-resident from that
+hit through \(t\). A small admission then or subsequently would
+make the last admission a loss after \(b\). The common hit marked
+the small slot, so clearing and eviction required two visits by \(t\). These were distinct original slots at \(b\), excluding the held victim of \(t\) and any new tail at \(b\). At least one visit per such slot cleared a mark. Therefore
+\begin{equation}\label{un}
+ \delta\le u+\ell\le a+\ell,\qquad S(t)-S(b)\le2a-u .
+\end{equation}
+If \(e=1\), Lemma~\ref{boundary} gives \(u\le3a-d\).
+
+For the next count keep \(u>0\).
+Let \(r\) count members of \(X\) whose current small residency began by a joint miss after \(b\). For such a victim at tick \(v\), the installation must be at \(v-M\). An intervening eviction and reinstallation would require two turns, but \(v-b<2M\). Its small slot remains clear from admission through \(v\). Admission by \(w\) would block the two visits needed after \(w\) for an uncharged member of \(Y\). The same argument excludes a joint admission pending at \(b\) itself. Thus all \(r\) installations are after \(w\), and \(v>s\).
+
+All other uncharged members of \(X\), together with the \(u\) pages, use distinct original slots, at most \(a+e\). Consequently
+\begin{equation}\label{deficit}
+ k+\delta\le a+e+r+\ell,\qquad \delta\le P_*+r+e.
+\end{equation}
+
+\subsection{Paying for a short interval}
+If \(r=0\), \eqref{deficit} suffices unless \(P_*=0,e=1\). Then all \(a\) victims use original small slots throughout \([b,t]\). The remaining slot can evict at most twice. Yet \(u>0\) implies \(d<3a\), which together with \(d\ge(1+\sqrt3)a\) forces \(a\ge4\) by integrality. Lemma~\ref{boundary} requires at least \(d-a>2\) evictions, a contradiction.
+
+Suppose \(r>0\). The \(r\) slots are clear and must be retained through \(s\). So each small slot gets at most one visit from \(t\) to \(s\). No slot of \(X\) can evict. Each must survive until its gain, and a gain within this interval marks it before any eviction. Hence \(S(s)-S(t)\le m-k=1+D\).
+
+From \(s\) to \(h\) the victim of \(h\) is held untouched. The \(r\) slots are distinct from it, with productive evictions strictly between \(s\) and \(h\). Each can evict at most once in two visits, since it must survive to a gain that marks it. If \(f=0\) the new small tail at \(s\) saves one more visit, being distinct from the \(r\) slots. If this tail is itself the held victim, no slot gets two visits and none of the \(r\) slots evicts. Thus
+\[
+ S(h)-S(s)\le 2a-r-1+f.
+\]
+For \(f=1\) Lemma~\ref{boundary} gives \(r\le3a-d\). Adding the two bounds and using \eqref{deficit} gives
+\[
+ d-2a-D+r-f\le\delta\le D+\ell+r+e,
+ \qquad 2D+\ell\ge d-2a-e-f .
+\]
+
+\begin{itemize}
+\item If \(e=1\), then \(d<3a\) and \(a\ge4\). We have \(2d\ge5a+2\) by rounding at \(a=4\) and directly thereafter. Thus \(2D+\ell\ge d-2a-2\ge3a-d\ge u\), giving \(\delta\le2P_*\).
+\item If \(e=0,f=1\), again \(a\ge4\). Since \(7d\ge18a+3\), \(r\le3a-d\le3(d-2a-1)/4\le3P_*/2\). Thus \(\delta\le5P_*/2\).
+\item If \(e=f=0\), then \(2P_*\ge d-2a+\ell\). Since \(d(d-2a)\ge2a^2\), this gives \((d/a)P_*\ge a+\ell\ge\delta\).
+\end{itemize}
+In each case \(\delta\le(d/a)P_*\), as required.
+
+\subhead{Origin of the threshold}
+The last case can have both boundary requests joint, so neither boundary gives an independent lower bound on small misses. The estimate then needs \(d(d-2a)\ge2a^2\). Its positive root is exactly \(d=(1+\sqrt3)a\). This explains the sufficient threshold and leaves room for a better analysis of the joint case.
+
+\subsection{Summing over groups}
+\begin{proof}[Conclusion of Theorem~\ref{far}]
+With no gains the inequality is immediate. Otherwise let \(n\) be the number of groups, \(K'\) the number of gains and \(L'\) the total losses. The first productive eviction requires \(M+1=m+d\) distinct pages. The intervals charging losses are disjoint because group starts differ by at least \(M\). Summing the deficit estimates and allowing the unused places in the last group as well gives
+\[
+ G_m-m\ge nd-\frac da(na-K'+L')=\frac da(G_M-G_m).
+\]
+Lemma~\ref{simple} applies since \(d\ge m\), proving sharpness.
+\end{proof}
+
+\begin{corollary}\label{residue}
+If \(d\ge3a\), put \(B_0=d-3a\), \(v(x)=\min(x,\lceil(x+B_0)/2\rceil)\). For \(j=m+qd+\rho\), \(0\le\rho<d\),
+\[
+ j+qa\le F(j)\le j+qa+\max\{0,a-v(d-\rho)\}.
+\]
+\end{corollary}
+\begin{proof}
+The previous proof gives a finer estimate in this range. For \(u>0\), the boundary indicator \(e\) of Section~\ref{defsection} must vanish by \eqref{un} and Lemma~\ref{boundary}. Thus \(\delta\le P_*+r\). For \(r>0\) the other indicator also vanishes. From \(t\) to \(s\) use the weaker bound \(m-r\), and from \(s\) to \(h\) use \(2a-r-1\). This gives \(\delta\ge B_0+2r\), hence \(r\le P_*-B_0\). Including \(u=0\) we obtain
+\[
+ \delta\le g(P_*),\qquad g(c)=c+\max(0,c-B_0).
+\]
+The function \(g\) is nondecreasing and superadditive. With \(c=na-K'+L'\), summing gives \(j-m\ge nd-g(c)\). For \(n\le q\) we are done. Otherwise \(c\ge v((n-q)d-\rho)\), since \(v(x)\) is the least integer with \(g(v(x))\ge x\). Increasing \(x\) by \(d\) raises \(v(x)\) by at least \(a\). Hence \(na-c\le qa+a-v(d-\rho)\). The lower endpoint is Lemma~\ref{simple}.
+\end{proof}
+For example, \(m=128,M=512,j=10^6\) gives \(q=2597,\rho=27\). Both endpoints give \(1\,329\,819\) large misses. This maximum includes startup.

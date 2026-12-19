@@ -1,0 +1,262 @@
+\section{An exact finite algorithm}\label{algorithm}
+Lemma~\ref{cycles} gives a finite search. We now compress the graph
+to one edge per small miss and express both \(F\) and \(A\) using
+a common matrix. The description uses unrestricted names. For a fixed
+alphabet \(N>M\) simply forbid an outside request if the union has
+size \(N\). In that case read \(F\) with the same restriction and
+replace \(A\) by \(A_N\).
+
+\subsection{States and transitions}
+Before \(m\) distinct names appear no eviction occurs. Postpone any earlier hits until just after the \(m\)th fill, preserving both bit vectors. Start at state \(s\) after \(m\) distinct requests with no hits. Retain \(s\) and every state immediately following a small miss. Intermediate states are used to compute transitions.
+
+Record the small bits in hand order. For each large position record a vacancy, or a bit and either a matching small position or a private label. Private positions denote distinct pages. These data determine the joint state up to renaming. A request chooses one small position, one private position or one name outside both rings. Since both rings contain the last request, \(m+M\) names always provide a spare. A path can therefore be followed under consistent renaming, even when repeated.
+
+From retained state \(u\), let \(f_u\) be the maximum large misses on a string of small hits. Let \(T_{uv}\) maximize large misses on such a string followed by a single small miss ending at \(v\). A missing edge has weight \(-\infty\).
+
+\begin{lemma}\label{hit}
+After deleting hits that leave both rings unchanged, each small-hit string from \(u\) has length at most \(6m\) and earns at most \(2m-2\) large misses.
+\end{lemma}
+\begin{proof}
+Suppose \(g>0\) small pages are absent from the large ring, necessarily full. Private slots only become common, at most \(g\) times. No private page receives a hit. Two full turns would convert all \(M-m+g>g\) private slots, so each slot gets at most two visits. Initially common slots give at most \(2(m-g)-1\) replacements. The last small admission is marked in the large ring or was installed last, saving one replacement. Converted slots give at most \(g-1\) more after conversion since the final conversion ends all misses. Adding the conversions gives \(2m-2\). If \(g=0\) there are no misses. Common hits raise at most \(m\) small bits and can set each of at most \(m\) ever-common large slots at most three times, initially and after its two visits.
+\end{proof}
+
+\subsection{Accounting for both ends of a word}
+For a weighted matrix \(T\) write \((T^{\otimes k})_{uv}\) for the greatest weight of a length-\(k\) walk from \(u\) to \(v\), with weights added along edges. For \(k=0\) the diagonal is zero and other entries are \(-\infty\). Adjoin a return path from each \(u\) to \(s\) of length \(m\) and weights
+\[
+ f_u+1,\ \underbrace{1,\ldots,1}_{m-1}.
+\]
+Share the last \(m-1\) edges across all such paths. If two edges
+have the same endpoints, store their maximum weight and keep both
+labels in a tie for the attainment test. Call the augmented matrix \(R\), of order \(H=n+m-1\) for \(n\) retained states.
+
+\begin{theorem}\label{transfer}
+For \(j<m\) we have \(F(j)=j\). Otherwise
+\[
+ F(j)=m+\max_v\big((T^{\otimes(j-m)})_{sv}+f_v\big).
+\]
+For every pair the exact supremum is
+\[
+ A(m,M)=\max_{1\le k\le H}\frac1k\max_i (R^{\otimes k})_{ii}.
+\]
+A finite nonempty word attains it exactly when some maximizing simple cycle uses a return path.
+\end{theorem}
+\begin{proof}
+Split at small misses. Each transfer and terminal reward can be optimized independently by renaming, proving the first formula. Closing a word with the return path counts the \(m\) compulsory misses in both rings and the final hits. The immediate return at \(s\) supplies ratio one.
+
+Every closed walk decomposes into simple cycles, and its mean is their length-weighted average. A simple cycle using a return gives an actual finite word by starting it at \(s\). A cycle avoiding returns is reachable and can be repeated up to renaming, approaching its mean. Each simple cycle has length at most \(H\). If a finite word maximizes the ratio, the decomposition of its closed walk must contain a maximizing cycle with a return edge.
+\end{proof}
+
+The largest cycle mean is computable in polynomial time in the graph size, for example by negating weights and applying Karp's algorithm \cite{Karp}. The cost of constructing this graph is the principal limitation. The order of common pages in the two rings can differ even when their resident sets almost agree.
+
+\subsection{An ordinary determinant}
+There is also a formula without max-plus notation. Ignore absent
+edges and let \(D(x,y)=\det(I-yB(x))\), where \(B_{uv}(x)=x^{R_{uv}}\)
+on an edge and zero elsewhere. Then
+\[
+ A(m,M)=\max_{\substack{1\le k\le H\\ [y^k]D\ne0}}
+               \frac{\deg_x [y^k]D}{k}.
+\]
+In the determinant expansion each disjoint collection of simple cycles
+contributes a sign of minus one per cycle. Its \(y\)-degree is the
+length, and its \(x\)-degree is the total reward. No collection can
+exceed the maximum mean. Take a shortest maximizing cycle of length
+\(k\). A collection with this length and reward \(kA\) consists of
+a single such cycle, since each constituent would have to maximize.
+These terms all have the same negative sign. The coefficient survives.
+In particular the reduced denominator of \(A\) is at most \(H\).
+
+\subsection{Size of the graph after renaming}
+Let \(n\) denote the number of retained states, and put
+\((M)_m=M(M-1)\cdots(M-m+1)\).
+\begin{proposition}
+For unrestricted names the exact construction satisfies
+\[
+       2^{m-1}(2^{M-m}-1)(M)_m\ \le n < 2^{M+2m}(M)_m .
+\]
+\end{proposition}
+\begin{proof}
+Fill \(M\) pages without hits. Choose any set of at least \(m+1\)
+large positions. Request only their names until all small residents
+lie in this set, and touch every selected page. This is possible by
+repeatedly requesting a selected name missing from the small ring.
+Unselected small pages stay clear and are eventually evicted.
+The large hand is fixed.
+
+Use the rotation and interchange argument of Lemma~\ref{prepare}
+inside the selected set. For any chosen small order arrange a clear
+small queue consisting of a spare followed by its first \(m-1\) pages.
+Mark any subset of these \(m-1\) and request the desired last page.
+The spare leaves and the state is retained. There are \((M)_m\)
+ways to assign the ordered small positions and \(2^{M-m}-1\)
+nonempty choices of additional large marks. These states differ
+even up to renaming.
+
+For the converse extend the matching to an injection into the \(M\)
+slots and indicate which of its \(m\) entries are real. There are
+at most \(2^{m-1}\) small masks because the tail is clear. Vacancies
+come first, so there are at most \(\sum_{\ell=0}^M2^\ell<2^{M+1}\)
+large patterns. Multiplying gives the claim.
+\end{proof}
+Thus the fixed-\(m\) size is \(\Theta_m(2^M M^m)\). This lower
+bound concerns explicit enumeration. Even \(m=2\) exhibits this
+growth despite its elementary closed formula.
+
+\subsection{Complexity and large budgets}
+\begin{corollary}
+There is an exact algorithm for \(A(m,M)\) using
+\(2^{O(m\log(m+1))}+\operatorname{poly}(\log M)\) bit operations.
+\end{corollary}
+\begin{proof}
+Return one for \(m=1\). Test Theorem~\ref{far} with \(M\ge2a\) and \((M-2a)^2\ge3a^2\), using integer arithmetic. If the test fails, \(M<4m\). There are at most \(2^m(2m+3)^M\) encodings after the initial prefix, including intermediate states. Try at most \(m+M+1\) requests from each. By Lemma~\ref{hit} one may enumerate strings of length at most \(6m+1\) per state, or use the acyclic graph of nonidle small hits. All remaining operations are polynomial in this graph size and in the lengths of integer path weights.
+\end{proof}
+
+\subhead{Finite budget queries}
+Repeated squaring computes a specified \(F(j)\) with logarithmically many matrix products. There is also a bound independent of \(j\) on the powers needed for all queries.
+
+\begin{proposition}
+Write \(W_i=T^{\otimes i}\). For \(k=j-m\ge n\), \(F(j)-m\) is the maximum of
+\[
+ (W_\alpha)_{sv}+\frac{k-\alpha-\beta}{p}(W_p)_{vv}
+        +\max_u((W_\beta)_{vu}+f_u)
+\]
+over \(v,\ 1\le p\le n,\ 0\le\alpha,\beta<np\), with finite walk weights and \(k-\alpha-\beta\) a nonnegative multiple of \(p\).
+\end{proposition}
+\begin{proof}
+Each expression describes a realizable walk. Conversely, among simple cycles meeting a vertex of an optimal length-\(k\) walk choose one of maximum mean, of length \(p\), meeting it at \(v\). Split there. In either part with length at least \(np\), two positions have the same vertex and index modulo \(p\). Remove this closed portion, repeating until both parts are short enough. Every removed cycle has mean at most the chosen one since its vertices belong to the original walk. Restore the removed length by copies of the chosen cycle at \(v\), without decreasing weight.
+\end{proof}
+On each residue modulo \(\operatorname{lcm}(1,\ldots,n)\) this gives an eventual maximum of finitely many affine functions. Hence each such subsequence is eventually affine.
+
+All residue classes have the same eventual slope, namely the maximum
+cycle mean in \(T\). No term can have a larger slope. A path to a
+maximizing cycle, sufficiently many copies and a final partial turn
+provide this slope on every residue. With \(P=\operatorname{lcm}(1,\ldots,n)\)
+and this mean \(\lambda\), we obtain
+\(F(j+P)=F(j)+P\lambda\) for all sufficiently large \(j\).
+Whether a finite word can strictly beat this mean is a separate
+question because the return paths belong to \(R\) alone.
+
+\subsection{Exact dependence on page prices}\label{prices}
+Define \(D_{m,M}^{b,C}(W)\) by replacing the miss counts in the
+unrestricted ratio by sums of fixed page prices and taking the
+supremum over all price assignments in \([1,W]\), \(W\ge1\).
+The policy is independent of prices.
+
+\begin{theorem}[A finite envelope]\label{envelope}
+For each \(m,M,b,C\) there is an effectively computable finite list
+\(\mathcal D\) of nonnegative integer quadruples, independent of \(W\),
+such that
+\[
+ D_{m,M}^{b,C}(W)=\max_{(u,v,x,y)\in\mathcal D}
+                  \frac{u+vW}{x+yW},\qquad x+y>0.
+\]
+At most \(m+M\) names of each of two prices suffice. All breakpoints
+are algebraic of degree at most two. For all sufficiently large \(W\)
+the function is exactly affine, with slope
+\[
+             \gamma=\max_{\mathcal D:\, y=0}v/x .
+\]
+For rational \(W\) an exact value can be found in time polynomial
+in the size of the two-color state graph and the bit length of \(W\).
+\end{theorem}
+\begin{proof}
+Fix a finite word. With all other prices fixed the ratio is
+linear-fractional in one price, with positive denominator. It is
+monotone or constant, so one can take an endpoint for that price and
+iterate. Give every live name a low or high color and retain it until
+the name leaves both rings. Offer a fresh name of either color at
+every state. The union has size at most \(m+M-1\), so fixed disjoint
+pools of the stated sizes lift every path, even when a color has
+disappeared entirely. Reuse within a pool preserves fixed prices.
+
+Apply Lemma~\ref{cycles} with colors and credits. In its zero-cost
+argument a private slot expires in at most \(C+1\) turns. Record on
+every simple path from empty and reachable simple cycle the large
+low and high counts \(u,v\) and small low and high counts \(x,y\),
+discarding zero denominators. This gives the asserted list.
+A prescribed finite alphabet works too, by maximizing over the
+number of high names and respecting both pool sizes.
+
+Two distinct branches intersect at roots of a polynomial of degree
+at most two. Branches with \(y>0\) are bounded at infinity. A positive
+slope among the remaining branches therefore gives eventual affine
+behavior, with the greatest intercept breaking slope ties. Such a
+branch must come from a cycle, since a high page seen from empty
+first misses in both rings. For \(C\ge1\) the word of
+Theorem~\ref{pagewise} gives positive slope whenever its unbounded
+case holds. In the other cases the ratio is identically one by the
+pagewise upper bound. For FIFO it is the constant \(K\) by
+Theorem~\ref{fifoall}. This proves the assertion also at slope zero.
+
+For a trial value \(\lambda\) give each edge its large cost minus
+\(\lambda\) times its small cost. A reachable positive cycle or a
+positive path from empty is equivalent to a strict improvement.
+Longest-path relaxation for \(V\) rounds on \(V\) reachable states
+detects both, using the last strict increase to detect a positive
+cycle. If \(W=p/q\) in lowest terms, each candidate ratio has
+numerator and denominator at most \(Vp\) after clearing \(q\).
+Bisect \([0,Vp]\) to length less than \(1/(2Vp)^2\) and recover
+the unique candidate by continued fractions. All arithmetic uses
+polynomially many bits.
+\end{proof}
+
+There is a simpler way to compute the slope alone. Keep all reachable
+vertices, delete edges with a high small miss and maximize the cycle
+ratio of high large misses to low small misses, taking zero if no
+positive numerator occurs. Reachability is tested \emph{before}
+deletion because expensive small admissions are allowed during
+preparation. On a profitable cycle a high name that incurs a large
+miss must remain continuously small-resident.
+
+
+\begin{theorem}[Two and three frames, computer-assisted]\label{pricecase}
+For clear CLOCK and every real \(W\ge1\),
+\[
+ D_{2,3}^{0,1}(W)=
+       \max\left\{\frac{1+2W}{1+W},\frac{3+W}{5}\right\}.
+\]
+The first term wins up to \(3+\sqrt{11}\) and the second thereafter.
+\end{theorem}
+\begin{proof}
+Give \(a,b\) price one and \(X,Y,Z\) price \(W\). The prefix
+\(aaXXYb\) gives orders \(Yb\) and \(aXb\), all clear. Request
+\(bYYZa\). The orders become \(Za\) and \(bYa\), all clear.
+The small cache misses on \(Z,a\) and the large one on \(Y,Z,a\).
+Interchange \(a,b\) and cycle \(X,Y,Z\) to continue. The second
+term is the construction of Theorem~\ref{pagewise}. The two terms
+cross at the positive root of \(W^2-6W-2=0\).
+
+\subhead{Finite upper certificate}
+Use the graph of Theorem~\ref{envelope} from empty. Number each
+color separately in order of first appearance in the concatenated
+small and large orders. Try every resident and one fresh representative
+of each color. Drop only common hits fixing the state. This gives
+877 vertices and 3,844 directed edges with multiplicity.
+On an edge let \(L(z),S(z)\) be its large and small cost at ceiling
+\(z\), each one of \(0,1,z\). Set \(r=3+\sqrt{11}\) and
+\[
+ P(x,y)=(1+x)L(y)-(1+2x)S(y),\qquad
+ Q(z)=5L(z)-(3+z)S(z).
+\]
+We check six edge weights separately.
+\[
+ \begin{gathered}
+ 2P(1,1),\quad P(1,r)+P(r,1),\quad 2P(r,r),\\
+ Q(r),\quad Q'(r),\quad [z^2]Q(z).
+ \end{gathered}
+\]
+For each weight \(f\), initialize \(V=0\) and repeatedly replace
+\(V(u)\) by the maximum of itself and all \(f(u,v)+V(v)\).
+Process vertices in discovery order, trying names by color then
+index. The first unchanged sweeps are respectively \(4,4,7,7,7,1\).
+The included \code{verify\_prices.py} verifies \(V(\varnothing)=0\),
+\(V\ge0\) and every edge inequality using integer pairs for
+\(\mathbb Z[\sqrt{11}]\). Signs of mixed pairs follow by squaring
+the terms of opposite sign.
+
+Telescoping shows each of the six weights sums to at most zero on
+every path from empty. For \(W=(1-t)+tr\), \(0\le t\le1\), expand
+\(P(W,W)\) with coefficients \((1-t)^2/2,t(1-t),t^2/2\) on the
+first three weights. For \(W=r+t\), \(t\ge0\), use coefficients
+\(1,t,t^2\) on the last three to obtain \(Q(W)\). These nonnegative
+combinations give the two upper bounds over the entire continuum.
+\end{proof}

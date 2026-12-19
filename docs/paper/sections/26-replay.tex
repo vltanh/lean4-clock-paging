@@ -1,0 +1,74 @@
+\section{Maintenance in a serial replay}\label{sec:replay}
+The original replay tested when sparse enumeration reduces total cost, and how much of the saving survives comparison with ordinary clear CLOCK (CLOCK-0). We used the ARC storage traces~\cite{arc} OLTP, P2, P3, P6, P7, P9 and P12. Each trace was replayed from empty at 4,096, 4,097 and 16,384 frames for periods 256 and 4,096. The 21 trace--capacity pairs contribute 36,304,911 requests per policy and period. The six workstation traces are related. CLOCK-0 uses a clear bit on insertion and clears marked pages as it passes them.
+
+\subhead{Method}The C++17 harness uses the same ordered map of permuted keys to frame indices, frame arrays and links. It times lookup, mutation, boundary checks, nested timers and replacement. Decoding and frame allocation occur before timing. No page bytes move. We used GCC 14.2.0 with \code{-O3 -DNDEBUG} on an AMD EPYC 9V74 host. Three runs rotate policy order. For each configuration take the median of each time measure, then the median of paired ratios. Boundary time is cumulative. The p99 column below is a median of per-configuration nearest-rank percentiles.
+
+\smallskip
+\begin{center}\small
+\footnotesize\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\toprule
+\(E\) & Boundary/Scan & Total/Scan & Total/CLOCK-0 & Scan p99 & Packed p99\\
+\midrule
+256 & 0.213 & 0.628 & 1.212 & 106.880 & 29.594\\
+4,096 & 0.938 & 0.975 & 0.978 & 127.642 & 121.763\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\captionline{Timings}{Paired medians for Packed over 21 configurations. The last two columns give boundary times in microseconds. Ratios with different denominators need not multiply.}
+
+\subhead{Result}At period 256, packing reduced boundary time by 78.7\% and total time by 37.2\% relative to Scan. All 21 total-time comparisons favored packing. It still took 21.2\% longer than CLOCK-0. At period 4,096 only 13 comparisons favored packing. With 4,096 frames, median boundary time increased by 7.0\%. The shared host and limited repetitions preclude a reliable claim about differences of a few percent.
+
+\subsection{Changes in individual outcomes}
+Let \(G^P_k(w)\) count misses on word \(w\). Applying~\eqref{eq:band} before each request gives
+\[
+             G^{\LRU}_{k+b}(w)\le G^P_k(w)\le G^{\LRU}_{k-a}(w).
+\]
+Only ranks \(k-a<r\le k+b\) can disagree with LRU. Cold requests always miss. A small net difference can hide many changed decisions. An independent, untimed pass compares each request with LRU. Maintain one unit at the latest position of each seen name in a Fenwick tree. Just before a repeat whose previous position is \(i\), the sum from \(i\) to the end is its rank. Remove that unit and insert the current one. This gives an independent LRU oracle for every capacity.
+
+\begin{center}\small
+\footnotesize\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Rule & \(E\) & Misses & Extra & Saved & In band\\
+\midrule
+CLOCK-0 & n/a & 24,923,357 & n/a & n/a & n/a\\
+LRU & n/a & 25,019,720 & 0 & 0 & n/a\\
+\midrule
+Packed \(\B\) & 256 & 25,006,554 & 12,744 & 25,910 & 325,554\\
+First touch \(\T\) & 256 & 25,020,157 & 1,034 & 597 & 245,959\\
+Packed \(\B\) & 4,096 & 24,937,655 & 236,693 & 318,758 & 8,364,019\\
+First touch \(\T\) & 4,096 & 25,027,053 & 30,778 & 23,445 & 6,809,155\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\captionline{Decisions}{Counts pooled over the same 21 configurations per row. Extra means a miss where LRU hits. Saved means a hit where LRU misses. In band counts requests with \(k-a<r\le k+b\).}
+
+\subhead{Accuracy}At period 256 first touch differed on 1,631 requests, about 45 per million. Its net increase was 437 misses. Packed differed on 38,654 requests and saved 13,166 misses net. At both periods every disagreement was in the predicted band. The band is a worst-case screen. The requests inside it need not change outcome, and better agreement with LRU need not mean fewer misses.
+
+\subhead{Hit work}At period 256 first touch performed 7,603,826 hit relinks, compared with 10,143,391 for LRU and none for Packed. Median total times relative to CLOCK-0 were 1.045 for the plain first-touch bitmap and 1.105 for the barrier version. Their median boundary p99 values were 0.130 and 0.040 microseconds. For comparison, ordinary LRU had a median total-time ratio of 1.013 against CLOCK-0. The short reset intervals approach timer overhead. A worst-case reset guarantee can matter even when the extra work on hits raises total cost.
+
+\subhead{Checks and limitations}On every request in the replay, a miss at a larger size implied a miss at each smaller size tested. Both periods are at most the smallest capacity. These timings therefore say nothing about the temporary ordering cost on overflow. The first-\(h\) algorithms with \(h>1\) were not timed. The replay omits concurrent modification, page I/O, contention, accessed-bit sampling delays and eviction vetoes. The results do not establish a throughput gain in an operating system.
+
+\subsection{What the result suggests in practice}
+For a range of capacities starting at \(K\), choose a single period \(E\le K\). A reuse-distance histogram bounds the fraction of decisions that can change at each capacity. If a certified limit on disagreement is required, periods whose bounds meet it are safe candidates. Then measure total time and tail latency.
+
+When a local hit bit is essential, Packed is worth testing if stable indices, ordered lookup and ring links already exist and touches are sparse. If relinking is acceptable, start with the ordinary first-touch bitmap. The barrier version is useful when a strict reset budget justifies extra work on hits. Linux multi-generation LRU~\cite{linux} uses aging and reclaim feedback with eligibility constraints. Applying these conclusions there requires a model of sampled observations and unavailable victims.
+
+\subsection{Reproducibility of the policy checks}
+\subhead{Exact enumeration}The supplementary program \code{prevention/summary\_check.py} uses canonical names in order of first appearance. This loses no first-\(h\) records up to relabeling, since every first occurrence is visible. For each \(1\le E\le10,\ 1\le h\le5\), it enumerates all such words, groups them by summary and stores the set of compatible last-occurrence permutations. Across these parameters the program examines 470,653 records.
+
+The checker reconstructs every rank interval directly from the permutations and compares both endpoints with Section~\ref{sec:compute}. It then performs a separate subset dynamic program. At each fixed \(a\), let \(D(S)\) denote the smallest achievable staleness error when exactly the names in \(S\) have been assigned the first \(|S|\) positions. Start at \(D(\varnothing)=0\). To append \(x\notin S\) at \(j=|S|+1\), require \(j\le\ell_x+a\) and minimize
+\[
+                D(S\cup\{x\})\ \leftarrow\
+                \min\big\{D(S\cup\{x\}),\ \max(D(S),u_x-j)\big\}.
+\]
+Inaccessible entries start at infinity. Records with unique orders need no search. The program checks greedy matching against this optimum and maximizes it over all records with \(d\le k\), comparing the result with Theorem~\ref{th:h} for every \(1\le k\le E\).
+
+\subhead{Dynamic checks}The checker tests both directional crossing counts on 46,233 permutations through size eight. It separately explores 59,796 reachable transitions over four names, jointly simulating capacities one through four for periods one through six. It uses exact current recency followed by set or first-touch reordering at the boundary. After every step it checks both inclusion and the two sharp cutoffs. Other tests exercise the one-bit implementations, distinguishing continuations and ordinary CLOCK constructions.
+
+\subhead{Replay}The supplement includes the three archived runs,
+the independent counts of changed decisions and the programs used to
+check both. The original ARC inputs are external. OLTP retains its
+native page identifiers. We map the other block intervals onto
+inclusive ranges of eight-block pages. These are finite checks.
+The proofs of Theorems~\ref{th:main} and~\ref{th:h} are independent
+of enumeration and measurements.

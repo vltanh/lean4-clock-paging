@@ -1,0 +1,28 @@
+\section{The number of distinguishable states after a batch}\label{sec:code}
+Fix a reachable full-cache state at a boundary and a particular touched set \(D\) of \(d\le\min(k,E)\) residents. Consider all complete batches using exactly \(D\). Define \(N_d(a,b)\) as the minimum number of distinct states after these batches among policies satisfying~\eqref{eq:band} on all words. Count the possible states conditional on the fixed start and set. Directory storage, space needed to name \(D\), and transient work within the batch are outside this count.
+
+\begin{corollary}[A permutation covering problem]\label{th:cover}
+\(N_d(a,b)\) is exactly the minimum number of centers \(\sigma\) whose sets
+\[
+        \{\pi:-b\le\sigma(x)-\pi(x)\le a\ \text{for every }x\}
+\]
+cover the \(d!\) rank permutations. If \(V\) is the number of permutations in one such set, then
+\[
+             \frac{d!}{V}\ \le\ N_d(a,b)\ \le\
+             \frac{d!}{V}(1+\ln V).
+\]
+\end{corollary}
+\begin{proof}
+All permutations are realized by padding before the final \(d\) requests. Group histories by final state. The fresh continuation in Section~\ref{sec:lower} supplies one center for each group, even if two histories realizing the same order reach different states. Conversely use any covering and retain a deterministically chosen covering center. Store only the resulting priority list at the boundary, most recent first. The untouched subsequence is fixed and the new prefix depends only on that center. Use the exact order on other sets if needed. Theorem~\ref{th:main} proves sufficiency.
+
+Counting gives the lower bound. Relabeling makes each set equally large and each permutation belongs to exactly \(V\) sets. Independently choose each center with probability \((\ln V)/V\), then add one for each uncovered permutation. The expected size is at most the stated upper bound, since the probability of remaining uncovered is at most \(1/V\).
+\end{proof}
+
+\subhead{One position of error}For \(a=b=1\), a permutation in the identity ball either fixes its first position or exchanges its first two positions. Recurse on the remainder. Thus \(V=F_{d+1}\) for Fibonacci numbers \(F_1=F_2=1\), and the saving relative to exact recency is
+\[
+            \log_2(d!)-\log_2 N_d(1,1)
+                  =d\log_2\!\big((1+\sqrt5)/2\big)+O(\log d).
+\]
+For equal errors the covering problem is classical in the infinity metric~\cite{farnoud,karni}. The reduction identifies its operational meaning for paging. The counting argument provides no fast encoding algorithm.
+
+\subhead{Computing the volume}The value \(V\) is the permanent of the band matrix \(H_{ij}=\mathbf 1\{-b\le i-j\le a\}\). Indeed a permutation in the identity ball selects one allowed column in each row and uses each column once. At \(a=b=0\) this recovers the \(d!\) states needed for exact order. At \(a,b\ge d-1\) a single state suffices.

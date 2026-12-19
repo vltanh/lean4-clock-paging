@@ -1,0 +1,228 @@
+\section{Exact values and the cost of restricting the alphabet}\label{comp}
+
+The results in this section are computer-assisted. None of their upper certificates enters the proof of Theorem~\ref{main}.
+We include the reduction, certificate inequalities and verification
+procedure so that the finite computations can be reproduced separately.
+
+\begin{theorem}[Computer-assisted values]\label{finite}
+The adjacent suprema at the first nine nontrivial capacities are as follows.
+\[
+\begin{array}{c|ccccccccc}
+m&2&3&4&5&6&7&8&9&10\\ \hline
+A_{m+2}(m,m+1)&\frac32&2&\frac52&\frac92&\frac{31}6&
+ \frac{47}8&7&\frac{123}{16}&9\\[2pt]
+A(m,m+1)&\frac32&2&\frac52&\frac92&\frac{31}6&
+ \frac{47}8&7&\frac{31}4&9
+\end{array}
+\]
+In particular
+\[
+ A_N(9,10)=
+ \begin{cases}
+  1 & N\le10,\\
+  123/16 & N=11,\\
+  31/4 & N\ge12.
+ \end{cases}
+\]
+\end{theorem}
+
+The two entries at \(m=9\) have a simple interpretation. Each repeating
+block costs 16 small misses. The larger ring incurs 123 misses on eleven
+names and 124 on twelve. With eleven names, when even one small page is
+absent from the full large ring, every available page is resident somewhere.
+With a twelfth name a joint miss can then occur without first requesting the
+absent small page. The upper certificates show that this freedom has
+value exactly \(1/16\) and that no further names improve the supremum.
+
+\subsection{Lower certificates}
+The supplement supplies literal prefixes and blocks. For each one the
+replay program checks both bit lists and the partial matching before and
+after the block, as well as its miss counts. Lemma~\ref{cycles} justifies
+repetition. The first four entries already have
+the lower witnesses of Table~\ref{literal}. The corresponding hand
+constructions at \(m=7,8,10\) are also sharp.
+
+The twelve-name prefix costs \((160,53)\), and every block adds
+\((16,124)\), with the small count first. The excess over the eleven-name
+supremum after \(r\) blocks is
+\[
+               53+124r-\frac{123}{16}(160+16r)=r-1177 .
+\]
+Thus a word of length \(250+1178\cdot147=173416\) gives counts
+\(19008\) and \(146125\). Its ratio exceeds that of every eleven-name
+word of any length. Also, in lowest terms the denominators of the
+seven-frame and restricted nine-frame ratios are 8 and 16. Every optimal
+cycle must incur at least that many small misses, respectively. The
+supplied blocks meet both requirements.
+
+\subsection{Upper certificates}
+Fix positive integers \(D,Q\) with \(D\le Q(m-1)\), and test
+\(a=m-D/(2Q)\). Stop after the first \(m\) distinct arrivals. At this
+point \(S=B=m\), and the one remaining vacancy is a clear dummy at the
+large head, so \(P=1\). Group all common hits with the next request
+that misses in at least one ring, discarding trailing common hits.
+For a segment of groups define the integer score
+\[
+                    W=2Q(\Delta B-a\Delta S)+Q\Delta P.
+\]
+By \eqref{account}, an admission earns \(D\), pays \(Q b_i\), and on
+a loss also pays \(Q R_i\). Each tick pays \(Q(n_\tau-2)\) and a
+common pass costs a further \(2Q\). Common hits cost nothing.
+
+\begin{lemma}[Positive prefixes]\label{positive}
+If the total score from the \(m\)th fill is positive, some suffix of
+the groups has at least that score and every nonempty prefix of this
+suffix has strictly positive score. Its first group contains a small
+eviction of a marked large page of age less than \(D/Q\).
+\end{lemma}
+\begin{proof}
+Cut after the last minimum of the cumulative score, counting the empty
+prefix. Only admissions can earn positive score, and an absent or clear
+victim would cost at least \(Q(m-1)\). This proves both assertions.
+\end{proof}
+
+We describe the finite check precisely. For the first group, place the
+marked victim at every eligible age after the small update and give
+the new small tail bit zero. Enumerate all partial matchings of the
+remaining small pages to the remaining large slots. For a joint the
+arrival is pending. For a loss place it in an old private slot, mark it,
+and charge at least the old slot position times \(Q\). Leave unspecified
+bits free. Complete the group, deducting the tick charges of any large
+search. This covers all possible first groups and can include extra ones.
+
+Each subsequent record consists of the matching and one of \(0,1,?\)
+for each bit. A question mark allows either value. Try each small page
+absent from the large ring as a gain, each private page as a loss, and an
+outside page as a joint. For the eleven-name calculation the union bound
+requires at most two private pages and exactly one before a joint. Impose
+the same bounds in the first group. The dummy vacancy represents one
+private page before the first large fill after the cut.
+
+The following rule avoids enumerating subsets of common hits. A hit can
+be delayed until one of its slots is first inspected. Until then neither
+membership nor the partial score can depend on it. If neither slot is ever
+inspected, omit the hit. When inspecting a common page, replacement requires
+that zero be possible with no hit. Passing requires a one. If the bit was
+forced zero, a hit is necessary and the partner bit becomes one. Otherwise
+one may pass without a hit or after hitting, so the partner bit may be left
+free unless it was already one. Clear the inspected bit. If both hands
+inspect the page in one group the second inspection must use the resulting
+bit, without a second optional hit. The same holds on a full turn back to
+the cleared head. Private slots cannot be hit by this rule. A loss on a
+private slot with unknown bit uses the cheaper release. Induction over
+inspections shows that this procedure covers every real transition with
+score at least its true score. Extra transitions can only make the
+upper-bound test harder to pass.
+
+Store a positive integer \(V(u)\) for each record reached with positive
+score. Check \(V(u)\ge s\) for every initial record of score \(s>0\).
+For every transition \(u\longrightarrow v\) with score increment \(w\),
+check
+\begin{equation}\label{cert}
+ V(u)+w>0\quad\Longrightarrow\quad
+ v\text{ is stored and } V(v)\ge V(u)+w.
+\end{equation}
+One may stop exploring a group as soon as the accumulated score becomes
+nonpositive after the admission credit, since only deductions remain.
+Starting with the initial scores, increase labels until closure and
+regenerate every required inequality in a read-only pass.
+By Lemma~\ref{positive} and induction on the suffix, \(C_*=\max V\)
+bounds the total score of every word after the fills. In particular,
+since \(P_{\rm end}\ge1\),
+\begin{equation}\label{margin}
+ 2Q B\le(2Qm-D)S-(L-C_*),\qquad
+ L=m\bigl(2Q(m-1)-D\bigr),\quad S\ge m .
+\end{equation}
+
+\begin{table}[ht]
+\centering\small
+\caption{Integer checks of \eqref{cert}. A star restricts the alphabet
+to eleven names. All other rows allow arbitrarily many names.}\label{checks}
+\begin{tabular}{@{}ccccrrr@{}}\toprule
+ \(m\)& \(D\)& \(Q\)& \(a\)& Records & \(C_*\)& \(L\)\\ \midrule
+ 3&2&1&2&192&5&6\\
+ 4&3&1&\(5/2\)&5,004&10&12\\
+ 5&1&1&\(9/2\)&1,177&2&35\\
+ 6&5&3&\(31/6\)&28,551&14&150\\
+ 7&9&4&\(47/8\)&754,017&44&273\\
+ 8&2&1&7&2,161,801&10&96\\
+ \(9^*\)&21&8&\(123/16\)&93,561,021&126&963\\
+ 9&5&2&\(31/4\)&83,901,351&28&243\\
+ 10&2&1&9&47,836,283&10&160\\ \bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Details of the largest check by capacity}
+At \(m=10\) the program omits initial losses. Indeed \(D=2,Q=1\), so a
+positive initial loss has \(b_i=0,R_i=1\), leaving score one. The large
+tail is now private, the head common and marked. The next gain must pay
+two to pass the head. A small miss earns at most one net unit since the
+tail is private. Making the head private would itself cost \(m\).
+Otherwise a joint must pass the marked head, and a loss costs at least
+two because the head is common. No next group can keep the score positive.
+The one-group score is below the reported maximum.
+
+After a gain of resulting score at most two this check expands subsequent
+gains immediately instead of storing the intermediate records. Gains
+never increase the score. A string of gains uses at most \(2M\) ticks,
+since all original private pages would otherwise have been replaced,
+and no gain creates a private page. Each positive continuation ending in
+an admission returns to a stored inequality. The read-only pass performs
+the same expansion. All intermediate scores are bounded by the preceding
+stored value.
+
+\begin{proof}[Conclusion of the proof of Theorem~\ref{finite}]
+Each row of Table~\ref{checks} has \(C_*<L\), giving the desired strict
+finite bound by \eqref{margin}. Before the fills the ratio is one.
+The two-frame result follows from Lemma~\ref{two} and Table~\ref{literal}.
+The matching lower blocks therefore give all the stated suprema. The
+unrestricted bound at \(m=9\) is reached in the limit on twelve names,
+so monotonicity in \(N\) completes that case.
+\end{proof}
+
+\subsection{Reproducibility and limits}
+The file \code{witnesses.json} contains the literal request words.
+Run \code{python3 replay.py} to check the two rings independently
+of the construction. The program \code{construct.py} generates the
+even and odd families in \eqref{branches}. The command
+\code{bash check.sh --full} regenerates the integer inequalities
+of Table~\ref{checks} with assertions enabled. Keys are compared in full after hashing. The closure audit uses the same successor routine as generation.
+A separate simulator compares transitions with literal queue operations,
+exhaustively at \(m=3\) and by sampling at larger sizes. The finite
+checks are computer-assisted proofs subject to the correctness of the
+implementation. The sufficient test \eqref{cert} can fail to close
+because its free bits can admit extra behavior. Lemma~\ref{cycles}
+gives an exact finite alternative for every pair, with no polynomial
+size guarantee.
+
+\subsection{Marked admission at small sizes}
+\begin{proposition}[Computer-assisted]\label{finitepositive}
+For \(2\le m\le6\) and every \(N\ge m+2\),
+\(A_N^{1,1}(m,m+1)=m/2\).
+\end{proposition}
+\begin{proof}
+For \(m=2\) use Theorem~\ref{pagewise}. For the other cases the
+lower bound is Theorem~\ref{reverse}. For the upper bound enumerate
+the unrestricted one-request graph as in Lemma~\ref{cycles}, starting
+after \(m\) distinct requests. All these initial bits are set, so
+earlier repetitions do nothing. Use the same matching records,
+vacancies and private slots as in Section~\ref{algorithm}, setting
+the tail bit of each admitting ring to one. Ignore common hits that
+change nothing. For \(p/q=m/2\) in lowest terms assign weight \(f\)
+equal to \(q\) times the large indicator minus \(p\) times the small
+one. The certificate is \(V\ge0\), \(V(u)\ge f(u,v)+V(v)\) on
+every edge and \(V(s)\le m(p-q)\) at the initial filled state \(s\).
+Telescoping includes the initial \(m\) joint misses.
+\[
+\begin{array}{r|rrr}
+m&\text{vertices}&\text{edges}&m(p-q)-V(s)\\\hline
+3&505&1\,813&3\\
+4&13\,121&59\,754&4\\
+5&334\,228&1\,801\,609&15\\
+6&9\,693\,559&60\,258\,928&12
+\end{array}
+\]
+The file \code{budgets/marked.cpp} regenerates the integer potential
+by relaxation from zero and tests all inequalities. These computations
+are independent of the proof of the maximizing pair.
+\end{proof}

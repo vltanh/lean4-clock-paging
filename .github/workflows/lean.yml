@@ -1,0 +1,42 @@
+name: Lean Action CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proofs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Replay the finite witnesses and check the result map
+        run: bash scripts/check.sh
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee
+        with:
+          build: true
+      - name: Audit the proofs and compare the statements
+        run: |
+          python3 -m pip install PyYAML==6.0.3
+          lake env lean scripts/Audit.lean
+          python3 scripts/check_sync.py
+      - name: Check the standalone targets
+        run: lake env lake comparator --config=Palomar/comparator.json
+  paper:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build the paper
+        working-directory: docs/paper
+        run: |
+          archive=tectonic-0.17.0-x86_64-unknown-linux-gnu.tar.gz
+          curl -fsSL --retry 3 "https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%400.17.0/$archive" -o "$archive"
+          echo "1a715688baf591e650c8aeb160ae934e181685eecbb38b317de30b269ac5d606  $archive" | sha256sum --check
+          tar -xzf "$archive" tectonic
+          mkdir -p ../../.lake/paper
+          SOURCE_DATE_EPOCH=1797696000 ./tectonic --keep-logs --outdir ../../.lake/paper main.tex
+          if grep -E 'undefined references|undefined citations|Overfull|Missing character' ../../.lake/paper/main.log; then exit 1; fi

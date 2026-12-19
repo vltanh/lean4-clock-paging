@@ -1,0 +1,323 @@
+\section{The exact ratio for FIFO}\label{fifo}
+
+FIFO evicts the resident of earliest admission time and ignores hits.
+Let
+\(G^{x,\fifo}_j(w)\) count only FIFO misses on \(x\) and use superscript
+\(\fifo\) to denote the analogues of \eqref{def}.
+
+\begin{theorem}\label{fifoall}
+Set \(d=M-m+1\) and \(K=\lfloor M/d\rfloor\). For every word and page,
+\[
+                   G^{x,\fifo}_M(w)\le K G^{x,\fifo}_m(w).
+\]
+For \(N\ge M+1\), \(A_N^{\fifo}(m,M)=K\). A single construction on
+\(M+1\) names approaches equality simultaneously for every page.
+Consequently \(E_N^{\fifo}=\lfloor(N-1)/2\rfloor\) for \(N\ge3\), and
+\(\lim_{N\to\infty}E_N/E_N^{\fifo}=2\).
+\end{theorem}
+
+\begin{proof}[Proof of the upper bound]
+Divide the visits to \(x\) into small residencies, each starting with a small miss and ending just before its eviction. During such a residency at most \(m-1\) further small misses can occur. This includes residencies starting during filling.
+
+Between consecutive large misses on \(x\) there must be at least \(M\) distinct other pages. Indeed, the first \(M\) subsequent large admissions are needed to evict \(x\), and each survives the next \(M-1\) admissions. At the earlier request for \(x\), the small cache holds at most \(m-1\) of those pages. At least \(d\) of them must miss there. If one residency contains \(r\ge1\) large misses on \(x\), the \(r-1\) intervening intervals are disjoint. Hence
+\[
+ (r-1)d\le m-1,\qquad r\le 1+\lfloor(m-1)/d\rfloor=K.
+\]
+Summing over residencies gives the claimed pagewise inequality. For unit costs and \(K>1\) the total inequality is strict on every finite nonempty word. The residency opened by the final small miss can contain at most one large miss on its page.
+\end{proof}
+
+\subsection{Scheduling the small misses}
+Put \(n=M+1\), \(g=\gcd(n,K)\) and \(H=n/g\). Scan the names \(0,1,\ldots,M\) cyclically, with request \(t\) naming \(t\bmod n\). We prescribe small misses at the marked times
+\[
+ p_i=iK+\lfloor i/H\rfloor\quad(0\le i<n),\qquad p_{i+n}=p_i+nK
+ \quad(i\in\mathbb Z).
+\]
+In one period the marks name every page exactly once. Writing \(i=qH+r\), the residue is \(rK+q\bmod n\). For each \(0\le q<g\) these run through its entire class modulo \(g\), since \(K/g\) is coprime to \(H\).
+
+\begin{lemma}\label{spacing}
+Every \(d\) successive gaps between marks have sum less than \(n\).
+\end{lemma}
+\begin{proof}
+If \(g=1\) the sum is \(dK\le n-1\). Otherwise the gaps are \(K\) within groups of \(H\), \(K+1\) across internal group boundaries, and \(K-g+1>0\) across the final boundary. Since \(H\ge n/K>d\), at most one enlarged gap occurs. Both \(n\) and \(dK\) are multiples of \(g\), so \(dK+1\le n-g+1<n\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{fifoall}, periodic part]
+Start the large queue in order \(1,\ldots,M\), and the small queue with the names at the \(m\) preceding marks, oldest first. The large cache misses on every request. In the proposed small schedule each mark names a page absent from the preceding \(m\) marks. The page installed at \(p_i\) would be evicted at
+\[
+ p_{i+m}=p_{i+n-d}>p_{i+n}-n=p_i+(K-1)n
+\]
+by Lemma~\ref{spacing}. Thus all \(K-1\) intervening visits to that page are hits. These tests check every request against the queue obtained by following the proposed schedule from the past, so induction from time zero verifies the schedule. Both queues return after \(nK\) requests. Each page misses once in the small cache and \(K\) times in the large one.
+\end{proof}
+
+The initial order matters. For example, with \(m=4\) and \(M=5\), the rule gives the six marks \(0,2,4,7,9,11\). The extra unit in the middle switches the parity of the marked requests. The small queue at time zero must be \(4,1,3,5\). It remains to obtain these prescribed orders from empty caches on the same alphabet.
+
+\begin{lemma}\label{fprep}
+With \(M+1\) names we can obtain large FIFO order \(1,\ldots,M\) and any ordered small queue of \(m\) distinct names from that list in \(O(M^2)\) requests.
+\end{lemma}
+\begin{proof}
+Fill \(1,\ldots,M\). Maintain an auxiliary list of the large residents ending in the actual small queue. Its first name is spare, outside the small queue. Requesting that name rotates the list left by one, a large hit and a small miss. Thus we can choose any cut of its circular order.
+
+Force the large misses \(0,1,\ldots,M\) in this order. Immediately before such a miss on \(v\), rotate to a chosen cut. Let \(u\) be the large victim. Append \(v\) to the auxiliary list, so the last \(m\) entries again give the small queue. Rotate this longer list until \(u\) is at the front, then remove \(u\) without requesting it. Every rotation before reaching \(u\) requests a spare that is still in the large cache. The resulting circular operation inserts \(v\) at the chosen cut and deletes \(u\).
+
+Choose any target order of \(1,\ldots,M\) ending in the required small queue. Insert \(0\) and \(1\) anywhere. For \(v=2,\ldots,M\), insert \(v\) just before its successor in the target circular order restricted to \(1,\ldots,v\). The large victim is \(v+1\), or \(0\) at the last step, so the already placed names retain their desired order. One final rotation gives the target. Each step takes \(O(M)\) requests.
+\end{proof}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{fifoall}]
+The preceding \(m\) marks exclude 0 since the mark at time zero names
+it. Thus Lemma~\ref{fprep} provides exactly the required starting orders.
+Each page incurs one small and \(K\) large misses in every period, and
+the fixed prefix is negligible. The same argument works for fixed
+nonnegative page weights of positive total on these names.
+For \(M<N\), \(K\le\lfloor(N-1)/2\rfloor\), with equality for the
+pair \(N-2,N-1\). All larger capacities have only compulsory misses.
+Equation~\eqref{asym} gives the stated limit.
+\end{proof}
+
+For FIFO, \(K>1\) is equivalent to \(M<2m-1\), recovering the
+classical existence criterion.
+\begin{corollary}[All maximizing FIFO pairs]\label{fifopairs}
+For odd \(N\ge5\) the sole maximizing pair is \((N-2,N-1)\).
+For even \(N\ge6\) exactly two pairs maximize the ratio,
+\((N-2,N-1)\) and \((N-3,N-2)\). For \(N\le4\) every pair gives one.
+\end{corollary}
+\begin{proof}
+For \(N\ge5\) the optimum is at least two, so \(M<N\).
+If \(d\ge3\), the ratio is at most
+\((N-1)/3<\lfloor(N-1)/2\rfloor\). For \(d=2\) we need exactly
+\(\lfloor M/2\rfloor=\lfloor(N-1)/2\rfloor\), which gives the stated
+list. The small cases follow from the same formula and compulsory misses.
+\end{proof}
+
+\subhead{The classical capacities}
+For \(m=3,M=4\) the preparation
+\[
+  1\,2\,3\,4\,0\,1\,3\,4\,0\,2\,1\,4\,0\,3\,2\,1\,0\,3\,2\,4\,1\,3
+\]
+leaves queues \(4,1,3\) and \(1,2,3,4\), oldest first. The prefix
+costs \(22\) and \(9\) misses. Each double scan of \(0,1,2,3,4\)
+restores the queues, with one small miss and two large misses on
+each page. Thus the total ratio \((9+10t)/(22+5t)\) after \(t\)
+double scans tends to two, as does each page ratio.
+
+\subsection{Which cyclic scans are optimal?}
+Call a scan a repeated permutation of its alphabet. A phase includes
+the next name and both FIFO orders. We classify the recurrent phases
+and give a finite test for all starting orders.
+
+\begin{theorem}[FIFO scan classification]\label{scanclass}
+Suppose \(K\ge2\) and \(n=M+1\). Number scan requests by the integers,
+with name \(t\bmod n\). The recurrent phases of ratio \(K\) are exactly
+the following. Choose increasing integers \(p_i\), with
+\[
+ p_{i+n}=p_i+nK,\qquad
+ p_{i+d}-p_i\le n-1,\qquad
+ p_0,\ldots,p_{n-1}\ \text{distinct modulo }n .
+\]
+Just before time \(t\) the large order consists of the previous \(M\)
+scan requests and the small order of the previous \(m\) marks \(p_i<t\),
+in chronological order. All such phases are reachable from empty.
+Arbitrary full orders yield the optimal limit precisely if one of
+these phases is reached within \(n(n)_m(n)_M\) requests, where
+\((n)_s=n!/(n-s)!\).
+\end{theorem}
+\begin{proof}
+On a recurrent scan both queues miss infinitely often. The large
+miss names repeat in a fixed order of length \(n\). Indeed the
+only missing name becomes the tail on its request, and the evicted
+head becomes the next missing name. Each gap is the forward distance
+to the next missing name. Over \(n\) gaps the sum is a positive
+multiple of \(n\), so their mean \(v\) is an integer.
+
+Immediately after a small miss, each of the \(d\) absent names must
+miss by its next visit, within \(n-1\) requests. Thus the mean small
+gap is at most \(M/d<K+1\). At ratio \(K\) it equals \(Kv\), forcing
+\(v=1\). Every large request misses. Over whole periods equality in
+the pagewise proof forces each small residency to contain exactly
+\(K\) visits to its page. This count is legitimate across the cut,
+since each installed page is eventually evicted. Each page therefore
+misses once every \(K\) scans. These are exactly the stated mark and
+gap conditions. Conversely the verification after Lemma~\ref{spacing}
+uses only those conditions. At a mark, both preceding orders exclude
+the requested name. Lemma~\ref{fprep} prepares them after relabeling.
+Advancing along the orbit gives all other cuts. Finally the displayed
+state count bounds the time to repetition for a deterministic scan.
+\end{proof}
+
+For the second maximizing pair when \(N\) is even, a scan of all \(N\)
+names cannot work. Here \(N=2K+2\) and \(N-m=3\), giving a mean
+small gap at most \((2K+1)/3<K\) by the same absent-name argument.
+A scan on \(M+1\) names is necessary, since \(M\) or fewer give
+no recurrent large misses.
+
+\begin{corollary}[Rigidity at divisibility]\label{fiforigid}
+If \(dK=M\) and \(K\ge2\), every periodic FIFO orbit of ratio \(K\)
+on \(M+1\) names with positive miss counts is a scan after deletion
+of common hits. Its small misses are exactly \(K\) steps apart in
+the reduced word. This includes the maximizing pair for odd \(N\ge5\).
+\end{corollary}
+\begin{proof}
+Use the bi-infinite periodic execution, taking a multiple of the
+period if necessary to restore the labels. Number just the large
+misses. Their names cycle through all \(n\) pages, even for an
+arbitrary request order. Each small residency contains exactly \(K\)
+large misses on its name. Between its first and last such misses at
+least \((K-1)d=m-1\) other small admissions occur. This uses every
+available admission before eviction. Consequently the first large
+miss in the residency opened by small admission \(i\), at large
+index \(p_i\), precedes small admission \(i+1\). These first indices
+increase in admission order, one per page every \(nK\) large misses.
+Eviction at admission \(i+m\) gives \(p_{i+m}>p_i+(K-1)n\).
+Thus every \(d\) gaps sum to at most \(n-1=dK\). By averaging, every
+such sum is equal to \(dK\). The gaps have periods \(d\) and \(n\),
+which are coprime, so each is \(K\).
+
+The last large miss on the victim of admission \(i\) was at
+\(p_{i-m}+(K-1)n=p_i-1\), since \(mK-(K-1)n=1\).
+That victim was still small-resident then. Immediately afterwards
+the name of large miss \(p_i\) was absent from the large cache.
+Thus admission \(i\) must itself be the joint at \(p_i\).
+There are no losses, which proves the assertion.
+\end{proof}
+
+
+\subsection{All periodic FIFO words on the minimum alphabet}
+An optimal word may interleave small-only admissions with the scan.
+The following description gives a test on the positions of admissions
+alone. Work on a circle repeated indefinitely, using the bi-infinite
+order of events to remove ambiguity at a cut.
+
+\begin{theorem}[Advancing admissions]\label{advance}
+Suppose \(n=M+1\) and \(K\ge2\). After deleting common hits, every
+periodic FIFO execution with positive miss counts and ratio \(K\)
+is obtained as follows, up to renaming.
+\begin{enumerate}
+\item Start with a scan and marks as in Theorem~\ref{scanclass}.
+Number the scan events by all integers. A mark \(p\) owns the
+\(K\) visits \(p,p+n,\ldots,p+(K-1)n\).
+\item Keep its small admission at \(p\), or insert a separate
+request for the same page strictly between scan events \(p-n\)
+and \(p-1\) and move the small admission there. Make all choices
+periodically, allowing a multiple of the mark period. Order any
+insertions in one gap.
+\item Enumerate the resulting small admissions in time order as
+\(a_i\). If \(a_i\) belongs to mark \(p\), require
+\[
+         p+(K-1)n\ <\ a_{i+m}\ <\
+              \text{the next admission of this same page}.
+\]
+Comparisons use event order, so an inserted event is distinct
+from both neighboring scan events.
+\end{enumerate}
+These tests are sufficient as well. A reachable optimal periodic
+orbit containing a loss exists if and only if \(dK<M\).
+\end{theorem}
+\begin{proof}
+For necessity, number only the large misses. They form a cyclic scan
+because the large ring lacks exactly one page. Equality in the
+pagewise count partitions the large misses of each page into blocks
+of exactly \(K\) consecutive visits to that page, one block per small
+residency. Mark the first visit of each block. Each name has just
+one mark modulo \(nK\), hence the sorted marks satisfy the period
+and residue conditions. Each page must be in the small cache from
+its mark through the last visit of its block, inclusive. If
+\(p_{i+m}\le p_i+(K-1)n\), the \(m+1\) consecutive marks beginning
+at \(p_i\) require simultaneous residence at \(p_{i+m}\). They
+are distinct names, a contradiction. This proves the remaining
+spacing condition by subtracting from \(p_{i+n}=p_i+nK\).
+In particular, placing \emph{all} small admissions at their
+marks always gives an optimal scan.
+
+A small admission before its mark occurs after the last visit of
+the previous block, at \(p-n\). It must precede event \(p-1\),
+which evicts its name from the large ring. The displayed test is
+exactly the requirement that FIFO eviction from the small queue
+occurs after the last assigned visit and before the next admission
+of that page.
+
+Conversely, start both orders with their preceding admissions,
+oldest first. Every inserted event hits in the large ring since its
+name was installed at \(p-n\) and survives until \(p-1\).
+All scan events miss in the large ring. The right inequality keeps
+each small admission outside the preceding \(m\) admissions. The
+left inequality keeps its page through all its required visits.
+These checks verify the execution and its ratio.
+
+For the last assertion, Corollary~\ref{fiforigid} gives necessity.
+Suppose \(dK<M\) and take the original marks of Section~\ref{fifo}.
+Choose \(i=n-1\). The preceding gap is \(K\) since \(H>d\), and
+the next \(d\) gaps sum to at most \(dK\), since they begin with
+the gap \(K-g+1\) and include no enlarged gap. In particular
+\[
+ p_i-\bigl(p_{i-m}+(K-1)n\bigr)
+                =n-(p_{i+d}-p_i)\ge2 .
+\]
+In every period move this one admission to the gap just before
+\(p_i-1\). It remains later than the preceding mark, and the
+inequality shows that its victim has completed its visits.
+Thus the tests still hold. At any unchanged joint the small order
+just beforehand is a subset of the large one, which omits only the
+pending name. Lemma~\ref{fprep} reaches these orders from empty.
+\end{proof}
+
+
+\begin{corollary}[Maximum fraction of losses]\label{fraction}
+In the setting of Theorem~\ref{advance}, put \(r=M-dK\).
+The largest fraction of small admissions that can be losses in
+a reachable optimal periodic orbit is
+\[
+ \begin{cases}
+ 0 & r=0,\\
+ 1-1/n & r=1,\ d\text{ odd and }K\text{ even},\\
+ 1 & \text{otherwise}.
+ \end{cases}
+\]
+\end{corollary}
+\begin{proof}
+A mark \(p_i\) with \(p_{i+d}-p_i=n-1\) is a forced joint, even
+if one tries to reorder admissions. Indeed
+\(p_{i-m}+(K-1)n=p_i-1\). At event \(p_i-1\) the \(m\) names
+of marks \(i-m,\ldots,i-1\) are all required simultaneously.
+An earlier admission of the new name would exceed capacity.
+When \(r=0\) every window is tight. In the exceptional second case,
+if no window were tight then all \(d\)-gap sums would be at most
+\(dK\), hence equal by averaging. The gaps would have periods \(d,n\)
+with \(\gcd(d,n)=\gcd(d,2)=1\). Constant gaps \(K\) cannot cover
+all residues for even \(K,n\). Thus at least one mark per \(n\)
+must be joint.
+
+For sufficiency we construct schedules with exactly the required
+number of tight windows. Advance every other admission into the gap
+immediately before \(p_i-1\). Where a tight window occurs, the
+gap following its starting mark will be at least two. Consequently
+the admission order is unchanged. For every advanced mark its victim
+finishes by \(p_i-2\), as required in Theorem~\ref{advance}.
+To enter even an all-loss orbit from empty, start just before a
+mark followed by a gap of at least two. Prepare the pure scan there
+by Lemma~\ref{fprep}, take that one admission as a joint and use all
+prescribed advances for subsequent marks. The two queues after this
+joint agree with those in the advanced schedule, since they see
+the same respective sequences of admissions.
+
+If \(r\ge2\), the original schedule has all \(d\)-gap sums at
+most \(dK+1\le n-2\). For \(r=1\) and \(K\) odd, use constant
+gaps \(K\), coprime to \(n=dK+2\). For \(r=1\), \(K\) even and
+\(d\) even, alternate \(K-1,K+1\). Even-indexed marks starting at
+zero visit every even residue because \(\gcd(K,n/2)=1\).
+Odd-indexed marks visit every odd residue. All window sums equal
+\(dK\).
+
+Finally let \(r=1\), \(K\) even and \(d\) odd. Set
+\(p_i=iK+c_i\), where the \(n\)-periodic bit \(c_i\) is one precisely
+at the residues
+\[
+                 0,d,2d,\ldots,(n/2-1)d\pmod n .
+\]
+The list of indices in steps of \(d\) visits every residue.
+Opposite indices \(i,i+n/2\) have opposite bits since \(d\) is odd.
+The even residues \(iK\bmod n\) are each attained twice, at
+opposite indices, so the marks cover every residue once. Their
+gaps are positive. Exactly one difference \(c_{i+d}-c_i\) is
+positive. It creates the sole tight window, and \(c_i=0\) there
+makes the following gap at least \(K\). This realizes the remaining
+case.
+\end{proof}

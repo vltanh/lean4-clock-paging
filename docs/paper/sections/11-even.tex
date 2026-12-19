@@ -1,0 +1,82 @@
+\section{Two replacement orders and the even construction}\label{rounds}
+
+Our lower bounds need a different order from the one forced by equality.
+The crucial change is to leave one common page \emph{between} the two
+victims. We describe the repeating part first and construct the prefixes
+in Section~\ref{preparation}.
+
+\subsection{One round}
+Use \(M=m+1\) and exactly \(M+1\) available names.
+All positions in either list start at one. At a boundary the small
+bits are all set, the large bits all clear, and the large ring contains
+the small set plus one private page at position 2. Write \(L_i\) for the
+old large pages and \(U,V\) for the two joint arrivals.
+The two intended small victims must occupy the two large positions
+specified in the chosen row of Table~\ref{maps}, in either order.
+These positions refer to the old large list, before the round.
+Hit both victims to mark them. Extra marks specified below apply to
+common survivors.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  Request the single name outside the large ring. The small ring makes a full sweep and replaces its head. The large ring replaces slot 1.
+\item
+  Request the displaced common page as a gain. This replaces the private page in slot 2.
+\item
+  Request the now missing name as a second joint. The second small victim is normally the original second page. In the odd construction, if the designated survivor is second, restore its small mark by a hit or the preceding gain and evict the original third page. The large ring replaces slot 3.
+\item
+  Continue requesting the single missing large name until the small set is again contained in the large ring.
+\end{enumerate}
+
+\begin{table}[ht]
+\caption{Large order after a round without extra passes.
+The zero denotes the remaining private page.}\label{maps}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lclc@{}}\toprule
+Type & Victim slots & New order & Misses\\ \midrule
+B & \(m-1,m+1\) & \(L_{m-2},0,L_m,U,L_1,V,L_3,\ldots,L_{m-3}\) & \(2m-2\)\\
+D & \(m-2,m\) & \(L_{m-3},0,L_{m-1},L_{m+1},U,L_1,V,L_3,\ldots,L_{m-4}\) & \(2m-3\)\\
+\bottomrule\end{tabular}
+\end{table}
+
+Write \(v\) for the earlier victim slot. Until the hand replaces the
+first of the two newly private pages, each replacement after the second
+joint displaces a common page. It is the next missing name and is
+requested immediately. We call this sequence of gains the \emph{chase}.
+On the first turn the two victims are passed. The second turn ends
+with replacement at \(v\). Each replacement exchanges the pending name
+with the old occupant. Reading the resulting list from \(v+1\) gives
+Table~\ref{maps}. There were \(M+v\) inspections and two passes.
+
+Only \(L_1\) has been hit in the small ring between the full sweep
+and the second joint, apart from any deliberate skip. Neither victim
+is \(L_1\), so without a skip the first two small pages are evicted.
+Both joint arrivals and every survivor are displaced and requested
+again during the round. Hence the small bits return to one and the
+large bits to zero. When a skip is prescribed below we check separately
+that the bit it clears is restored.
+
+\begin{lemma}[Extra passes]\label{swap}
+In a B round a mark at original slot \(p\), \(4\le p\le m-3\), swaps
+the destinations of \(L_{p-1},L_p\) and reduces the large miss count by one.
+Marking the new occupant of \(p+1\) before its second visit undoes that
+swap and reduces the count by one more. In a D round a first-turn mark
+at \(M\) swaps output positions 3 and 4.
+\end{lemma}
+\begin{proof}
+The pending \(L_{p-1}\) waits until slot \(p+1\), while \(L_p\) stays at \(p\). The second turn advances both once. Disjoint such interchanges can be used together. A further mark on the new occupant of \(p+1\) before its second visit undoes this interchange. The pending \(L_p\) then skips \(p+1\) and reaches \(p+2\), while \(L_{p-1}\) stays at \(p+1\). In a D round a first-turn mark at \(M\) exchanges output slots 3 and 4. The two relevant old occupants are \(L_{m-1}\) and \(L_M\), separated on the first turn by the second marked victim.
+\end{proof}
+
+\subsection{A stationary order at even capacity}\label{stationary}
+For even \(n\ge6\), run B with small size \(n\) and no skip. Describe
+the large order by current small positions, writing 0 for the private
+slot. Call the desired stationary list \(X\). For example, at \(n=10\)
+it is
+\[
+                  X=(5,0,6,9,3,10,4,7,1,8,2).
+\]
+Put zero in position 2. The B map sends the arrivals to positions 4 and 6. Follow each with steps of four, except that \(n-2\) goes to 1 and \(n\) goes to 3. Stop at \(n-1,n+1\). When \(n=4k\), the first path runs from 4 to \(n\) then from 3 to \(n-1\), and the second runs from 6 to \(n-2\) then from 1 to \(n+1\). When \(n=4k+2\), the first path runs from 4 to \(n-2\) then from 1 to \(n-1\), and the second runs from 6 to \(n\) then from 3 to \(n+1\). Both have \(n/2\) entries. Give the first path labels \(n-1,n-3,\ldots,1\) and the second \(n,n-2,\ldots,2\). Thus the two active victims occupy \(n-1,n+1\). Subtracting two from each surviving active label and labeling the arrivals \(n-1,n\) restores \(X\).
+This proves that a B round restores the two orders and the bits up to
+renaming. It gives \(2n-2\) large misses for two small misses.

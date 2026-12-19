@@ -1,0 +1,134 @@
+\section{Exact budgets through the first group}\label{budgets}
+These exact statements concern unrestricted words. Write \(h=M-m\).
+
+\begin{theorem}\label{initial}
+For one-bit clear CLOCK, \(F(j)=j\) for \(0\le j\le M\), and
+\[
+ \begin{aligned}
+ F(M+1)&=M+1+\min(m-1,h),\\
+ F(M+2)&=M+2+(m-1)-\one_{\{h=1,\ m\ge3\}}.
+ \end{aligned}
+\]
+\end{theorem}
+\begin{proof}[Proof through the first excess]
+There are at most \(j\) names in any word costing \(j\) small misses,
+and a scan of \(j\) distinct pages attains \(j\) when \(j\le M\).
+Now take \(j=M+1\).
+
+If there are at most $M$ names the upper bound is immediate. Otherwise exactly $M+1$ names occur and every small miss is compulsory. No small victim can ever be requested again. Number pages $1,\ldots,M+1$ in order of first occurrence.
+
+Consider the first small replacement, which occurs on page $m+1$. If there is a clear slot among the initial $m$ residents, let its first clear page be $i$. Earlier pages are marked in both caches. Page $i$ is evicted from the small ring and will never be touched again. It stays clear in the large ring. Thus the first large replacement evicts $i$, and there is no possible extra large miss.
+
+Otherwise all $m$ bits were set. The first small victim is page 1. The first $m$ large slots remain marked until the large hand starts scanning. Page 1 is permanently absent from the small cache. While handling the first large replacement and any subsequent large misses, the hand must pass those $m$ slots and clear them. Once it reaches page 1 again, it must evict it, if the search continues that far. No further large miss is possible after this eviction.
+
+Every extra large miss must therefore come from an earlier eviction of a small survivor among positions $m+1,\ldots,M$. These positions are visited at most once before the hand returns to page 1. There are at most $M-m$ of them, and at most $m-1$ small survivors other than the last compulsory insertion.
+
+\subhead{Matching word}
+
+Request $1,\ldots,m$ and then the next $d=M-m+1$ pages in order. Before each of the first $1+\max(0,d-m)$ introductions, touch every current small resident. Those small misses clear a whole turn and replace the head. At most $m-1$ subsequent introductions remain, so victims continue in arrival order.
+
+Just before the first large replacement the marked prefix has length $\max(m,d)$. All the remaining pages through $M$ are clear and survive in the small ring, which now contains $d+1,\ldots,M+1$ after the last small admission. Request the clear suffix in order. Each costs a large miss and a small hit. Its length is exactly $\min(m-1,M-m)$. This includes the empty suffix when $m=1$.
+
+\end{proof}
+\begin{proof}[Proof at the second budget]
+Assume \(j=M+2\).
+
+\emph{Terminology.} Assume $m\geq 2$, since one small slot can never have a gain. We may also assume the first large replacement occurs. Number pages in order of first appearance. The first $M$ large misses fill the slots, and the next one, called $T$, introduces page $M+1$. All these misses are joint. Only one other small miss is available.
+
+\subhead{Two observations about the large hand}
+
+Process the small cache first. Call an eviction private if its victim is outside the updated small cache. Starting just before $T$, the number of small pages missing in the large cache is bounded by the number of joint misses so far from $T$ onward, less the number of private evictions. Indeed, a joint miss adds at most one missing page, a gain repairs one and may displace one, and a loss cannot increase the count. A private eviction saves one displacement. Thus after two private evictions the process can earn no more gains. If there is a loss anywhere, even one private eviction ends all gains.
+
+Write $y$ for the slot replaced at $T$. If it is the first clear slot, then every earlier slot is cleared by the scan. When all small misses are joint and $y\leq m$ in that case, page $y$ was the first small victim and has never been requested since, so this eviction is private. If instead every slot was marked, $T$ clears a full turn and replaces slot 1.
+
+\subhead{If there is a loss}
+
+A private eviction at $T$ settles this case. Otherwise we claim the hand cannot revisit slot $y$ for another replacement. After a full turn every other slot is clear, and at least one of them is permanently private. In the other case the first two small victims are distinct pages from $1,\ldots,m+1$. Neither can be $y$ since it is clear and common at $T$. Both precede $y$. This is automatic for $y>m$, and for $y\leq m$ the small hand could never have passed the untouched clear page $y$. At most one can return via the loss. Thus at least one slot before $y$ is now clear and permanently private. Reaching it ends the gains.
+
+Each gain must therefore come from a distinct original large slot. At most $m-1$ old pages belong to the small cache just after $T$. If the loss comes later, the page it brings back is marked by that request and cannot be evicted before the stopping slot. Hence there are at most $m-1$ gains and the excess is at most $m-2$.
+
+\subhead{When all small misses are joint}
+
+There is exactly one further joint miss $U$ after $T$. Let $b$ be the second small victim. Every private resident stays untouched until its large eviction. We first bound the gains by $m-1$.
+
+\emph{If $T$ evicts a common page,} all first $m$ slots were marked at $T$, the first small victim was 1, and $y>m$. Indeed, a full marked turn would replace the private page 1. Now $2\leq b\leq m+1$ and $b<y$, since $y$ is common. The clear private slots 1 and $b$ stop the hand before it can revisit $y$. Every gain must come from a distinct one of the $m-1$ old pages still in the small cache at $T$.
+
+\emph{If $T$ evicts a private page,} no gain occurs until $U$. We show that just after $T$ there is either a clear private slot or a marked private slot at the head. Either suffices. A clear private slot will stop the hand on its first visit. A marked private head will stop it on its second visit. In either case no page installed from $U$ onward can be evicted again, so at most the $m-1$ survivors at $U$ can give gains.
+
+For a full marked turn at $T$, slot $b$ is clear. For a first clear $y>m$, slot 1 is clear and private. Otherwise write $i=y\leq m$. The first small victim was $i$, and the small hand then saw
+
+\[i+1,\ldots,m,\quad 1,\ldots,i-1,\quad m+1.\]
+
+If $b<i$, slot $b$ is cleared by $T$. If $b>i$ and the second small replacement found a clear bit on its first pass, $b$ is also clear in the large ring. This is because its bit was never cleared in the small ring before that pass. Otherwise the whole small ring was marked and $b$ was the head, either $i+1$ or 1. This proves the claim.
+
+\subhead{Why adjacent capacities lose one gain}
+
+Suppose $M=m+1$ and $m\geq3$. In the common case $y=M$. Before hitting the two private slots the only possible sources of gains are $M$ and $2,\ldots,b-1$. To get $m-1$ gains requires $b=m$. Then the small order just after $T$ is $M,2,\ldots,m-1,M+1$, all clear. To gain page $M$, it must be touched before $U$, else $U$ evicts it. Then $U$ either evicts page 2 or page 2 has been marked again since $T$. Both prevent a gain on 2, since the hand cannot get past page 1 before $U$.
+
+Continue with $M=m+1$, $m\geq3$, now assuming $T$ evicts a private page. The only possible sources of gains are the common slots that the large hand can evict from $U$ until its next private eviction. We rule out $m-1$ gains.
+
+\emph{Full marked turn at $T$.} Here $b\leq m$, since page $M$ was marked after admission and cannot be the victim of the second small replacement. The clear private page $b$ stops the hand, leaving only pages $2,\ldots,b-1$ available. For a first clear $y=M$ instead, page 1 stops the hand immediately.
+
+\emph{First clear $i=y\leq m$.} Refer to the displayed small order above. If $b>i$ and was taken clear, then all pages $i+1,\ldots,b-1$ are marked in the large cache and $b$ stops the scan. If $b<i$, the pages $i+1,\ldots,m$ were passed by the second small scan and are marked in the large cache. Only page $M$ and $1,\ldots,b-1$ can yield gains. Equality requires $i=m$ and $b=m-1$. In that case, to gain page $M$ it must be clear, and the small order after $T$ is $M,1,\ldots,m-2,M+1$. Its head would be evicted at $U$ unless touched first, which would also prevent its gain.
+
+In the remaining case $i<m$ and the second small scan cleared a full turn. The large order starts with marked pages $i+1,\ldots,M$, the first of which is private. Only pages $1,\ldots,i-1,M+1$ can yield gains. Equality requires $i=m-1$. The small order after $T$ then starts with clear page 1, which again cannot yield a gain. This proves the upper bound.
+
+\subhead{Words attaining the bound}
+
+For $h\geq m-1$, append one fresh request to the first-budget construction. Otherwise start with two passes over $1,\ldots,m$ followed by page $m+1$.
+
+\emph{For $h=1$}, touch $2,\ldots,m-1,m+1$, then request 1, evicting $m$ in the small ring. Touch all small residents and request $M+1$. This evicts $m+1$ in the small ring and 1 in the large ring. Request $1,\ldots,m-1$ in order for $m-1$ gains against one loss.
+
+\emph{For $2\leq h<m-1$}, set $b=m-h+1$. Touch $2,\ldots,b-1$, introduce $m+2,\ldots,M$, then touch $2,\ldots,b-1$ again. The introductions evict $b,\ldots,m-1$ in the small ring. Request $M+1$, evicting $m$ and $m+1$ in the respective rings. Request $m+1,\ldots,M$ for $h$ gains ending with the eviction of 1. Now $M+2$ evicts $M+1$ and 2 respectively. Request $2,\ldots,b-1$ for the remaining $b-2$ gains.
+
+\end{proof}
+
+\subsection{A whole interval of exact budgets}
+The first two budgets can be extended to the entire first quotient
+in the division of \(j-m\) by \(d\).
+
+\begin{theorem}[Second group threshold]\label{qone}
+For \(m\ge2\) and arbitrary \(M>m\), if \(G_m<m+2d\) there are at
+most \(a\) gains. In particular
+\[
+       F(j)=j+a-\one_{\{M=m+1,\ m\ge3\}}
+              \qquad(M+2\le j<m+2d).
+\]
+Together with Theorem~\ref{initial} this determines every budget
+with \(j<m+2d\). In Corollary~\ref{residue} the lower endpoint is
+exact for every residue when \(q=1\).
+\end{theorem}
+\begin{proof}
+Use the productive ticks and notation of Section~\ref{farsection}.
+We show that productive ticks \(t,h\) with \(h\ge t+M\) force
+\(S(h)\ge m+2d\). We have \(S(t)\ge m+d\). For \(h\ge t+2M\)
+apply \eqref{twoturn}. Otherwise put \(b=t-M\), \(s=h-M\).
+At least \(d\) pages are private at \(h\). Each costs a distinct
+small eviction after \(t\), except possibly those continuously
+absent from the small ring from \(t\) through \(h\).
+
+Each exception had to survive untouched in the large ring. Its slot
+was visited exactly once in \([t,h)\), at a tick \(z\ge s\).
+The requisite mark came from a hit after \(z-M\ge b\) and before
+\(t\), because insertion leaves a clear bit. Thus the exception
+costs a small eviction after \(b\) through \(t\). If \(b>M\), we
+have \(S(b)\ge m+d\), and the \(d\) distinct charges suffice.
+
+If \(b\le M\), this tick filled the large slot whose page will be
+evicted at \(t\). That page entered both rings at \(b\) and remained
+untouched in the small ring through \(t\), holding a clear slot.
+No exception is possible. Indeed, if the hit creating the large mark
+was a small miss, its new tail cannot be evicted before that held
+slot. If it was a small hit, clearing and evicting its page would
+require two visits to a slot without passing the held clear slot.
+Thus in this case all \(d\) charges occur after \(t\).
+
+All productive ticks below the threshold consequently fit into the
+first group, of size at most \(a\). For \(d=2\) the interval consists
+solely of \(j=M+2\), so Theorem~\ref{initial} gives the asserted
+value, including the loss of one unit when \(m\ge3\). For \(d\ge3\)
+that theorem attains \(M+2+a\) at \(M+2\). Appending fresh joint
+misses gives the lower bound throughout the interval. For \(q=1\) in
+Corollary~\ref{residue}, \(d\ge3a\) also gives the same formula
+at \(M+1\).
+\end{proof}

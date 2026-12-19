@@ -1,0 +1,118 @@
+\section{Open questions}\label{open}
+In Questions~4--12 we return to \(a=m-1\) and \(d=M-m+1\) when
+comparing two capacities. The last three questions use the batch
+parameters of Section~\ref{prevent}.
+
+\begin{question}[Second-order asymptotics]
+Does \(A(m,m+1)-(m-1)\) tend to zero? Does the same hold with
+\(m+2\) available names?
+\end{question}
+By \eqref{branches} the limit inferior of each difference is nonnegative.
+The open direction is to reduce the possible positive excess below
+the current \(1/2\). Strictness at every fixed size does not do so.
+A quantitative form of the forced-order argument would need to control
+cycles that only occasionally violate the equality conditions.
+
+\begin{question}[Minimal alphabet]
+Let \(s(m)\) be the least \(N\) for which \(A_N(m,m+1)=A(m,m+1)\),
+\(m\ge2\). Is \(s(m)\le m+3\) always? Is \(s(m)>m+2\) infinitely often?
+\end{question}
+The graph argument gives \(m+2\le s(m)\le2m+1\). The lower bound is first
+strict at \(m=9\). It is natural to count how many
+pages can simultaneously be absent from the large ring along an
+optimal cycle.
+
+\begin{question}[Transition to the large-expansion formula]
+Let \(M_*(m)\) be the least integer greater than \(m\) from which
+\(A(m,M)=M/(M-m+1)\) holds for every larger or equal \(M\).
+Does \(M_*(m)/m\) converge? Does equality for a single \(M\) imply
+equality for all larger capacities?
+\end{question}
+For \(m\ge2\), Theorem~\ref{far} gives
+\(M_*(m)\le\lceil(2+\sqrt3)(m-1)\rceil\). The constant comes from
+two consecutive groups for which neither boundary request is a gain.
+The bound is sufficient. Its necessity is unknown.
+
+\begin{question}[Finite budgets]
+Determine \(F(j)\) in the remaining residue classes of
+Corollary~\ref{residue}. Can the period of the first differences of
+\(F\) be bounded by a polynomial in the two capacities?
+\end{question}
+Theorem~\ref{qone} settles \(q=1\) for all residues and gives the
+exact initial interval even below the large-expansion threshold.
+Theorem~\ref{transfer} treats every budget algorithmically.
+The period bound following it depends on the number of states.
+The exact recurrences of Theorem~\ref{periodic} start earlier than
+the full-vector identities used to certify them.
+
+\begin{question}[Exact computation]
+Can the exact adjacent value be computed in time polynomial in \(m\)? Can one compute \(A(m,M)\) in time polynomial in \(M\) for arbitrary capacities?
+Is there always an optimal cycle with only polynomially many small
+misses, and can one optimize its order without listing all matchings?
+\end{question}
+The general construction gives a lower bound with polynomial period. The denominators in Theorem~\ref{finite} rule out a constant
+two-admission ansatz even at very small sizes.
+
+\begin{question}[Finite optima]
+For every \(m<M<N\) with \(A_N(m,M)>1\), does a reachable cycle
+realize this ratio, or can a finite path strictly beat every cycle?
+\end{question}
+Lemma~\ref{cycles} gives precisely these two possibilities. A positive
+margin in \eqref{margin} excludes the second one in the certified cases.
+
+\begin{question}[Structure of optimal words]
+For FIFO with more than \(M+1\) names, which optimal periodic
+orbits can use every name recurrently? For clear CLOCK, can optimal cycles be chosen to
+have just one persistent page when \(m\) is odd and large?
+\end{question}
+Theorem~\ref{scanclass} characterizes optimal FIFO scans for every
+pair. Theorem~\ref{advance} describes all optimal periodic words
+on the minimum alphabet and Corollary~\ref{fraction} determines
+the largest possible fraction of losses. The moving-page construction for
+CLOCK gives a lower bound without assuming optimality.
+
+\begin{question}[Other admission rules]
+Is \(A^{1,1}(m,m+1)=m/2\) for all \(m\ge2\)? For \(d>C\), when
+does the saturated rule attain \(M/d\)? Which pair maximizes
+the ratio at intermediate credits \(0<b<C\)?
+\end{question}
+Theorem~\ref{markedbest} settles the one-bit maximizing pair and
+Theorem~\ref{sat} gives the exact extremum at all higher caps.
+Proposition~\ref{finitepositive} answers the first question through
+\(m=6\). Repeating a joint request can saturate both arrivals. On a
+gain the same repetitions can change the small victim, as the
+construction of Theorem~\ref{sat} illustrates.
+
+\begin{question}[Prices and service]
+Can the eventual slope in Theorem~\ref{envelope} be calculated
+directly from the capacities, without the colored graph? Can
+one bound the number of changes of optimal branch? How do service
+overlap and synchronization change the serial bound?
+\end{question}
+Theorem~\ref{pricecase} exhibits an irrational change point.
+Section~\ref{costmodel} gives an additive service model. A hierarchy
+can make even the price of a single page depend on recent requests,
+as the secondary-cache experiment illustrates.
+
+\begin{question}[The onset of overflow]
+For which \(E>k\) can fixed local hit marks guarantee the sharp
+unordered rank bounds together with inclusion between \(k\) and
+\(2k\) frames?
+\end{question}
+The fixed-bit ring works for \(E\le k\). Theorem~\ref{incompat}
+rules out \(E\ge3k+1\) even if the retention guarantee is dropped.
+What is the threshold for adjacent capacities?
+
+\begin{question}[Maintenance with an auxiliary summary]
+If a hit may update one extra word in a summary of \(s\) bits, what
+boundary cost is necessary for exact Batch CLOCK as a function of
+\(s,d,k,w\), allowing deferred reconstruction?
+\end{question}
+Theorem~\ref{th:probe} treats \(s=0\).
+Proposition~\ref{index} gives matching orders for eager recovery
+in a sparse regime with a one-word summary. The two tasks differ
+when a policy can answer just the next victim query.
+
+\begin{question}[Finding a covering center]
+For fixed unequal \(a,b>0\), can one encode and decode a batch permutation in polynomial time using \(\log_2(d!/V)+O(\log d)\) bits without exponential advice? Corollary~\ref{th:cover} proves existence. It leaves the computational cost of locating a center unresolved.
+\end{question}

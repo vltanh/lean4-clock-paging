@@ -1,0 +1,211 @@
+\section{Starting the constructions from empty caches}\label{preparation}
+
+Order periodicity by itself gives no information about reachability.
+Here we construct the prefixes on the same alphabet. A useful way to
+do so is to work backwards from the desired order. We first arrange
+a state with all common pages marked. One round removes those marks. Two or three further rounds bring the hands to the desired positions.
+
+\subsection{An inverse round}
+Use \(n\) for the smaller size in this subsection, of either parity.
+All large indices include the private slot. A list records the current
+small position of each large page, with 0 for the private page.
+Write \(F\) for the desired output permutation of one transition, with its private page at \(s\in\{1,2\}\). The input has its private page at 1. Put \(v=n+1-s\). Its two victims are at \(v,n+1\), holding small positions \(1,t\) respectively. Mark them and a set \(H\subseteq\{2,\ldots,v-1\}\). Require all small bits set before the first joint. This joint evicts the head and replaces the large private page. Touch small positions \(2,\ldots,t-1\) of the old list. Their large positions must all belong to \(H\). Denote the two successive joint arrivals by \(V_1,V_2\). The next joint skips those positions. Follow the missing page until the first private eviction on the second turn, at \(v\).
+
+Let \(y_1<\cdots<y_k\) be the nonempty complement of \(H\) within \(2,\ldots,v-1\). Tracking replacements gives the following destinations.
+
+{\small\centering
+\begin{tabular}{@{}ll@{}}\toprule
+Input & Output index \\ \midrule
+$V_1,V_2$ & $s+2, s+1+y_1$ \\
+$i\in H$ & $s+1+i$ \\
+$y_i$ for $i<k$ & $s+1+y_{i+1}$ \\
+$y_k$ & $3-s$ \\
+Old position $n$, only if $s=2$ & 3 \\
+\bottomrule\end{tabular}\par}
+
+The first pass moves each pending page to the next clear position. After \(v\) there is only one additional clear position if \(s=2\), and none otherwise. The second pass then advances each pending value once more. All small pages have now been hit, including survivors in \(H\) during the second pass.
+
+To invert, require \(F_{s+1+y_1}=n\) and set \(t=n+1-F_{s+2}\). Assign each surviving input index with destination \(p\) the value \(F_p+t\) reduced to \(1,\ldots,n\). Supply the two victims and the private slot as above.
+To see the change of labels in the last step, the small order after
+the two admissions is the old list from \(t+1\) to \(n\), followed
+by the first arrival, old positions \(2,\ldots,t-1\), and the second
+arrival. In particular, when \(t=2\) the two new labels are \(n-1,n\).
+
+\subsection{Targets for both parities}
+The target \(F\) has its private page at 2. For even \(m\) it is the
+list \(X\) of Section~\ref{stationary} at \(n=m\). For odd \(m\ge13\)
+it is \(J\) or \(I_M\) from Section~\ref{odd}. Change from active
+to actual small labels by replacing the star by 2, leaving 0 and 1
+unchanged, and increasing every other label by one. In the inverse
+round use \(n=m\) for both parities. The first inversion has \(s=2\)
+and all later ones have \(s=1\).
+Starting from \(F\), invert the following sets in the order shown. Use the opposite order to play the rounds.
+
+{\small\centering
+\begin{tabular}{@{}llll@{}}\toprule
+$n$ & First $H$ & Second $H$ & Third $H$ \\ \midrule
+6 & 2, 4 & 2, 3, 5 & \\
+8 & 2, 4, 6 & 2, 4, 5 & 2, 3, 4, 6 \\
+10 & 2, 4, 5, 6, 7, 8 & 2, 3, 4, 6, 8, 9 & \\
+$n\ge12$ & 2, 4, 6, 7, 8, 9, 10 & 2, 3, 4, 6 & \\
+\bottomrule\end{tabular}\par}
+
+Here are the details of the uniform row. The two paths of
+Section~\ref{stationary} give
+\[
+            (F_4,F_6,F_8,F_{10})=(m-1,m,m-3,m-2).
+\]
+The entry at 14 is \(m-4\), except at \(m=12\) where that entry is at 1.
+At \(m=13\) position 14 is supplied by \(X_1\) in \(J\).
+The first inversion places the arrivals at 4 and 6, and sends positions
+3, 5, 7 to 8, 14, 10 respectively (8, 1, 10 at \(m=12\)).
+Thus the predecessor \(G\) has
+\[
+                      G_3=m-1,\quad G_5=m-2,\quad G_7=m .
+\]
+In the second inversion the arrivals go to 3 and 7, and position 3
+goes to 5. Both rounds have \(t=2\). The earliest predecessor \(K\)
+therefore has \(K_3=m\).
+
+For \(m=6,8,10\) direct substitution in the inverse map gives
+successive values of \(t\) equal to \((2,2),(2,2,2),(2,4)\), respectively.
+In the last case the skipped labels 2 and 3 occur at marked positions
+8 and 3. In each small row \(K_2=m\).
+
+\subsection{One fully marked round}
+Let \(j\in\{2,3\}\) be the index of \(m\) in \(K\), and set
+\(v=m+2-j\), \(t=m+1-K_{j+1}\). Use Lemma~\ref{prepare} with
+victim labels \(1,t\) at \(v,v+1\). Give every other common position \(i\)
+the label \(K_{D(i)}+t\), reduced to \(1,\ldots,m\), where
+\[
+ D(i)=\begin{cases}
+ j+i & 2\le i<v,\\
+ i-v & i>v+1.
+ \end{cases}
+\]
+These are precisely the remaining labels, since the two omitted
+common destinations \(j,j+1\) correspond to the victims.
+The first joint replaces the private head. Hit original small
+positions \(2,\ldots,t-1\), make the second joint, and chase the missing
+name. The second search passes all old common pages. On the return
+turn it first displaces the first arrival and ultimately the hand stops
+at \(v\). Reading from \(v+1\) gives a private head, then the old
+positions above \(v+1\), then the second and first arrivals at \(j,j+1\),
+then the remaining survivors. This is \(K\). Only the pages at large
+positions \(2,\ldots,j\) may lack their small marks, and each is marked
+in the first forward round. Play the inverted rounds in reverse order.
+
+This proves reachability for all the targets in \eqref{branches}.
+The orders and bits recur up to relabeling. The one missing name can be
+chosen anew at every large miss within the original alphabet. The
+preparation has fixed cost, so repetition proves the lower bounds.
+
+\subsection{How quickly the ratio can grow from empty}
+The physical-slot operation in Lemma~\ref{prepare} makes the
+preparation cheap in small misses even for a large permutation.
+This gives a joint limit in the capacity and the miss budget.
+
+\begin{corollary}[Finite warm-up]\label{warm}
+Let \(M=m+1\) and \(m\ge13\). Even if restricted to \(m+2\) names,
+for each \(j\ge0\) there is a word with \(G_m=j\) and
+\[
+          G_M\ge(m-2)(j-6m-14)_+ .
+\]
+For even \(m\ge6\) one can use \(m-1\) in place of \(m-2\).
+Consequently \(F(j)/(mj)\to1\) whenever \(m\to\infty\) and
+\(j/m\to\infty\), also for the restricted maximum.
+\end{corollary}
+\begin{proof}
+In Lemma~\ref{prepare} the first two scans cost at most \(2M\)
+small misses. Clearing takes one, membership at most \(m\), the
+permutation at most \(m+\lfloor m/2\rfloor+2\), and the last
+admission followed by \(Q\) at most \(m\). The marked round and
+at most three further rounds cost at most eight. Altogether the
+initial small count \(j_0\) is at most \(6m+13\). The number of
+requests for preparation is \(O(m^2)\), since each exchange uses at
+most \(m\) requests and the bounded number of rounds uses \(O(m)\).
+
+Each subsequent round has two small misses and at least \(2m-4\)
+large misses. Indeed the even rounds have \(2m-2\). In the odd
+schedules a D round costs one extra pass and at most one further
+pass for a skip. A B round pays at most two extra passes, since
+a correction following a D skip precedes the next skip. Take
+\(\lfloor(j-j_0)/2\rfloor\) full rounds when \(j\ge j_0\).
+Use any absent small name for a possible last miss. For smaller
+budgets stop during preparation. This gives the stated bound.
+The upper estimate in Theorem~\ref{adj} yields the limit.
+\end{proof}
+
+
+\subsection{Initial values}\label{bases}
+We include explicit small witnesses to make the proof of the uniform
+result independent of any computed upper bound. In Table~\ref{literal}
+each digit denotes one page. Read split strings without a break.
+The order and miss columns give the small and large entries in that
+order. At both block boundaries all bits are clear except for large
+positions 3 and 4 at \(m=5\), which are marked. Matching the orders
+position by position gives a permutation after extending the bijection
+to unused names. Apply its successive powers to the displayed block.
+
+\begin{table}[ht]
+\caption{Literal prefixes and first copies of repeating blocks.}\label{literal}
+\centering\footnotesize\setlength{\tabcolsep}{3.3pt}
+\begin{tabular}{@{}clllll@{}}\toprule
+\(m\)& Prefix & Block & Before & After & Misses\\ \midrule
+2&011023&32201&23, 013&01, 321&2, 3\\
+3&012032121304&0401123&104, 1234&423, 4013&2, 4\\
+4&012332104105&4540112302350541&4105, 01235&0523, 25413&8, 20\\
+ & &1234230554411023&&&\\
+5&0123405123415001&23461223350&23461, 345061&46150, 612350&2, 9\\
+ &5633512443200561&&&&\\ \bottomrule
+\end{tabular}
+\end{table}
+
+For \(m=7,9,11\) we give a shorter description in terms of positions.
+Use \(A,B\) as digits for 10, 11. Start each group of Table~\ref{small}
+at the displayed input with a private head and all common marks,
+as in Lemma~\ref{prepare}. In the other rows hit small positions
+\(1,t\) and the pages in large positions \(H\).
+Request the missing large name, hit the original small positions
+\(2,\ldots,t-1\), and request the missing large name again. In the
+row with a dagger hit this second arrival immediately after its
+installation. Chase missing names until the small set is contained in
+the large ring. Every row costs two small misses.
+
+\begin{table}[ht]
+\caption{Short order calculations. Rows below a short horizontal rule repeat
+within their group. The last column counts large misses.}\label{small}
+\centering\small
+\begin{tabular}{@{}rlcclc@{}}\toprule
+\(m\)& Input & \(t\)&\(H\)&Output&Misses\\ \midrule
+7&07325614&4&all&07436512&8\\
+ &07436512&2&2&03657214&12\\
+ &03657214&4&2,4,6&03467125&10\\
+\cmidrule(lr){2-6}
+ &03467125&2&\(\varnothing\)&05367124&12\\
+ &05367124&2&\(\varnothing\)&05267314&12\\
+ &05267314&4&3,6&03475126&11\\
+ &03475126&2&\(\varnothing\)&03467125&12\\ \midrule
+9&0397246815&5&all&0957426813&10\\
+ &0957426813&3&2,6&0576924813&15\\
+ &0576924813&3&3,5,6,7&0579426813&13\\
+\cmidrule(lr){2-6}
+ &0579426813&3&3,6&0579426813&15\\ \midrule
+11&0B59A4378216&6&all&0B65A3498127&12\\
+ &0B65A3498127&2&\(2^\dagger\)&065AB9438127&18\\
+ &065AB9438127&2&5,7,8&065AB4398217&17\\
+\cmidrule(lr){2-6}
+ &065AB4398217&2&5&065AB4398217&19\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The table can be checked by exchanging the pending name with each
+unmarked occupant and passing each marked occupant once. The output
+large bits are zero. The first row of each group leaves just the small
+tail clear, and the next row hits it at large position 2.
+All other rows leave every small bit set. For example, in the repeating
+nine-frame row the private head is replaced first, and slots \(3,6,9,10\)
+are passed on the first turn. The hand stops on the second visit to
+9, giving \(10+9-4=15\) replacements. The three repeating costs are
+\(47/8,15/2,19/2\), respectively.

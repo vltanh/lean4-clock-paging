@@ -1,0 +1,24 @@
+\section{Two policies with sharp guarantees}\label{sec:policies}
+Let \(\U\) reveal only the touched set and \(\F\) the first occurrence of each name, leaving a blank at repeats. The optimum at every capacity is as follows.
+\begin{center}
+\small\setlength{\tabcolsep}{3pt}\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Summary & Retention error \(a\) & Staleness error \(b\)\\
+\midrule
+\(\U\) & \(\min(k-1,E-1)\) & \(\min(k-1,E-1)\)\\
+\(\F\) & \(\min(k-1,\max(0,E-2))\) & \(\min(k-1,\lfloor(E-1)/2\rfloor)\)\\
+\bottomrule
+\end{tabular*}
+\end{center}
+For \(\U\) choose the decreasing key order as the matched priority order. All permutations of \(\min(k,E)\) names are compatible. Any ordering attains both bounds. For \(\F\), Theorem~\ref{th:h} gives the lower bounds. Order by decreasing first appearance. A page displaced toward the back by a repeat has at most \(E-2\) names first seen between its first and last requests. A page displaced toward the front crosses names requiring an occurrence both before its first and after its last request. There are at most \(\lfloor(E-1)/2\rfloor\) such names. By Theorem~\ref{th:main} each row is attained by one inclusive family for all capacities, including \(k<E\).
+
+\subhead{Implementation distinction}The general construction may store exact recency during the current batch. The following one-bit rings have the same membership decisions as the matching construction with the corresponding tie orders when \(E\le k\), since no touched page can then be evicted in its batch. For \(E>k\) they retain inclusion but may lose the sharp staleness bound.
+\subsection[Batch CLOCK]{Batch CLOCK \(\B\)}
+Evict by oldest last batch, then smallest key. Use a circular list with a hand and one bit per frame. A hit sets the bit. On a full miss advance past marks without clearing them and evict the first clear page. If all are marked, evict the smallest resident key. Insert marked at the tail. Remember saturation until the next boundary.
+
+At a boundary, append the marked pages to the tail in increasing key order and clear their marks. Preserve the relative order of untouched pages. The clear subsequence stays ordered since a hit can only remove a member and an arrival is marked. The boundary restores the entire order. This realizes the common priorities and obeys \(\U\).
+
+\subsection[The first-touch ring]{The first-touch ring \(\T\)}
+Keep an untouched prefix and a marked suffix. On a clear hit, move the page to the tail and mark it. Ignore marked hits. On a full miss evict the head if clear, otherwise evict the \emph{tail}. Always append arrivals marked. A boundary resets the marks without reordering.
+
+Give each name its latest batch and first position in that batch. The ring is increasing in this pair. Before saturation, touched pages cannot be evicted. After \(k\) distinct touches, the first \(k-1\) distinct names remain in place for the rest of the batch. Any reloaded tail page first appeared after them. For eviction put older batches first in increasing pair order, then the current batch in \emph{decreasing} first-touch order. This common priority selects exactly the clear head or marked tail. The ring obeys \(\F\) and Lemma~\ref{lem:priority} gives inclusion.

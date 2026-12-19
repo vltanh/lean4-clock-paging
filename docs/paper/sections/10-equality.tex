@@ -1,0 +1,114 @@
+\section{Persistence of equality}\label{equality}
+Return to \(M=m+1\), \(m\ge3\), throughout this section. Use the
+integral rule in Lemma~\ref{charging}.
+
+Proposition~\ref{finiteupper} alone permits the supremum to be the upper
+bound. By Lemma~\ref{cycles} this requires a reachable cycle giving
+equality. Fix such a cycle and repeat it in both directions, using
+permutations of names when necessary. Every positive-cost cycle of
+interest advances both hands. All charged marks reach their endpoints,
+and the balance has zero potential difference per period.
+Every unit must therefore be assigned. More formally, the charging rules
+are periodic on this path. Counting their sources and destinations modulo
+the period shows that one unused unit would make the cycle inequality
+strict.
+
+\begin{lemma}\label{noloss}
+Every admission on an equality cycle is a joint with a common victim.
+Every tick sees exactly two private pages.
+\end{lemma}
+\begin{proof}
+First exclude losses. Any loss has \(R\le3\). If \(R\le2\) its mark has age at least \(M-2\). A common pass cannot be fully charged because the mark came from a loss. For \(R=1\) the age is already \(M-1\ge3\). A birth before the next tick has no second charge from a preceding joint, so it leaves slack even with a direct charge. For \(R=2\) the age is at least two. A birth without another tick again lacks a second charge, while after a tick its age is at least three and it has no direct charge.
+
+For \(R=3\) an early-birth charge is necessary. Let \(i\) be the joint needing this charge. If the loss occurs at \(i+1\), the released page is marked, so this requires \(m=3\) and position 1. Its new mark has age three and leaves slack as above. If instead the loss occurs at \(i+2\), all three release units could be used only if \(b_{i+2}=0\). That would force a full sweep following the full sweep at \(i+1\). All small pages would then be shared after at most two ticks, contradicting the two private pages there.
+
+Now every admission is a joint, and no victim can be absent since its cost \(2m\) would leave slack. The exceptional first tick of the early-birth rule cannot occur either. With three private pages it must remove one immediately. Otherwise the next tick has at least three private pages and no exceptional charge inside that interval, or at least four if another joint has intervened. Even including this first tick, the older private page has seen at most
+\((M-1)+2+1=M+2<2M\) ticks since birth. The younger has seen at most
+three, fewer than \(2M-1\). The newest one could be replaced then only if it was clear at the head, of cost \(2m-1>3\). Hence the early-birth exception is never needed and every tick has exactly two private pages.
+\end{proof}
+
+\begin{lemma}\label{marked}
+Every birth on the cycle is marked. Every common pass has two charges,
+one from the short interval of its page's admission and one from the
+very next admission, which is a zero-cost joint starting a long interval.
+\end{lemma}
+\begin{proof}
+A common pass can exhaust its two units only in the stated way, by
+Lemma~\ref{noloss} and the charging rule. In particular no short
+interval contains a common pass. A clear birth costs at least \(m-1\)
+and cannot receive a direct charge. It can occur only at \(m=3\), with
+cost two and age zero, following a zero-cost joint \(i\) with \(T_i\le M\).
+The clear victim is the most recent large installation.
+
+If it was a gain, the gain marked the victim in the small ring, forcing a full sweep at \(i+1\). Thus \(x_i\) needs a common hit and survives the sweep. Its mark cannot end at a common pass with both charges, since \(b_{i+1}=2\). Nor can it end at a birth of cost above two, as it has no direct charge. The first search at \(i\) installs \(x_i\) at tick 1 or 2 (the marked victim is at \(M\) and there is at most one other private mark). The two private births cannot be removed before tick \(\min(2M,T_i+M)\ge6\) from \(t_i\). Thus \(x_i\) would have age at least four before the next possible birth, a contradiction.
+
+If the last installation is the joint arrival itself, the small hand must skip both surviving pages to evict the clear tail. Both needed common hits after the reset. The search at \(i\) must have replaced the earlier private page, with no common pass and no gain. Thus it took a single tick at the head. The next large search meets a marked common page first, yet its interval cannot carry a long charge because \(b_{i+1}=2\). This also contradicts saturation.
+\end{proof}
+
+\begin{lemma}\label{cheap}
+There is no zero-cost joint \(i\) with \(T_i\le M\) and \(b_{i+1}\le1\).
+Consequently there are no common passes and every birth costs at most two.
+\end{lemma}
+\begin{proof}
+Suppose such a joint exists. Two consecutive full sweeps are necessary
+by the short-interval rule. In particular \(T_i\le M-1\), since tick
+\(M\) would pass the new private mark. The victims of \(i,i+1\)
+stay private until replacement. Neither can be replaced before tick
+\(2M-1\) counted from \(t_i\). An earlier third joint would give three
+private pages at a tick. Hence \(T_i+T_{i+1}\ge2M-1\).
+The marked page \(x_i\) survives the sweep at \(i+1\), and at least
+\(M\) ticks follow its installation before the next possible birth.
+Its mark must end at a common pass. Lemma~\ref{marked} forces
+\(b_{i+1}=0\) and \(T_{i+1}>M\).
+
+All \(m-1\) other small pages must receive gains between the two sweeps. Indeed a common hit on a survivor would force another common pass in the following long interval. The next victim itself is the last gain. So \(T_i=m\), with no passes. The first \(m\) slots supplied the joint and the gains. Neither private birth can now be replaced before tick \(2M\), so \(T_{i+1}=M+1\). This interval passes the first private mark and the mark on \(x_i\), then installs \(x_{i+1}\) at tick 3. The third slot holds a surviving gain and no further common pass is possible.
+
+The victim at \(i+2\) is marked after a long interval, so another full sweep is necessary. The arrival \(x_{i+1}\) cannot yet have had a gain. It must have been hit while shared and it survives the sweep. Its mark cannot take a direct charge since \(T_{i+1}>M\). A common pass would leave slack, and a later birth would have age at least \((M+1)-3+1=M-1\ge3\), also leaving slack. This excludes the short rule with a cheap successor.
+
+By Lemma~\ref{marked}, every common pass would require just the
+short interval now excluded. The third charge to a birth would also
+require such an interval, since losses have already been excluded.
+\end{proof}
+
+\begin{proposition}\label{rigid}
+If \(m\ge3\) and \(A(m,m+1)=m-1/2\), then \(m=5\).
+\end{proposition}
+\begin{proof}
+As all births are marked and cost at most two, both victims of
+\(i,i+1\) remain private until at least tick \(2M-2\) from \(t_i\).
+Lemma~\ref{noloss} and Lemma~\ref{twointerval} give
+\[
+                     2M-2\le T_i+T_{i+1}\le 2M .
+\]
+A short interval cannot end with a full sweep. Its arrival would need
+a common hit, would survive, and could next become private at age at
+least \(2M-2-3>2\). Indeed a search passes at most two private marks
+and no common marks, so installation occurs within three ticks, and
+the common hit cannot be passed.
+
+The marked victim after a short interval must therefore have received
+its last mark before the interval. Otherwise its small bit would be
+set, necessitating a full sweep. Its age is at most two, so the short
+length is at most two. Two short intervals total at most four, and two
+long ones total more than \(2M\). Thus the intervals alternate.
+
+Pair a short interval with the following long one. At the start of the
+pair the two victim slots are distinct. The second retains its mark
+throughout the short interval. Hence the sum of the two costs is at
+least the short length plus one. By \eqref{account} the average cost
+is exactly one per admission. Every short length is therefore one,
+and the two victims occupied the last two large positions when the
+pair began.
+
+Immediately before this pair the large hand points at a clear private page. Indeed the single tick must replace a private page to make space for the next birth. The other \(m\) slots are shared. Only the last two can be marked, as any other mark would require a common pass before the next pair. The first admission follows a long interval. Its victim was marked
+within the last two ticks or after the last inspection of its slot.
+Since this slot was inspected during the long interval, a subsequent
+common hit set the small bit. The first admission therefore makes a
+full sweep and clears all small bits. The second admission evicts the second small page. Passing a surviving page would require a hit in the single-tick interval, marking it in the large ring and forcing a common pass during the following long interval.
+
+The resulting update is a round with two victims and no marked survivors. Here is a direct description. Index the \(m\) shared large positions from 1 after the private prefix. Write \(X\) for the first \(m-2\) of them. After the first joint the second joint starts at \(X\). The hand replaces all of \(X\), clears the two private marks, replaces the first joint arrival, replaces all of \(X\) again and replaces the first private page. Each common eviction must be requested next among large misses, since only one small page is absent and an earlier joint would create a third private page. At the next pair the two new arrivals occupy large positions 2 and 3 and small positions \(m-1,m\). An old position \(j<m-2\) of \(X\) moves to \(j+3\) and the last goes to 1. Small positions of survivors decrease by two.
+
+For \(m=3,4\) shared position 3 is already a required victim position
+but holds small position \(m>2\). Now take \(m\ge6\).
+One of the progressions starting at 2 and 3 with step three reaches \(m-1\) or \(m\) directly, without wrapping. If the starting position is \(p\) and the target is \(q\), after \((q-p)/3\) updates the small position is \(m+p-3-2(q-p)/3\). For \(p=3\) this is at least \(m/3+2\), and for \(p=2\) at least \((m+1)/3\). Both exceed two for \(m\ge6\). The page is now a mandatory large suffix victim but is outside the first two small positions. This contradiction proves strictness.
+\end{proof}

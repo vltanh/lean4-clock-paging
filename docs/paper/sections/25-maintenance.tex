@@ -1,0 +1,169 @@
+\section{The cost of fixed local marks}\label{sec:exact}
+Suppose each resident has a fixed physical bit on a full-cache interval of hits. The only hit effect is to set that bit idempotently. A request counter independent of identity is allowed. There is no log of affected words. Maintenance may compute arbitrarily at a boundary, including resetting flags, with each page retaining its physical location. Reading or writing a word probes at most \(w\) flags. Both the location and the hit operation are fixed while a page is resident. Only the bits convey identities to maintenance. In particular, a boundary cannot see the last name for free. There is no lookahead. The question is how much work is necessary even if no eviction is imminent.
+
+\begin{theorem}[Probes for exact Batch CLOCK]\label{th:probe}
+Let \(k\ge3\), \(E\ge2\). On a full cache, every completed batch \(z^E\) requires probes covering at least the \(k-1\) flags other than \(z\) at its closing boundary. For any deterministic implementation there are arbitrarily long all-hit runs requiring at least \(\lceil k/w\rceil\) word probes at \emph{every} boundary.
+\end{theorem}
+\begin{proof}
+Suppose the boundary on \(z^E\) leaves flag \(x\ne z\) unprobed. Compare A, which substitutes \(x\) for the first \(z\), with B, which leaves this batch alone. All probed words agree, even for adaptive probes. At the start of the next batch only the physical bit of \(x\) can differ. Give A the batch \(y^E\) and B the batch \(xy^{E-1}\). Both set the same bit of \(x\) across the two batches, so their states coincide. Here a flag left unprobed must still receive hits at its fixed location until probed. We exhibit incompatible required outputs.
+
+If \(z<x\), take \(y=z\). In A, \(x\) is older than \(z\). In B they tie and \(z\) is smaller. After \(k-1\) distinct fresh requests, \(x\) is absent only in A. If \(x<z\), use a third resident \(y\). In A, \(x\) precedes \(z\) by key. In B, \(z\) is older than both \(x,y\). Now \(k-2\) fresh requests suffice. In both cases a final request to \(x\) distinguishes the histories.
+
+The first flag word probed is independent of the repeated name, since only the flag contents can reveal it. Choose \(z\) from this first word. The other \(k-1\) flags must also be covered. Iterate the choice from each resulting state. Determinism produces an ordinary fixed input for any desired number of batches.
+\end{proof}
+
+\subsection{A lower bound from accuracy alone}
+A policy might choose different tie rules to avoid the distinguishing continuation in the preceding proof. Under the same physical bit restriction, a narrow rank interval itself forces repeated work.
+
+\begin{theorem}[Probes for a rank guarantee]\label{th:band}
+Suppose~\eqref{eq:band} holds for every prefix, \(E\ge2\) and \(r=a+b+1<k\). Set
+\[
+ q=\max\{2,\lceil(r+2)/E\rceil\}.
+\]
+There are arbitrarily long full-cache hit streams on which every aligned group of \(q\) batches requires at least \(\lceil(k-r)/w\rceil\) word probes in its \(q-1\) internal boundaries.
+\end{theorem}
+\begin{proof}
+Pick \(r\) distinct residents as fillers. In each group of \(qE\) requests use every filler in the interior positions and no other name. Duplicate the second request in the first position and the penultimate request in the last position. This works since \(qE-2\ge r\). Suppose an outside resident \(x\) has its flag unprobed at all internal boundaries.
+
+Replace just the first request by \(x\) in one history and just the last in another. Neither change removes any filler mark from its batch. During the intervening boundaries the only possible difference is the unobserved flag. By the last request both histories have set it. The states before the final boundary are therefore identical.
+
+Append \(k-a-1\) fresh names. The late occurrence of \(x\) now has rank \(k-a\), forcing residence. The early occurrence has rank \(1+r+k-a-1=k+b+1\), forcing absence. This contradiction applies to each of the \(k-r\) outside flags. Repeating the filler group proves the assertion.
+\end{proof}
+
+\subhead{Consequence}For the unordered optimum with \(E\ge2\) and \(k\ge4E\), take \(a=b=E-1\). Then \(q=3\) and \(k-r>k/2\). Even on a stream without misses, any such implementation must spend \(\Omega(\lceil k/w\rceil)\) probes per batch on average. The result concerns fixed local marks. A hit that updates a list, a summary or a second word may convey extra information.
+
+\subhead{Scope of the model}The mapping from resident to bit must stay fixed on the hit stream. If a boundary could silently reassign an unexamined bit to another resident or redirect subsequent hits to a new bank, the two histories need not coalesce. Both lower bounds allow arbitrary auxiliary state derived from earlier probes. They do not require the policy to reconstruct an explicit list of marks, and they impose no cost on computation between probes. Inclusion alone does not imply either lower bound. For example, a common fixed key order suffices for inclusion but can retain old pages indefinitely.
+
+\subhead{Cost of an explicit order}A separate lower bound applies when the boundary must also materialize the canonical ring of \(\B\). Use constant batches to put all keys in decreasing order, then touch \(d\ge3\) of them in a single batch. Their relative cyclic order is reversed in the new sorted suffix. For each of its first \(d-1\) keys the new successor is the next larger marked key, which cannot have been its old successor. This forces at least \(d-1\) link changes in a direct successor representation. The claim concerns representations that maintain these links explicitly.
+
+\subsection{Why sharp staleness fails on overflow}\label{overflow}
+Keep the fixed local bit rule on hits. Allow arbitrary computation
+and auxiliary state on every miss and boundary. The two caches run
+independently, with synchronized boundaries. In particular one
+capacity cannot observe a miss at another. We allow a victim to
+depend on the incoming name.
+
+\begin{theorem}[Incompatibility on overflow]\label{incompat}
+For each \(k\ge2\) and \(E\ge3k+1\), no deterministic demand family
+in this model has both
+\[
+                S_k\subseteq S_{2k},\qquad S_k\subseteq L_{2k-1}
+\]
+after every prefix. Thus even the staleness half of the sharp
+\(\U\) guarantee is impossible together with inclusion for all
+capacities. For a single capacity both halves are attainable.
+\end{theorem}
+\begin{proof}
+Suppose both inclusions hold. Fill the larger cache with a set \(D\)
+of \(2k\) names and pad to a batch boundary using only \(D\).
+A complete batch of hits touching all of \(D\) leaves the same larger
+state in every order, including the outcome of boundary processing.
+Fix fresh names \(z_1,\ldots,z_{k-1}\). Let \(x\in D\) be the larger
+victim on \(z_1\) after such a batch. This prediction specifies an
+ordinary input for the given deterministic algorithm.
+
+In the test batch put any extra padding over \(D\) first. Request
+\(x\), then every other member of \(D\) once. The rank of \(x\) is
+now \(2k\), so the small cache excludes it. Let \(Y\) be its current
+set of \(k\) residents, all in \(D\). Finish the batch by requesting
+each member of \(Y\) once in arbitrary order and then \(x\).
+The specified part has length \(2k+k+1\). Now request
+\(z_1,\ldots,z_{k-1}\).
+
+All permutations of the \(Y\) hits give the same small state just
+before the miss on \(x\), by idempotence and commutativity at fixed
+locations. They consequently give the same final small set. If
+\(y\in Y\) survives, choose its hit first. Its final rank is
+\(1+(k-1)+1+(k-1)=2k\), a contradiction. Thus the final small
+set must contain \(x\) and all \(k-1\) fresh names. The larger
+cache evicted \(x\) on \(z_1\) and never saw it again.
+
+\subhead{One capacity}
+Close a segment of hits immediately before every miss and at each
+boundary. At closure, collect the marked set, move it to the newest
+end of the recency order in key order, and clear its marks. Place
+each miss in its own singleton segment, evicting the oldest page
+when necessary. At an intermediate prefix use the provisional order
+obtained by closing the unfinished hit segment. This changes no
+membership. Induction gives exactly the first \(k\) pages in order
+of decreasing last segment, breaking ties by key, since each
+reordering on hits involves only residents. Compared with true
+recency, a page can cross only others in its last segment. Every
+such set has size at most \(\min(k,E)\). This gives both errors at
+most \(\min(k-1,E-1)\). The segments depend on capacity, which is
+why this construction does not give a common priority order.
+\end{proof}
+
+For \(k=2\) the obstruction uses five names, two and four frames
+and a batch of seven requests. In particular faster boundary scans
+alone cannot extend the sharp guarantee to arbitrary overflow.
+Choosing \(E\) at most the smallest supported capacity is a
+sufficient design rule for the two rings of Section~\ref{sec:policies}.
+
+\subsection{One extra word and exact recovery of the marked set}
+There is a quantitative tradeoff if maintenance must recover the
+entire marked set eagerly. Consider an all-hit batch with initially
+clear flags and at most \(d\) touched residents, \(1\le d\le k\).
+Each hit may also update one \(s\)-bit summary word, \(s\le w\).
+Only that word and the physical flags carry information from the
+batch. Count probes of packed flag words, with computation free.
+The task here ends with reporting the touched set. Relinking or
+resetting it can require further work.
+
+\begin{proposition}[Eager recovery]\label{index}
+For batches allowing \(d\) distinct hits, worst-case exact recovery
+with \(t\) probes requires
+\[
+        \binom{k}{d}\le 2^s\sum_{i=0}^{d}\binom{tw}{i}.
+\]
+One can achieve \(O(d+(k/w)2^{-s/d})\) probes. If
+\(k2^{-s/d}\ge 4dw\), the optimal order is
+\(\Theta((k/w)2^{-s/d})\).
+\end{proposition}
+\begin{proof}
+Use one fixed-length input per \(d\)-set, padding with repeats.
+Record the summary and concatenate the replies to the probes,
+padding to \(tw\) bits. Record only the original values on first
+reads, using zeros for repeated positions. Earlier replies and any
+writes are known to the decoder, so adaptation is harmless. At most
+\(d\) recorded positions are one. Distinct sets require distinct
+records. In the specified range,
+\(\binom{k}{d}2^{-s}\ge(k2^{-s/d}/d)^d>2^d\), so \(tw\ge d\).
+Use \(\sum_{i\le d}\binom{tw}{i}\le(e tw/d)^d\) for the lower
+bound. The last inequality follows by weighting the binomial
+expansion by powers of \(d/(tw)\).
+
+If \(s<2d\), scan all words. Otherwise use nearly equal contiguous groups. Set
+\[r=\min\{k,\lfloor(d/e)2^{s/d}\rfloor\}.\]
+Here \(r\ge d\) is the number of groups. Encode the set of occupied groups by
+its index among subsets of size at most \(d\). The same binomial
+estimate gives at most \(2^s\) choices. A hit decodes, adds its
+group and reencodes in that word. Inspect just the occupied groups,
+using \(O(d+dk/(rw))\) probes. If \(r=k\) the summary itself
+determines the answer. These are probe bounds and make no
+constant-time claim for enumerative encoding.
+\end{proof}
+
+The upper bound assumes a known sparsity limit. A separate overflow
+code, obtained by reserving one summary bit when available, permits
+a full scan beyond that limit. The counting lower bound requires
+explicit recovery. A policy that defers decisions and reports only
+a victim need not solve that task.
+
+
+\subsection{Implementation costs}\label{sec:implementation}
+Assume a directory mapping names to stable frame numbers and an existing doubly linked list of frames. Count replacement work separately from directory operations. The following bounds concern the inclusive policies of Section~\ref{sec:policies}. The general construction in Section~\ref{sec:lift} can use additional transient storage.
+
+\subhead{Packing the unordered marks}At a boundary let \(d\) of \(s\le k\) residents be marked. Count set bits in a packed vector of \(\lceil k/w\rceil\) words. If \(4d\ge s\), walk an ordered directory and append each marked frame to the tail in key order. Otherwise enumerate the set bits by trailing-zero counts. Sort up to 128 frame indices by their keys in a bounded buffer. For larger sparse sets, detach the marked nodes and radix sort their 32-bit keys using four stable byte passes. Reuse next links to chain buckets. Two arrays of 256 32-bit indices take 2 KiB of scratch. Append the sorted nodes and clear their marks.
+
+All branches preserve the untouched subsequence and append the same sorted suffix. They implement exactly the boundary operation of \(\B\). The thresholds are engineering choices. For fixed-width keys, constant-time population count and bit scan, the work is \(O(\lceil k/w\rceil+d)\). Variable-width keys of \(h\) bits cost \(O(\lceil h/8\rceil(d+256))\) in the radix branch. Keep minimum-key access available for saturation.
+
+Over \(N\) requests with \(F\) misses, there are at most \(F+2N\) victim and hand visits. Until the last unsuccessful circuit of a batch, each passed mark lies behind all remaining clear nodes and is skipped at most once. The last circuit can see each mark once more. A sentinel avoids further circuits. Charge each mark to its establishing request. Since \(\sum d\le N\), over \(P\) boundaries the work is
+\[
+                   O(N+P\lceil k/w\rceil).
+\]
+Theorem~\ref{th:probe} matches the scan term, even on sparse batches. A dense batch may still move \(k\) nodes. The bound needs stable indices, list links and the specified directory operations.
+
+\subhead{Moving the work to first hits}For \(\T\), the only bitmap operations are test, set and reset-all. A clear victim's bit starts clear. A marked victim's slot immediately receives another mark. Thus no individual deletion is needed. An ordinary packed vector gives \(O(\lceil k/w\rceil)\) reset. The barrier representation of Hagerup~\cite{hagerup} gives worst-case constant time for all three operations when an index fits a half-word. The prototype uses \(\lceil k/64\rceil\) words and a 32-bit barrier. Reset changes only the barrier.
+
+This version can change other words on a hit and relink a frame. It falls outside the local-bit lower bound. Generating the common batch signal locally also requires a counter update per request. The reported space excludes the directory and existing ring.

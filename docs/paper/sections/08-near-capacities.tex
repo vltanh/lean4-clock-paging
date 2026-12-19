@@ -1,0 +1,78 @@
+\section{Nearly equal capacities}\label{nearsec}
+\begin{theorem}\label{near}
+Set \(L=d+1,\ n=\lfloor m/L\rfloor,\ r=nL\). If \(n\ge3\), then
+\[
+ \frac{2r-3}{d}\le A_{M+1}(m,M)\le A(m,M)\le 1+\frac{2(m-1)}d .
+\]
+The interval has width at most \(3+1/d\). If \(M=m+h\) with \(1\le h=o(m)\), the clear CLOCK ratio is asymptotic to \(2m/(h+1)\), twice the leading term for FIFO.
+\end{theorem}
+The upper bound is \eqref{crude}, and \(m-r\le d\) gives the width. We build a repeating lower witness on \(M+1\) names. First use small size \(r\) and large size \(r+d-1\). We will add the remaining slots at the end.
+
+\subsection{A round with two visits to shared slots}
+Let \(s=r-d\). In large hand order take \(P,X,D\), lists of lengths \(d-1,s,d\). The prefix \(P\) is private and clear, and \(X,D\) together are the small residents. Mark \(D\) and positions \(H\subseteq\{1,\ldots,s\}\) of \(X\), leaving the rest clear. All small bits must be set. We arrange below that these conditions can be met by common hits.
+
+Request the currently missing large name \(d\) successive times, updating it each time. Denote these arrivals by \(V_1,\ldots,V_d\). All are joint misses since the first \(d-1\) large victims are private. In the small ring the first miss clears all marks and replaces the head. Hit selected survivors immediately afterward to skip them on later misses. Our orders will ensure these survivors belong to \(H\) and the \(d\) small victims are precisely \(D\).
+
+At the last search the large order is \(X,D,V_1,\ldots,V_{d-1}\), with \(V_d\) pending. Whenever a large eviction removes a small resident, request that victim next. Each such request is a gain. The first pass replaces the clear positions of \(X\) and clears the rest and \(D\). The hand replaces \(V_1,\ldots,V_{d-1}\), then all of \(X\), then \(D_1\). Only this last victim is outside the small ring. Thus
+\[
+ \Delta G_r=d,\qquad \Delta G_{r+d-1}=(d-1)+(s-|H|)+(d-1)+s+1=2r-1-|H|.
+\]
+
+\subsection{An order preserved by the round}
+The new private prefix is \(D_2,\ldots,D_d\). All large bits are clear. All small survivors were requested in the second pass or earlier. All arrivals were requested again as well, except \(V_d\) when every position of \(X\) was marked.
+
+Describe the common suffix by a permutation \(F\) of current small positions, numbered from one. In the small ring replace positions \(1,3,\ldots,L\), skipping position 2. Old surviving positions change by
+\[
+ S(2)=r-L+2,\qquad S(p)=p-L\quad(p>L).
+\]
+The arrivals occupy \(r-L+1,r-L+3,\ldots,r\) in order.
+
+For the large ring let \(y_1<\cdots<y_k\) be the clear positions of \(X\). If \(k>0\), the new suffix places \(V_1,\ldots,V_{d-1}\) at \(2,\ldots,d\), and \(V_d\) at \(d+y_1\). For the old positions the destination map is
+\[
+ i\in H\mapsto d+i,\qquad y_j\mapsto d+y_{j+1}\ (j<k),\qquad y_k\mapsto1.
+\]
+Indeed each first-pass replacement copies the pending name into the next clear slot. The second pass shifts the resulting contents one further place, ending at \(D_1\). When \(k=0\) the new suffix is \(V_d,V_1,\ldots,V_{d-1},X\).
+
+\subhead{Choosing \(F\)}
+Use \(n\) rows of length \(L\), indexed by \(i=0,\ldots,n-1\). Put \(u_i=(n-1-i)L\), \(z_i=((1-i)\bmod n)L+2\). Form row \(i\) as
+\[
+ (z_i,\ u_i+1,\ u_i+3,\ldots,u_i+L),
+\]
+interchanging the first two entries only in row 1. The \(z_i\) supply the omitted second columns exactly once. The last \(d\) values are \(1,3,\ldots,L\). Mark \(H=\{2,L+2\}\). The second of these contains small position 2, allowing the skip.
+
+The arrivals fill large positions \(2,\ldots,L\) as required. On survivors the large rule adds \(L\) to each index, wrapping \(s\) to 1, and swaps the destinations of 1 and 2 and of \(L+1\) and \(L+2\). These exchanges enter and leave the swapped row. Applying \(S\) to each old value gives its counterpart in the next row, including the wrap \(z_{n-1}\mapsto z_0\). This restores \(F\) at a cost of \(d\) and \(2r-3\) misses.
+
+\subsection{Reaching the permutation}
+We now specify three preparatory rounds. Let \(K\) move entry \(F_L=r\) to the front of the first row, shifting the preceding entries right. Let \(G\) equal \(F\) except at positions \(L,\ldots,2L\), where its list is
+\[
+ F_{2L},\quad F_L,\quad F_{L+2},\quad F_{L+1},\quad F_{L+3},\ldots,F_{2L-1}.
+\]
+An empty range contributes nothing. These permutations retain the final \(d\) entries and the value 2 at \(L+2\).
+
+\subhead{First round}
+To produce \(K\), put \(I=(K_2,\ldots,K_d,K_1)\). Its entries increase from \(L+2\) to \(r\). Set \(t=r-I_1+1\) and take small victim positions \(J_i=I_i+t-r\). They begin at 1 and end at \(t\). After the first replacement mark the intervening nonvictims so the hand skips them. The new queue begins at old position \(t+1\), placing the arrivals at \(I\).
+
+Put the victims at the end of the large ring. Order the other pages \(X\) by the small output positions \(K_{d+1},\ldots,K_r\) they will occupy. With all \(X\) marked, the \(k=0\) rule gives \(K\). Only \(V_d\), now at large index 1, needs its small bit restored.
+
+\subhead{From \(K\) to \(G\)}
+Mark \(H=\{1,L+2\}\), repairing that bit. Compared with the stationary round, old index 1 now goes to \(L\), \(V_d\) goes to \(L+1\), and indices \(2,\ldots,L\) go to \(L+2,\ldots,2L\). Other old destinations are unchanged. Applying \(S\) gives exactly the displayed replacement list.
+
+\subhead{From \(G\) to \(F\)}
+Mark \(H=\{2\}\cup\{L+1,\ldots,2L\}\). Now index \(L\) goes to \(3L\), and \(L+1,\ldots,2L\) go in order to \(2L,\ldots,3L-1\). The modified list sends precisely the same values to these destinations as the stationary update of \(F\). This includes \(n=3\).
+
+For nine and ten slots, \(L=3\), \(I=(5,9)\), \(J=(1,5)\). The three successive suffixes are
+\[
+ \begin{array}{c@{\quad}rrrrrrrrr}
+ K&9&5&7&4&2&6&8&1&3\\
+ G&5&7&6&9&2&4&8&1&3\\
+ F&5&7&9&4&2&6&8&1&3 .
+ \end{array}
+\]
+
+\subsection{Starting empty and inserting the extra slots}
+
+\begin{proof}[Conclusion of Theorem~\ref{near}]
+Add \(m-r\) common pages after small position \(t+1\) of the first preparatory round and just before \(X\) in the large ring. Apply Lemma~\ref{prepare} to the enlarged orders. Refresh every extra page before each subsequent ordinary request.
+
+The extra slots follow the first active position after the initial small round. Each later round advances the hand by \(L\) active positions, so they stay inside a group, away from the starting head. The full sweep replaces that head and later misses skip refreshed extra slots. Every large search finds a clear active slot within a turn, including \(V_1\) when all \(X\) are marked. The extra pages therefore survive. Deleting them recovers the stated rounds. Finite preparation vanishes in the limiting ratio.
+\end{proof}

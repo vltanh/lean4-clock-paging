@@ -1,0 +1,105 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathpazo}
+\usepackage{booktabs,microtype}
+\usepackage[letterpaper,textwidth=391pt,textheight=620pt,centering,headheight=13pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Bélády's anomaly for FIFO and CLOCK: Sharp bounds, extremal capacities, and prevention},pdfauthor={}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{question}{Question}
+\newtheorem{example}[theorem]{Example}
+
+\numberwithin{equation}{section}
+
+\newcommand{\fifo}{\textup{FIFO}}
+\newcommand{\absent}{\ast}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\code}[1]{{\small\fontencoding{OT1}\ttfamily #1}}
+\newcommand{\rnd}[1]{\left\lfloor #1+\tfrac12\right\rfloor}
+
+\newcommand{\one}{\mathbf 1}
+
+\setlength{\emergencystretch}{1.4em}
+\allowdisplaybreaks[2]
+
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\subhead}[1]{\par\smallskip\noindent\textbf{#1.}\enspace}
+\newcommand{\B}{\mathsf{B}}
+\newcommand{\T}{\mathsf{T}}
+\newcommand{\U}{\mathcal U}
+\newcommand{\F}{\mathcal F}
+\newcommand{\LRU}{\mathrm{LRU}}
+\newcommand{\captionline}[2]{\par\noindent{\small\textbf{#1.}\enspace #2\par}}
+\setcounter{tocdepth}{1}
+\raggedbottom
+\begin{document}
+
+\title[FIFO and CLOCK]{B\'el\'ady's anomaly for FIFO and CLOCK:\\
+sharp bounds, extremal capacities, and prevention}
+\date{December 19, 2026}
+\subjclass[2020]{Primary 68W27, Secondary 68M20, 68R05}
+\keywords{Paging, FIFO, CLOCK, second chance, B\'el\'ady's anomaly, relative competitiveness, maximum cycle mean}
+\begin{abstract}
+How much can adding memory increase page faults, which cache sizes
+give the largest increase, and can one prevent it? Compare two empty
+caches of sizes \(m<M\) on the same requests. Put \(d=M-m+1\).
+For FIFO the supremum of the ratio of larger to smaller miss counts is
+\(\lfloor M/d\rfloor\), even page by page. For one-bit CLOCK with clear
+insertion it equals \(M/d\) when \(M\ge(2+\sqrt3)(m-1)\) and is
+asymptotic to \(2m/d\) when \(d=o(m)\). On an alphabet of \(N\ge4\)
+pages, \((N-2,N-1)\) is the unique worst CLOCK pair. Its ratio is
+asymptotically twice the worst FIFO ratio. For marked insertion
+the same pair is uniquely worst for \(N\ge5\), with ratio in
+\([(N-2)/2,(N-1)/2)\). At cap \(C\ge2\) with admission at the cap, the maximum is
+exactly \((N-1)/2\) for \(N\ge5\). More generally this rule
+has ratio \(M/d\) when \(2\le d\le\min(C,m-1)\).
+We characterize optimal periodic FIFO words on \(M+1\) names and
+give a necessary and sufficient condition for a finite miss ratio
+under a change of cache partition. At sizes \(9,10\)
+a separate computer-assisted proof shows that a twelfth page raises
+the supremum from \(123/16\) to \(31/4\). We give an exact finite
+algorithm, uniform bounds, and simultaneous worst costs for misses
+and inspections against an offline optimum. Polynomial-time exact
+computation for arbitrary adjacent sizes remains open. Two one-bit
+policies prevent the anomaly by synchronizing batch boundaries.
+An interval matching test characterizes the sharp recency guarantees
+under partial hit information. For long batches, fixed local hit
+bits cannot attain sharp staleness together with inclusion, even
+with unlimited maintenance.
+\end{abstract}
+\maketitle
+\markboth{B\'el\'ady's anomaly for FIFO and CLOCK}{Sharp bounds, extremal capacities, and prevention}
+
+\input{sections/01-introduction}
+\input{sections/02-prior-work}
+\input{sections/03-fifo}
+\input{sections/04-counters}
+\input{sections/05-offline}
+\input{sections/06-balance}
+\input{sections/07-large-expansions}
+\input{sections/08-near-capacities}
+\input{sections/09-charging}
+\input{sections/10-equality}
+\input{sections/11-even}
+\input{sections/12-odd}
+\input{sections/13-preparation}
+\input{sections/14-extremal}
+\input{sections/15-estimates}
+\input{sections/16-initial-budgets}
+\input{sections/17-algorithm}
+\input{sections/18-alphabet}
+\input{sections/19-periodicity}
+\input{sections/20-systems}
+\input{sections/21-prevention}
+\input{sections/22-tradeoff}
+\input{sections/23-encoding}
+\input{sections/24-policies}
+\input{sections/25-maintenance}
+\input{sections/26-replay}
+\input{sections/27-questions}
+\input{references}
+\end{document}

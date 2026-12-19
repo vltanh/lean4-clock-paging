@@ -1,0 +1,224 @@
+\section{A finite comparison and a balance equation}\label{balance}
+For the remainder of the paper take \(b=0,C=1\) and \(m<M\) unless
+specified otherwise. All bounds on \(A\) from above apply to every
+alphabet. Our explicit lower constructions use \(M+1\) names unless
+otherwise stated.
+
+\subsection{Removing page names}
+Write each ring as a list starting at the hand. A common page belongs
+to both rings. A private page belongs to the large ring alone. A
+record consists of the bits, the vacant positions and the partial
+matching of occupied positions in the two lists.
+
+\begin{lemma}[Finite paths and cycles]\label{cycles}
+For fixed \(m,M,N\), including \(N=\infty\), the supremum in \eqref{def}
+is the largest ratio among simple paths from the empty state and
+reachable simple cycles, omitting zero denominators. For \(N\ge m+M\)
+it equals the unrestricted supremum.
+\end{lemma}
+\begin{proof}
+Use the records as vertices. Try every resident name and one name outside
+the union when its size is less than \(N\). Label an edge by the two miss
+indicators. Equal records are related by a permutation of names. Every
+path therefore lifts to a word, including when a cycle is repeated. The
+most recent request belongs to both caches, so the union has size at most
+\(m+M-1\) and that many names plus one always suffice.
+
+A cycle without small misses has no large misses. Otherwise the small
+set stays fixed and the large hand turns indefinitely on repetitions.
+Every private slot must be replaced within two turns. There are more
+private slots than small pages absent from the large ring, counting
+vacancies as private. Each replacement of a private slot reduces the latter number
+by one, an impossibility.
+
+Erase simple cycles from a path. Its ratio is a weighted average of the
+remaining simple path ratio and the cycle ratios, with weights given by
+the respective small miss counts. Conversely, simple paths are realized
+directly. Repeating a reachable cycle makes the contribution of the fixed
+prefix negligible.
+\end{proof}
+
+For instance, split the word in the introduction as \(011023\) and
+\(32201\). At the two boundaries of the second block the orders, small
+first, are \((23,013)\) and \((01,321)\) with all bits clear. The
+relabeling \(0\mapsto3,1\mapsto2,2\mapsto0,3\mapsto1\) takes the first
+pair to the second. Applying successive powers of this permutation to
+the block gives two and three misses per copy indefinitely.
+
+\subsection{Counting inspections}
+Write \(S=G_m\), \(B=G_M\), \(d=M-m+1\). Give vacant slots distinct
+clear dummy names disjoint across the rings. These names are never
+requested. Perform the small update first. A small miss is an
+\emph{admission}. A \emph{joint} misses in both rings, a \emph{loss}
+only in the small ring, and a \emph{gain} only in the large one. Each
+large inspection is a \emph{tick}, including replacement. Before any tick
+the pending name is in the small cache and absent from the large one.
+Hence at least \(d\) large slots are private.
+
+Number admissions by \(i\), write \(x_i\) for the arriving page, and
+let \(t_i\) count completed ticks immediately before the admission.
+Put \(T_i=t_{i+1}-t_i\) whenever the next admission exists.
+The interval of \(i\) includes its own large search, if any.
+
+\begin{lemma}\label{twointerval}
+Whenever both intervals exist, \(T_i+T_{i+1}\le2M\).
+\end{lemma}
+\begin{proof}
+Suppose a \((2M+1)\)st tick occurs before admission \(i+2\). Every slot
+has been inspected twice since admission \(i\). Each current large
+resident has been small-resident at some time since the small update
+at \(i\). A newly installed page was pending in the small ring, and an
+old page private throughout could not survive both visits.
+Thus each private page at the proposed tick must have left the small ring
+since that update. There has been at most one further admission whereas
+at least two such pages are needed.
+\end{proof}
+
+For a large slot at position \(r\) from the hand, starting at one, call
+\(M-r\) its \emph{age}. After a visit this is the number of ticks since
+that visit. For bits \(c\) define the potential
+\[
+          P=\sum_{\text{private slots}}\bigl(r+(m-1)c\bigr).
+\]
+An admission that evicts a common page makes it private. Call this a
+\emph{birth}. According to the status of the small victim, put
+\[
+ b_i=\begin{cases}
+ M-r &\text{marked in the large ring},\\
+ M-r+m-1 &\text{clear in the large ring},\\
+ 2M-d &\text{absent from the large ring}.
+ \end{cases}
+\]
+For a loss let \(R_i\) be the old private contribution of \(x_i\).
+Let \(n_\tau\) count private pages just before tick \(\tau\), and let
+\(C\) count passes over marked common pages, called \emph{common passes}.
+
+\begin{lemma}[Balance equation]\label{identity}
+On any segment between request boundaries,
+\begin{equation}\label{account}
+\begin{split}
+ (2M-d)\Delta S-d\Delta B
+  ={}&\Delta P+\sum_i b_i+\sum_{\text{losses }i}R_i\\
+     &+\sum_\tau(n_\tau-d)+dC .
+\end{split}
+\end{equation}
+In particular
+\begin{equation}\label{coarse}
+                 A(m,M)\le 1+\frac{2(m-1)}{M-m+1}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The small eviction adds \(2M-d-b_i\) to \(P\), and a loss removes
+\(R_i\). A replacement drops \(P\) by \(n_\tau\), since the new page
+is common. The same drop occurs at a common pass. At a private pass,
+moving the head to the tail and clearing its bit recovers
+\(M-(m-1)=d\) relative to this drop. Summing proves \eqref{account}.
+
+Initially \(P=M(M+1)/2\), and finally \(P\ge(d-1)d/2\). The first
+\(m\) admissions have absent victims. Their combined cost \(m(2M-d)\)
+covers this potential difference. If there are fewer admissions all
+misses are compulsory. This gives \eqref{coarse}.
+\end{proof}
+
+\subsection{Preparing the two orders}\label{basic}
+
+\begin{lemma}\label{prepare}
+Given a large order with a private prefix and common suffix, and any small order on the common names, the two orders can be realized with all common bits marked and the private prefix clear, using just one additional name.
+\end{lemma}
+\begin{proof}
+For a fixed full large membership we can arrange any small order from its residents using large hits alone. Mark all small pages and request a spare to obtain a clear small queue. To change membership, mark just the prefix preceding an unwanted page and request a missing target. The bits are again clear.
+
+\subhead{Permuting by physical slots}
+Once membership is correct, one spare name suffices. A clear ring
+allows an exchange between the spare and the occupant of \emph{any}
+physical slot in one small miss. Mark exactly the slots strictly
+before that slot from the hand and ask for the spare. The hand stops
+at the chosen slot, leaving the entire ring clear. All requests
+are large hits. Fix a physical assignment realizing the desired
+order. For each nontrivial cycle of the permutation put the spare
+in one misplaced slot. Install the displaced occupant in its desired
+slot, and continue until the spare comes out. A cycle of length \(l\)
+costs \(l+1\) misses. Finally exchange the desired last occupant
+with the spare and back if necessary, to leave the hand on the
+desired first slot. Thus any order costs at most
+\(m+\lfloor m/2\rfloor+2\) further small misses and at most \(m\)
+requests per exchange, including its preparatory hits.
+
+Write the required small order as \(U,y,Q\), with \(y\) the final large page. Fill the large ring with an outside name \(z\), then its desired order except \(y\). Mark all large pages. If \(Q\) is empty, arrange small order \(z,U\). Otherwise write \(Q=(q_1,\ldots,q_v)\) and arrange
+\[
+ z,\ q_2,\ldots,q_v,\ p,\ U
+\]
+where \(p\) is any one of the desired private pages. Mark all small pages and request \(y\). Both rings evict \(z\) after a full turn. Request \(Q\) in order. Each request hits in the large ring and removes the next needed small page or finally \(p\). Mark all common pages. No private entry is touched after the full
+large sweep, so every private bit is clear.
+\end{proof}
+
+\subsection{A lower bound from one turn}
+
+\begin{lemma}\label{simple}
+For \(d\ge m\) and \(j=m+qd+e\) with \(0\le e<d\),
+\[
+ F(j)\ge j+qa,\qquad A(m,M)\ge M/d.
+\]
+\end{lemma}
+\begin{proof}
+The case \(m=1\) follows by requesting distinct names. Otherwise begin with \(m\) distinct requests. The large ring has \(d-1\) vacancies followed by the common pages. Later rounds use a clear private prefix in place of the vacancies. Touch all common pages to mark both rings.
+
+Use \(M+1\) names. Make \(d\) joint misses, always requesting an absent large name, fresh while filling. Before each of the first \(d-m+1\) misses refresh all small bits. Each such small miss clears the ring and replaces its head. The remaining \(m-1\) consume the clear survivors. Thus the small ring ends with the last \(m\) arrivals in order.
+
+The first \(d-1\) large victims are vacancies or private pages. The last search passes the original \(m\) common pages and \(d-m\) earlier arrivals, all marked, and evicts the oldest of the last \(m\) arrivals. Request each newly missing name for \(m-1\) more steps. All are gains. The last removes the first page of the now clear old prefix. This restores a clear private prefix of length \(d-1\) followed by all common pages. Each round costs \(d\) and \(M\) misses. After \(q\) rounds take \(e\) more joint misses and stop. Letting \(q\) grow gives the ratio.
+\end{proof}
+
+\subsection{The two-frame boundary case}
+For \(m=1\) the small cache misses on every change of name, so the ratio
+is at most one. We need one more small case.
+\begin{lemma}\label{two}
+For \(M>2\) and all \(j\ge0\),
+\[
+ F(j)=j+\left\lfloor\frac{(j-2)_+}{M-1}\right\rfloor,\qquad
+ A(2,M)=\frac M{M-1}.
+\]
+\end{lemma}
+\begin{proof}
+In this proof only, let \(A,B\) denote the two small pages in hand order, with bits \(\alpha,\beta\). Count vacancies as distinct clear private slots. We maintain three assertions from the second distinct request onward. Initially the large ring ends in \(A,B\), and the bit of \(A\) agrees in the two rings.
+\begin{enumerate}
+\item[(i)] \(B\) is in the large ring. If clear there it is last with \(\beta=0\), or the ring ends in \(B,A\) with \(\alpha=1\) and every preceding slot clear and private.
+\item[(ii)] If \(A\) is absent, every private slot is clear. In this case if \((\alpha,\beta)=(1,0)\), then \(B\) is clear in the large ring.
+\item[(iii)] If \((\alpha,\beta)=(1,0)\) and \(A\) is present and clear in the large ring, every slot after it is clear.
+\end{enumerate}
+A common hit on \(B\) marks it and makes (iii) inapplicable. A common hit on \(A\) makes the large bit of \(A\) one and preserves the exceptional order in (i) if present. A gain requests absent \(A\). By (ii) the hand replaces a private slot, possibly after passing a marked head \(B\). A clear \(B\) was last by (i). If a marked head \(B\) is passed, it moves to the end clear. In either case a clear \(B\) is now immediately before the appended \(A\). The remaining private slots are clear.
+
+On a small miss the survivor is \(A\) for bits \((1,0)\) and \(B\) otherwise. Its new bit is one only for old bits \((0,1)\). The incoming page satisfies (i) since it is marked on a large hit or appended clear. For (iii) the only relevant survivor was a marked \(B\) by (i). If it survives clear the scan passed it, leaving its entire new suffix clear.
+
+For (ii) an already absent survivor was \(A\) with bits \((1,0)\), so all large slots were clear and the new head bit is zero. Evicting a marked survivor requires a full clearing turn. For a clear survivor \(A\) its suffix is clear by (iii). For a clear \(B\) the penultimate case in (i) cannot be reached past a clear private prefix, so \(B\) was last. The passed prefix and the insertion are clear as well. This proves the induction.
+
+After a gain, the proof above puts both small pages in the large ring. The \(M-2\) private slots are clear and precede \(A\). Page \(B\) is marked or clear immediately before \(A\). Until the next loss no private page can receive a hit while private. The next \(M-2\) joint misses must consume the original private slots before a small resident can be evicted. Any intervening \(B\) is marked and the hand cannot revisit it before exhausting these slots.
+
+Thus between consecutive gains there is a loss or at least \(M-1\) small misses. Cancel a gain against one intervening loss whenever possible. The first gain needs \(M+1\) distinct names. The first uncancelled gain therefore costs at least \(2+(M-1)\)
+small misses. Each subsequent uncancelled gain costs at least
+\(M-1\) further small misses, on disjoint intervals. This gives the
+claimed upper bound, and Lemma~\ref{simple} attains it. For \(j<2\)
+all misses are compulsory.
+\end{proof}
+
+\subhead{A finite certificate for \(M=3\)}
+For the pair \(2,3\) one can check the bound of Lemma~\ref{two}
+directly on the quotient of Lemma~\ref{cycles}. Give a vertex a
+nonnegative integer \(p\), zero at the empty vertex. On an edge with
+small and large miss indicators \(s,l\) and target label \(p'\),
+the certificate checks
+\[
+           2l+p'\le 3s+p,\qquad \min(2,p+s)\le p'.
+\]
+The terminal label is at least \(\min(2,j)\). Summation gives
+\(2G_3\le3j-\min(2,j)\), the required integer bound. The file
+\code{ClockPaging/Pair.lean} checks every transition, including a
+request outside the current union and the renaming at its target.
+
+For \(j\ge4\), start with \(0101232\) and repeat
+\[
+             23010\quad 01323\quad 32101\quad 10232 .
+\]
+The prefix costs \(4,5\). Each displayed group costs \(2,3\) and
+its first three requests cost \(1,1\). A full period restores the
+hand orders and bits. Stopping at these cuts realizes every budget.
+For \(j<4\) take \(j\) distinct names.

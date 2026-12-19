@@ -1,0 +1,63 @@
+\section{Comparison of all capacity pairs}\label{deduce}
+
+\begin{proof}[Proof of Theorem~\ref{adj}]
+Lemma~\ref{two} and Propositions~\ref{finiteupper} and~\ref{rigid}
+give the upper bounds, with possible equality only for \(m=2,5\).
+Table~\ref{literal} proves equality at both and gives the lower bounds
+at \(m=3,4\). Sections~\ref{rounds}--\ref{preparation} establish
+\eqref{branches} and Table~\ref{small} supplies \(m=7,9,11\).
+For \(k\ge3\) both odd deficits in \eqref{branches} are at most \(1/2\).
+This proves \eqref{adjbound}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Set \(m=b-1\). A nonadjacent competitor has \(u\le m-1\), whence
+\[
+       A(u,v)\le 1+\frac{2(m-2)}3
+\]
+by \eqref{coarse}. This is strictly below \(m-3/2\) for \(m\ge4\).
+For \(m\ge7\) every earlier adjacent pair with \(u\ge6\) satisfies
+\[
+         A(u,u+1)<u-\tfrac12\le m-\tfrac32
+                         \le A_{m+2}(m,m+1).
+\]
+Those with \(u\le5\) give at most \(9/2\). At \(m=6\) the even
+construction gives 5, again strictly greater than \(9/2\).
+For clarity the remaining comparisons are
+\[
+\begin{array}{c|cccc}
+ m&2&3&4&5\\ \hline
+ \text{last pair, lower bound}&3/2&2&5/2&9/2\\
+ \text{earlier adjacent pairs}&\le1&\le3/2&<5/2&<7/2\\
+ \text{nonadjacent pairs}&\le1&\le5/3&\le7/3&\le3 .
+\end{array}
+\]
+This proves \eqref{domination}. Take \(b=N-1\) and recall that
+capacities \(M\ge N\) give ratio at most one. The strict monotonicity
+claim follows by dropping the alphabet restriction on the right of
+\eqref{domination}.
+\end{proof}
+
+\begin{corollary}[Leading pairs]\label{leaders}
+For \(N\ge8\), the first \(\lfloor N/3\rfloor-1\) pairs in decreasing
+order of \(A_N\) are exactly
+\[
+               (j,j+1),\qquad j=N-2,N-3,\ldots,\lceil 2N/3\rceil .
+\]
+They have distinct values. Moreover, the gap between the largest and
+second largest values has limit inferior at least \(1/2\).
+\end{corollary}
+\begin{proof}
+All adjacent pairs below capacity \(N\) are strictly ordered by
+\eqref{domination}. By \eqref{coarse} the largest possible nonadjacent
+competitor with larger capacity below \(N\) is bounded by
+\((2N-5)/3\). This is less than
+\(\lceil2N/3\rceil-3/2\). For \(N\ge9\), the runner-up is therefore
+\((N-3,N-2)\), with supremum strictly below \(N-7/2\). Apply
+\eqref{asym} to the winner.
+\end{proof}
+
+The theorem also gives a necessary condition on a witness. When \(N\ge9\)
+a ratio exceeding \(N-7/2\) requires the last pair and all \(N\)
+names. Indeed with fewer names the last pair would have only compulsory
+large misses. The condition is one-sided. The first pair can also have ratio one, for example on a scan with no repeated names.

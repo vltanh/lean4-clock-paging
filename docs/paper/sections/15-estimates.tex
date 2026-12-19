@@ -1,0 +1,174 @@
+\section{A uniform estimate without enumeration}\label{estimateSec}
+
+The large-expansion and near-equality formulas leave intermediate
+pairs for which neither construction alone gives a small additive
+error. We supply the missing schedules here. Theorem~\ref{wider} supplies the upper endpoint. Its proof
+uses the balance equation independently of these constructions.
+
+\begin{theorem}\label{estimate}
+Use
+\[
+ u=1+\frac{2a-\one_{\{m\ge5\}}}{d},\qquad
+ r=(d+1)\left\lfloor\frac{m}{d+1}\right\rfloor .
+\]
+Set \(c=0\) for even \(d\), \(c=2/(m-2)\) for odd \(d\) in the
+third branch below. Take the first applicable branch in
+\[
+ l=\begin{cases}
+ (2r-3)/d & m\ge3(d+1),\\
+ 4 & (m,d)=(8,3),\\
+ (M-1)/(d+c) & 2d+2\le m<3d,\quad 3d-m\text{ odd},\\
+ M/d & \text{in every remaining case}.
+ \end{cases}
+\]
+Then for all \(1\le m<M\),
+\[
+ l\le A_{M+1}(m,M)\le A(m,M)\le u,\qquad u-l\le3,\quad u\le2l.
+\]
+Both endpoints require only a bounded number of arithmetic operations
+on \(O(\log M)\)-bit integers.
+\end{theorem}
+
+\subsection{A repeating round with prescribed victims}
+Theorem~\ref{near} covers the first branch, and Lemma~\ref{simple}
+covers \(m\le d\). For the rest let \(p>d\) be an active small
+capacity, either \(m\) or \(m-1\). Take \(p+d-1\) active large slots.
+Use Lemma~\ref{prepare} with a clear private prefix of length \(d-1\).
+Describe the common suffix \(F\) by small positions, all marked in
+both rings. Let the final \(d\) entries, in increasing order, be
+\(J=(1=j_1<\cdots<j_d=t)\).
+
+Request the missing large name \(d\) times, recomputing it after each
+request. The first small search clears a full turn and evicts position
+one. Immediately hit all the other positions through \(t\) outside
+\(J\). Thus the small victims are exactly \(J\), in order. The
+first \(d-1\) large victims are private. The last search passes all
+\(p\) old marked pages and evicts the first arrival \(V_1\).
+Continue requesting the missing name up to and including the first
+eviction of an old victim from \(J\). As in the all-marked round of
+Section~\ref{nearsec}, the new common suffix is
+\[
+                V_d,V_1,\ldots,V_{d-1},F_1,\ldots,F_{p-d}.
+\]
+Here the entries from \(F\) denote their old pages, before relabeling.
+There are \(p-1\) gains, so the costs are \(d,p+d-1\).
+The new private prefix is clear. Common hits restore all common marks.
+
+Write \(p=qd+e\), \(0\le e<d\). Stack earlier arrival lists
+\((V_d,V_1,\ldots,V_{d-1})\), newest first, truncating at \(p\)
+entries. In a stationary list the lifetime of arrival \(i\) is
+\[
+             h_i=q+\one_{\{e>0\text{ and }(i=d\text{ or }i<e)\}} .
+\]
+Its small position after \(h\) rounds, counting the insertion round,
+is \(j_i-ht\) modulo \(p\), represented in \(1,\ldots,p\).
+It suffices that its first positive return to \(J\) occur at \(h_i\).
+Indeed consecutive visits to \(J\) partition each cycle of the
+rotation meeting \(J\), counting the end and omitting the start.
+Their lengths sum to \(p\), so they cover every position exactly
+once. Assigning these positions to the stacked lists gives a permutation.
+The final \(d\) entries are exactly the returning positions. The next
+round restores the permutation.
+
+\subsection{The rotations}
+We list the choices needed when \(d<m<3(d+1)\).
+First try \(p=m\).
+\begin{enumerate}
+\item For \(e=0,1\) take \(J=(1,\ldots,d)\).
+Subtracting \(d\) gives return time \(q\) for every entry if \(e=0\).
+If \(e=1\), the last alone takes one more step.
+\item For \(q=1\), \(2\le e<d\), use
+\(1,3,\ldots,2e-1\) followed by \(2e,2e+1,\ldots,p-1\).
+The rotation adds one. The first \(e-1\) gaps and the wraparound
+gap have length two. All others have length one.
+\item For \(q=2\), \(e>0\) and \(d-e\) even, concatenate
+\[
+ \begin{array}{ll}
+     1+3i & (0\le i<e),\\
+     3e+1+4i,\ 3e+2+4i & (0\le i<(d-e)/2).
+ \end{array}
+\]
+Here \(t=p-2\), so the rotation adds two. The first \(e-1\)
+singletons return after moving six places, the last after four to
+\(3e+2\). Each member of a pair returns after moving four places,
+except the final member. In the last pair the first wraps to one,
+and the last visits \(p,2,4\). This verifies precisely the lengths
+\(h_i\), also for \(e=1\).
+\item For \(q=3,e=2\) use \(J=(1,d+3,\ldots,2d+1)\).
+The rotation adds \(d+1\) modulo \(3d+2\).
+The first visits \(d+2,2d+3,2,d+3\), and the last visits
+\(p,d+1,2d+2,1\). Each intermediate \(x\) visits
+\(x+d+1,x-d,x+1\), first returning on step three.
+\end{enumerate}
+For the unhandled two-batch case choose \(p=m-1\).
+Its new remainder \(e=m-1-2d\) is positive and \(d-e\) even.
+Use the third schedule, including when \(e=1\).
+
+\subsection{One extra slot}
+Insert a common page just after the first active small slot and between
+the private prefix and the common suffix of the large order.
+Use Lemma~\ref{prepare} on these full orders. Hit the extra page before
+each ordinary request. Every large search finds a clear active slot in
+one turn, so it passes the extra page whenever necessary. When the
+small hand starts a round on an active slot, it too performs the
+specified replacements after deletion of the extra slot.
+
+If the small hand starts on the extra page, the full sweep evicts it.
+Immediately request it again. This is a large hit. All small bits
+were just cleared, so the first active page now leaves and the extra
+page takes its slot. The first arrival occupies the former extra
+slot. The active order is correct and the extra page again lies
+immediately after the first active slot of this round. The repair costs
+one small miss.
+
+After initial placement or a repair the next collision occurs at the
+least positive \(z\) with \(zt\equiv1\pmod p\), since each round
+advances \(t\) active slots. As \(t=p-2\), there is no collision for
+even \(p\), and for odd \(p\) the spacing is \((p-1)/2\).
+Here \(p\) and \(d\) have the same parity. The mean small cost is
+\(d+c\) and the large cost is \(M-1\), proving the third branch.
+
+\subsection{Eight against ten}
+We give a stronger lower bound at this pair. With two clear private
+slots, start from the first marked suffix below and repeat the final
+row. The set \(Y\) lists the clear large positions among the first
+five common slots. All other common pages are marked in the large
+ring and all small bits are set.
+\[
+\begin{array}{c|c|c}
+ F&Y&\text{large misses}\\\hline
+ (2,3,6,7,8,1,4,5)&\varnothing&10\\
+ (8,4,7,5,6,1,2,3)&\{2,4\}&12\\
+ (2,6,7,5,8,4,1,3)&\{2\}&11\\
+ (2,5,7,6,8,3,1,4)&\{2,4\}&12
+\end{array}
+\]
+Take the sorted last three positions as \(J\). The small skips are
+marked in the large ring already. To check a row, hold \(V_3\) and
+exchange the held name with the entries at \(Y\) in order. The new
+suffix consists of the held name, \(V_1,V_2\) and the updated first
+five entries. Subtract \(t\) modulo eight, treating each \(V_i\)
+as \(j_i\). This is the next row by the two-pass rule of
+Section~\ref{nearsec}, with \(10+|Y|\) replacements. All large bits
+end clear. Hit the common positions outside the next \(Y\).
+The only initially missing small mark is on \(V_3\) after row one,
+at position one of the new suffix. It is among those hits. The last
+row therefore repeats with ratio \(12/3=4\).
+
+\begin{proof}[Error bounds in Theorem~\ref{estimate}]
+The upper endpoint follows from \eqref{crude} and
+Theorem~\ref{wider}. In the first branch \(u-l=1+2(m-r)/d\le3\)
+and \(l>3\). For the last branch \(u\le2l-1\) and the width is
+\((m-1-\one_{\{m\ge5\}})/d\le3\), since \(m\le3d+2\).
+In the third put \(\delta=(M-1)c/(d+c)\).
+Then \(d(u-l)=m-1+\delta\) and \(d(2l-u)=d-1-2\delta\).
+For even \(d\), \(\delta=0\). For odd \(d\ge3\), the bound
+\(2(m+d-2)\le d(m-2)+2\) follows from \(m\ge2d+2\), giving
+\(\delta\le1\). The remaining pair has \([l,u]=[4,16/3]\).
+All operations have the stated size.
+\end{proof}
+For an unknown \(x\in[l,u]\), the arithmetic midpoint has worst
+absolute error \((u-l)/2\). The harmonic midpoint \(2lu/(l+u)\)
+equalizes the two endpoint relative errors. By monotonicity its maximum
+relative error is \((u-l)/(u+l)\le1/3\). One can always intersect
+this interval with the sharper adjacent or exact results.
